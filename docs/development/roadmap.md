@@ -31,7 +31,7 @@ order:
 | 4 | Split `thread_pool.cpp` and `task_set.cpp` | [Core scheduling](roadmap/core_scheduling.md) | Move code, change nothing (phase 1); after item 3 |
 | 5 | Deprecations for 2.0 | [Language and API](roadmap/language_and_api.md) | New thread priority API beside the old one; `parentTaskSet()` replaced by free functions; poll mode; `ConcurrentObjectArena` copying; the public defines audit; resize-to-zero docs |
 | 6 | Time-boxed tries | several | Inline-run tasks and their parent set; rings that never shrink; `ConcurrentVector` iterating a bucket at a time; smaller `parallel_for` instantiations; the `OnceFunction` and `DistributedRWLock` regressions (a few hours each) |
-| 7 | Coroutines, experimental | [Language and API](roadmap/language_and_api.md) | #202, if it is ready |
+| 7 | Coroutines | [Language and API](roadmap/language_and_api.md) | #202 and #233-#236 as a regular API, if ready: a real stack, builds without exceptions, documented resumption and `co_await std::move(task)` |
 | 8 | Docs and project | — | Code of Conduct contact; don't call dispenso from audio callbacks; Conan 1.7.0 |
 
 Tooling items tagged 1.8 in [packaging](roadmap/packaging_and_outreach.md) (one-command release
