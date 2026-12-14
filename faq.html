@@ -123,7 +123,7 @@ $(function(){initNavTree('faq.html',''); initResizable(true); });
 <p>Exceptions thrown inside <code>parallel_for</code> or <code>TaskSet</code> lambdas are caught and stored. When the calling thread calls <code>wait()</code>, the first captured exception is rethrown. Other in-flight tasks continue to run — there is no immediate cancellation on exception.</p>
 <p>To catch a task's exception, call <code>wait()</code> yourself. Don't rely on the <code>TaskSet</code> or <code>ConcurrentTaskSet</code> destructor: it waits too, but an exception it finds cannot leave a destructor, so the program terminates (<code>std::terminate</code>).</p>
 <p>For cooperative early termination without exceptions, use <code>ConcurrentTaskSet</code> with cancellation.</p>
-<p>Builds with <code>-fno-exceptions</code> are fully supported. In that mode, dispenso uses <code>abort()</code> instead of throwing.</p>
+<p>Builds with <code>-fno-exceptions</code> are fully supported, and CI builds and runs them. In that mode, dispenso calls <code>abort()</code> where it would throw, including when an allocation fails: running out of memory ends the process instead of throwing <code>std::bad_alloc</code> (a failing <code>operator new</code> reaches <code>std::terminate()</code>, which aborts unless you installed a terminate handler).</p>
 <h1>How do I choose a chunking strategy for parallel_for?</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
