@@ -104,7 +104,8 @@ $(function(){initNavTree('priority_8h.html',''); initResizable(true); });
 
 <div class="header">
   <div class="summary">
-<a href="#enum-members">Enumerations</a>  </div>
+<a href="#enum-members">Enumerations</a> &#124;
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">priority.h File Reference<div class="ingroups"><a class="el" href="group__group__util.html">Utilities</a></div></div></div>
 </div><!--header-->
 <div class="contents">
@@ -120,6 +121,13 @@ Enumerations</h2></td></tr>
 , <b>kRealtime</b>
  }</td></tr>
 <tr class="separator:ad04637f316fbde5fba47d984c3700bb7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a4a77a651c542ffb0f5ce6d8c3076e8ae" id="r_a4a77a651c542ffb0f5ce6d8c3076e8ae"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS <a class="el" href="#ad04637f316fbde5fba47d984c3700bb7">ThreadPriority</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a77a651c542ffb0f5ce6d8c3076e8ae">dispenso::getCurrentThreadPriority</a> ()</td></tr>
+<tr class="separator:a4a77a651c542ffb0f5ce6d8c3076e8ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a672a1e8106af312301039a4db9e24288" id="r_a672a1e8106af312301039a4db9e24288"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a672a1e8106af312301039a4db9e24288">dispenso::setCurrentThreadPriority</a> (<a class="el" href="#ad04637f316fbde5fba47d984c3700bb7">ThreadPriority</a> prio)</td></tr>
+<tr class="separator:a672a1e8106af312301039a4db9e24288"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Utilities for getting and setting thread priority. This is an attempt to unify concepts for thread priority usefully across multiple platforms. For finer control, use platform specific functionality.</p>
@@ -158,6 +166,52 @@ When using higher-than-normal priority, use caution! Too many threads running at
 </ul>
 
 <p class="definition">Definition at line <a class="el" href="priority_8h_source.html#l00061">61</a> of file <a class="el" href="priority_8h_source.html">priority.h</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="a4a77a651c542ffb0f5ce6d8c3076e8ae" name="a4a77a651c542ffb0f5ce6d8c3076e8ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a77a651c542ffb0f5ce6d8c3076e8ae">&#9670;&#160;</a></span>getCurrentThreadPriority()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DISPENSO_DLL_ACCESS ThreadPriority dispenso::getCurrentThreadPriority </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Access the current thread priority as set by setCurrentThreadPriority.</p>
+<dl class="section return"><dt>Returns</dt><dd>The priority of the current thread</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>If the current thread priority has been set via a platform-specific mechanism, this may return an incorrect value. </dd></dl>
+
+</div>
+</div>
+<a id="a672a1e8106af312301039a4db9e24288" name="a672a1e8106af312301039a4db9e24288"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a672a1e8106af312301039a4db9e24288">&#9670;&#160;</a></span>setCurrentThreadPriority()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DISPENSO_DLL_ACCESS bool dispenso::setCurrentThreadPriority </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#ad04637f316fbde5fba47d984c3700bb7">ThreadPriority</a></td>          <td class="paramname"><span class="paramname"><em>prio</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Set the current thread's priority</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">prio</td><td>The priority to set to</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if the priority was applied, false otherwise. On failure the thread keeps the priority it had, except on Linux, where a thread leaving kRealtime returns to normal scheduling even if its nice value then cannot be set. </dd></dl>
 
 </div>
 </div>

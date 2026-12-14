@@ -31,6 +31,7 @@ var NAVTREE =
     [ "Blocking, Waiting, and Deadlock", "blocking_and_deadlock.html", null ],
     [ "Migrating from Intel TBB to Dispenso", "md_migrating__from__tbb.html", null ],
     [ "Migrating from OpenMP to Dispenso", "md_migrating__from__openmp.html", null ],
+    [ "Deprecated List", "deprecated.html", null ],
     [ "Topics", "topics.html", "topics" ],
     [ "Classes", "annotated.html", [
       [ "Class List", "annotated.html", "annotated_dup" ],

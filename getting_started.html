@@ -126,11 +126,15 @@ $(function(){initNavTree('getting_started.html',''); initResizable(true); });
 <div class="line"> </div>
 <div class="line"><span class="comment">// Or create a custom pool with a specific number of threads</span></div>
 <div class="line"><a class="code hl_class" href="classdispenso_1_1_thread_pool.html">dispenso::ThreadPool</a> myPool(4);  <span class="comment">// 4 worker threads</span></div>
-<div class="ttc" id="aclassdispenso_1_1_thread_pool_html"><div class="ttname"><a href="classdispenso_1_1_thread_pool.html">dispenso::ThreadPool</a></div><div class="ttdef"><b>Definition</b> <a href="thread__pool_8h_source.html#l00136">thread_pool.h:136</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_thread_pool_html"><div class="ttname"><a href="classdispenso_1_1_thread_pool.html">dispenso::ThreadPool</a></div><div class="ttdef"><b>Definition</b> <a href="thread__pool_8h_source.html#l00149">thread_pool.h:149</a></div></div>
 <div class="ttc" id="athread__pool_8h_html"><div class="ttname"><a href="thread__pool_8h.html">thread_pool.h</a></div></div>
 </div><!-- fragment --><blockquote class="doxtable">
 <p>&zwj;<b>Note:</b> <code>globalThreadPool()</code> defaults to <code><a class="el" href="classdispenso_1_1_cpu_set.html#a67bc7ccfb41f52b96d827c2011b875f3" title="Returns the number of hardware threads available to this process.">dispenso::CpuSet::availableCount()</a> - 1</code> worker threads: one per hardware thread the process may run on (respecting <code>taskset</code>, cpusets and Windows job objects), less one since the calling thread typically participates in computation. Use <code>dispenso::resizeGlobalThreadPool(n)</code> to change it. </p>
 </blockquote>
+<p>When a pool's threads run out of work, they spin briefly and then sleep until work is scheduled, so an idle pool uses almost no CPU. For latency-critical work on dedicated cores, where a wake-up after a short idle gap can miss a deadline (rendering each band of a frame just before the display scans it out, for example), a pool can keep its threads spinning instead:</p>
+<div class="fragment"><div class="line"><a class="code hl_class" href="classdispenso_1_1_thread_pool.html">dispenso::ThreadPool</a> renderPool(7);</div>
+<div class="line">renderPool.setIdleMode(dispenso::IdleMode::kSpin);  <span class="comment">// threads never sleep</span></div>
+</div><!-- fragment --><p>Every thread of such a pool then uses a full core all the time, idle or not. Don't use it for the global pool or for a pool that shares its cores with other work. The mode can be changed at any time.</p>
 <h2>Task Sets</h2>
 <p>A <code>TaskSet</code> groups related tasks and provides a way to wait for their completion:</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;<a class="code" href="task__set_8h.html">dispenso/task_set.h</a>&gt;</span></div>

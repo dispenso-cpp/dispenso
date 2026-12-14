@@ -105,6 +105,7 @@ $(function(){initNavTree('thread__pool_8h.html',''); initResizable(true); });
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
+<a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">thread_pool.h File Reference<div class="ingroups"><a class="el" href="group__group__core.html">Core Components</a></div></div></div>
 </div><!--header-->
@@ -141,6 +142,13 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdispenso_1_1_thread_pool.html">dispenso::ThreadPool</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a70192e46085656a13d3a3b869027fcdf" id="r_a70192e46085656a13d3a3b869027fcdf"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70192e46085656a13d3a3b869027fcdf">dispenso::IdleMode</a> { <a class="el" href="#a70192e46085656a13d3a3b869027fcdfa9416220534323f0dd222cfbf5864d849">kSleep</a>
+, <a class="el" href="#a70192e46085656a13d3a3b869027fcdfac12330cbca68f4443aecc01f6b967145">kSpin</a>
+ }</td></tr>
+<tr class="separator:a70192e46085656a13d3a3b869027fcdf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a482a36a8ab5d9a9c8667474bf0ec92d8" id="r_a482a36a8ab5d9a9c8667474bf0ec92d8"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS <a class="el" href="classdispenso_1_1_thread_pool.html">ThreadPool</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a482a36a8ab5d9a9c8667474bf0ec92d8">dispenso::globalThreadPool</a> ()</td></tr>
@@ -152,7 +160,39 @@ Functions</h2></td></tr>
 <div class="textblock"><p>A file providing ThreadPool. This is the heart of dispenso. All other scheduling paradigms, including TaskSets, Futures, pipelines, and parallel loops, are built on top of ThreadPool. </p>
 
 <p class="definition">Definition in file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
-</div><h2 class="groupheader">Function Documentation</h2>
+</div><h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="a70192e46085656a13d3a3b869027fcdf" name="a70192e46085656a13d3a3b869027fcdf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70192e46085656a13d3a3b869027fcdf">&#9670;&#160;</a></span>IdleMode</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a70192e46085656a13d3a3b869027fcdf">dispenso::IdleMode</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>What a ThreadPool's threads do when they run out of work. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a70192e46085656a13d3a3b869027fcdfa9416220534323f0dd222cfbf5864d849" name="a70192e46085656a13d3a3b869027fcdfa9416220534323f0dd222cfbf5864d849"></a>kSleep&#160;</td><td class="fielddoc"><p>The default. A thread spins for a short time (longer while jobs arrive close together), then sleeps until work is scheduled. Idle pools use almost no CPU. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a70192e46085656a13d3a3b869027fcdfac12330cbca68f4443aecc01f6b967145" name="a70192e46085656a13d3a3b869027fcdfac12330cbca68f4443aecc01f6b967145"></a>kSpin&#160;</td><td class="fielddoc"><p>Threads never sleep: an idle thread keeps looking for work, so new work starts without a wake-up. For pools on cores dedicated to latency-critical work, such as rendering each band of a frame just before the display scans it out (beam chasing), where a wake-up after a gap of a few hundred microseconds can miss a deadline. Every thread of the pool uses a full core all the time, idle or not, and competes with every other thread on those cores (including the SMT sibling of each core). Never use it for the global pool, or for a pool sharing cores with other work. </p>
+</td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00101">101</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
 <a id="a482a36a8ab5d9a9c8667474bf0ec92d8" name="a482a36a8ab5d9a9c8667474bf0ec92d8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a482a36a8ab5d9a9c8667474bf0ec92d8">&#9670;&#160;</a></span>globalThreadPool()</h2>
 

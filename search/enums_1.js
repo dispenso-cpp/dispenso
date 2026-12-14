@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['parforchunking_0',['ParForChunking',['../parallel__for_8h.html#a6937a5697393f11085906ecf68d79634',1,'dispenso']]]
+  ['idlemode_0',['IdleMode',['../thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdf',1,'dispenso']]]
 ];
