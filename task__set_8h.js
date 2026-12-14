@@ -6,5 +6,6 @@ var task__set_8h =
       [ "kLightweight", "task__set_8h.html#a52c2043af468d8544e92cd1a22833535acb8d302212776f416f930d4dabe2a91f", null ],
       [ "kHeavy", "task__set_8h.html#a52c2043af468d8544e92cd1a22833535a44015b5a02d7faf89eb05a3c68069d69", null ]
     ] ],
-    [ "parentTaskSet", "task__set_8h.html#aff0e5c216460dbadab4af999d2a5ebc7", null ]
+    [ "cancelCurrentTaskSet", "task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9", null ],
+    [ "currentTaskCanceled", "task__set_8h.html#a628f16bca60510e40fe98592c1d088dd", null ]
 ];

@@ -240,7 +240,7 @@ $(function(){initNavTree('getting_started.html',''); initResizable(true); });
 <p>Key points:</p><ul>
 <li><code>TaskSet</code> is for single-threaded scheduling</li>
 <li><code>ConcurrentTaskSet</code> allows scheduling from multiple threads</li>
-<li>Both support cancellation for cooperative early termination</li>
+<li>Both support cancellation for cooperative early termination: <code>cancel()</code> on the set, and inside a task <code><a class="el" href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">dispenso::currentTaskCanceled()</a></code> and <code><a class="el" href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">dispenso::cancelCurrentTaskSet()</a></code></li>
 <li>The destructor waits for all tasks to complete</li>
 </ul>
 <hr  />

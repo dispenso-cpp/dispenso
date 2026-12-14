@@ -754,9 +754,26 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00852" name="l00852"></a><span class="lineno">  852</span>};</div>
 </div>
 <div class="line"><a id="l00853" name="l00853"></a><span class="lineno">  853</span> </div>
-<div class="line"><a id="l00859" name="l00859"></a><span class="lineno"><a class="line" href="task__set_8h.html#aff0e5c216460dbadab4af999d2a5ebc7">  859</a></span>DISPENSO_DLL_ACCESS TaskSetBase* <a class="code hl_function" href="task__set_8h.html#aff0e5c216460dbadab4af999d2a5ebc7">parentTaskSet</a>();</div>
-<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span> </div>
-<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>} <span class="comment">// namespace dispenso</span></div>
+<div class="foldopen" id="foldopen00865" data-start="{" data-end="}">
+<div class="line"><a id="l00865" name="l00865"></a><span class="lineno"><a class="line" href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">  865</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">currentTaskCanceled</a>() {</div>
+<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span>  TaskSetBase* set = detail::currentTaskSet();</div>
+<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>  <span class="keywordflow">return</span> set != <span class="keyword">nullptr</span> &amp;&amp; set-&gt;canceled();</div>
+<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>}</div>
+</div>
+<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span> </div>
+<div class="foldopen" id="foldopen00876" data-start="{" data-end="}">
+<div class="line"><a id="l00876" name="l00876"></a><span class="lineno"><a class="line" href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">  876</a></span><span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">cancelCurrentTaskSet</a>() {</div>
+<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span>  <span class="keywordflow">if</span> (TaskSetBase* set = detail::currentTaskSet()) {</div>
+<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span>    set-&gt;cancel();</div>
+<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span>  }</div>
+<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span>}</div>
+</div>
+<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span> </div>
+<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span>DISPENSO_DEPRECATED(</div>
+<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span>    <span class="stringliteral">&quot;use currentTaskCanceled() or cancelCurrentTaskSet(); parentTaskSet() becomes internal in 2.0&quot;</span>)</div>
+<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>DISPENSO_DLL_ACCESS TaskSetBase* parentTaskSet();</div>
+<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span> </div>
+<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>} <span class="comment">// namespace dispenso</span></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html">dispenso::ConcurrentTaskSet</a></div><div class="ttdef"><b>Definition</b> <a href="#l00373">task_set.h:373</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a0fa9f5439135d62f4c2c4ef22555552a"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a0fa9f5439135d62f4c2c4ef22555552a">dispenso::ConcurrentTaskSet::schedule</a></div><div class="ttdeci">void schedule(F &amp;&amp;f, bool skipRecheck=false, float poolRecursiveLoadFactor=kDefaultPoolRecursiveLoadFactor)</div><div class="ttdef"><b>Definition</b> <a href="#l00431">task_set.h:431</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a248cfe647d470b481b062b4d7f531151"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a248cfe647d470b481b062b4d7f531151">dispenso::ConcurrentTaskSet::ConcurrentTaskSet</a></div><div class="ttdeci">ConcurrentTaskSet(ThreadPool &amp;p, ssize_t stealingLoadMultiplier)</div><div class="ttdef"><b>Definition</b> <a href="#l00400">task_set.h:400</a></div></div>
@@ -785,7 +802,8 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_aeb89ca02444f82497b0ed81543ab4d4b"><div class="ttname"><a href="classdispenso_1_1_task_set.html#aeb89ca02444f82497b0ed81543ab4d4b">dispenso::TaskSet::wait</a></div><div class="ttdeci">bool wait()</div><div class="ttdef"><b>Definition</b> <a href="#l00195">task_set.h:195</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_thread_pool_html"><div class="ttname"><a href="classdispenso_1_1_thread_pool.html">dispenso::ThreadPool</a></div><div class="ttdef"><b>Definition</b> <a href="thread__pool_8h_source.html#l00136">thread_pool.h:136</a></div></div>
 <div class="ttc" id="atask__set_8h_html_a52c2043af468d8544e92cd1a22833535"><div class="ttname"><a href="task__set_8h.html#a52c2043af468d8544e92cd1a22833535">dispenso::TaskCost</a></div><div class="ttdeci">TaskCost</div><div class="ttdef"><b>Definition</b> <a href="#l00047">task_set.h:47</a></div></div>
-<div class="ttc" id="atask__set_8h_html_aff0e5c216460dbadab4af999d2a5ebc7"><div class="ttname"><a href="task__set_8h.html#aff0e5c216460dbadab4af999d2a5ebc7">dispenso::parentTaskSet</a></div><div class="ttdeci">DISPENSO_DLL_ACCESS TaskSetBase * parentTaskSet()</div></div>
+<div class="ttc" id="atask__set_8h_html_a628f16bca60510e40fe98592c1d088dd"><div class="ttname"><a href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">dispenso::currentTaskCanceled</a></div><div class="ttdeci">bool currentTaskCanceled()</div><div class="ttdef"><b>Definition</b> <a href="#l00865">task_set.h:865</a></div></div>
+<div class="ttc" id="atask__set_8h_html_ab6c1806a4a9527628cb9d18231158ea9"><div class="ttname"><a href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">dispenso::cancelCurrentTaskSet</a></div><div class="ttdeci">void cancelCurrentTaskSet()</div><div class="ttdef"><b>Definition</b> <a href="#l00876">task_set.h:876</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
