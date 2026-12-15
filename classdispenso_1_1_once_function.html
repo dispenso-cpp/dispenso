@@ -128,9 +128,11 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:aa2fc12b8d3ee6625f26064d31d7d8ec8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>A class fullfilling the void() signature, and operator() must be called exactly once for valid <code><a class="el" href="classdispenso_1_1_once_function.html">OnceFunction</a></code>s. This class can be much more efficient than std::function for type erasing functors without too much state (currently 56 bytes inline buffer). </p><dl class="section note"><dt>Note</dt><dd>The wrapped type-erased functor in <a class="el" href="classdispenso_1_1_once_function.html">OnceFunction</a> is <em>not</em> deleted upon destruction, but rather when operator() is called. It is the user's responsibility to ensure that operator() is called. </dd></dl>
+<div class="textblock"><p>A class fullfilling the void() signature, and operator() must be called exactly once for valid <code><a class="el" href="classdispenso_1_1_once_function.html">OnceFunction</a></code>s. This class can be much more efficient than std::function for type erasing functors without too much state (currently 56 bytes inline buffer). </p><dl class="section note"><dt>Note</dt><dd>A functor is stored inline only if it fits and it is trivially copyable or its move constructor is noexcept; otherwise it is stored in a separately allocated buffer, which costs an allocation and a free per function. Lambdas get a noexcept move constructor when all their captures have one; a hand-written functor should declare its move constructor noexcept. </dd>
+<dd>
+The wrapped type-erased functor in <a class="el" href="classdispenso_1_1_once_function.html">OnceFunction</a> is <em>not</em> deleted upon destruction, but rather when operator() is called. It is the user's responsibility to ensure that operator() is called. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="once__function_8h_source.html#l00054">54</a> of file <a class="el" href="once__function_8h_source.html">once_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="once__function_8h_source.html#l00058">58</a> of file <a class="el" href="once__function_8h_source.html">once_function.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a7bec1f15cb5ca710f21145b37783e052" name="a7bec1f15cb5ca710f21145b37783e052"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7bec1f15cb5ca710f21145b37783e052">&#9670;&#160;</a></span>OnceFunction() <span class="overload">[1/3]</span></h2>
@@ -156,7 +158,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Construct a <code><a class="el" href="classdispenso_1_1_once_function.html">OnceFunction</a></code> with invalid state. </p>
 
-<p class="definition">Definition at line <a class="el" href="once__function_8h_source.html#l00059">59</a> of file <a class="el" href="once__function_8h_source.html">once_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="once__function_8h_source.html#l00063">63</a> of file <a class="el" href="once__function_8h_source.html">once_function.h</a>.</p>
 
 </div>
 </div>
@@ -192,7 +194,7 @@ template&lt;typename F &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="once__function_8h_source.html#l00070">70</a> of file <a class="el" href="once__function_8h_source.html">once_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="once__function_8h_source.html#l00074">74</a> of file <a class="el" href="once__function_8h_source.html">once_function.h</a>.</p>
 
 </div>
 </div>
@@ -220,7 +222,7 @@ template&lt;typename F &gt; </div>
 </div><div class="memdoc">
 <p>Move constructor. Copies the full 64-byte object (one cache line), except for inline functors that are not trivially copyable, which are move-constructed into place. </p>
 
-<p class="definition">Definition at line <a class="el" href="once__function_8h_source.html#l00078">78</a> of file <a class="el" href="once__function_8h_source.html">once_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="once__function_8h_source.html#l00082">82</a> of file <a class="el" href="once__function_8h_source.html">once_function.h</a>.</p>
 
 </div>
 </div>
@@ -249,7 +251,7 @@ template&lt;typename F &gt; </div>
 </div><div class="memdoc">
 <p>Destroy the type-erased functor and release its resources without invoking it. Use this when a <a class="el" href="classdispenso_1_1_once_function.html">OnceFunction</a> will not be called but its resources must still be freed. Like operator(), this must be called at most once, and the <a class="el" href="classdispenso_1_1_once_function.html">OnceFunction</a> must not be used after. </p>
 
-<p class="definition">Definition at line <a class="el" href="once__function_8h_source.html#l00099">99</a> of file <a class="el" href="once__function_8h_source.html">once_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="once__function_8h_source.html#l00103">103</a> of file <a class="el" href="once__function_8h_source.html">once_function.h</a>.</p>
 
 </div>
 </div>
