@@ -214,7 +214,7 @@ class TaskSet : public TaskSetBase {
    *
    * @return <code>true</code> if all currently scheduled functors have been completed prior to
    * returning, and <code>false</code> otherwise.  This includes returning false if the TaskSet was
-   * cancelled.
+   * canceled.
    **/
   DISPENSO_DLL_ACCESS bool tryWait(size_t maxToExecute);
 
@@ -611,7 +611,7 @@ class ConcurrentTaskSet : public TaskSetBase {
    * @param maxToExecute The maximum number of tasks to proactively execute on the current thread.
    *
    * @return <code>true</code> if all currently scheduled functors have been completed prior to
-   * returning, and <code>false</code> otherwise (including cancelled cases).
+   * returning, and <code>false</code> otherwise (including canceled cases).
    **/
   DISPENSO_DLL_ACCESS bool tryWait(size_t maxToExecute);
 
