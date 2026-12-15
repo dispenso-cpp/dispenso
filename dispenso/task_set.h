@@ -49,6 +49,7 @@ enum class TaskCost { kLightweight, kHeavy };
 
 #include <dispenso/detail/task_set_impl.h>
 #include <dispenso/detail/ws_job.h>
+#include <dispenso/small_buffer_allocator.h>
 
 namespace dispenso {
 namespace detail {
@@ -82,7 +83,7 @@ class TaskSet : public TaskSetBase {
       ThreadPool& p,
       ParentCascadeCancel registerForParentCancel,
       ssize_t stealingLoadMultiplier = kDefaultStealingMultiplier)
-      : TaskSetBase(p, registerForParentCancel, stealingLoadMultiplier) {}
+      : TaskSetBase(p, registerForParentCancel, stealingLoadMultiplier, newCounters()) {}
 
   /** Construct a TaskSet with default options. @param p The backing pool. */
   TaskSet(ThreadPool& p) : TaskSet(p, ParentCascadeCancel::kOff, kDefaultStealingMultiplier) {}
@@ -195,7 +196,7 @@ class TaskSet : public TaskSetBase {
   bool wait() {
     // Nothing outstanding and nothing thrown: done, without calling into the library.
     if (outstanding() == 0 && !hasException()) {
-      wsMark_ = kNoMark;
+      owner().wsMark = kNoMark;
       return takeCanceled();
     }
     return waitSlow();
@@ -245,9 +246,11 @@ class TaskSet : public TaskSetBase {
    **/
   ~TaskSet() {
     wait();
-    if (hasToken_) {
+    if (owner().hasToken) {
       token().~ProducerToken();
     }
+    counters_->~TaskSetCounters();
+    detail::deallocSmallOrLarge<sizeof(detail::TaskSetCounters)>(counters_);
   }
 
  private:
@@ -262,7 +265,7 @@ class TaskSet : public TaskSetBase {
   template <typename F>
   bool spawnShared(F& f, detail::PerThreadInfo& self) {
     const int32_t ring = self.pool == &pool_ ? self.ringIndex : -1;
-    if (ring < 0 || (wsMark_ != kNoMark && wsMarkRing_ != ring)) {
+    if (ring < 0 || (owner().wsMark != kNoMark && owner().wsMarkRing != ring)) {
       return false;
     }
     detail::WsJob* ws = pool_.sharedWsJob();
@@ -319,9 +322,10 @@ class TaskSet : public TaskSetBase {
     };
     using Task = detail::WsTaskOf<decltype(task)>;
     detail::WsTask* t = Task::make(std::move(task));
-    if (wsMark_ == kNoMark) {
-      wsMark_ = deque.bottomIndex();
-      wsMarkRing_ = ring;
+    detail::TaskSetOwnerState& own = owner();
+    if (own.wsMark == kNoMark) {
+      own.wsMark = deque.bottomIndex();
+      own.wsMarkRing = ring;
     }
     notePushed<true>(1);
     // Cannot fail: only this thread pushes, and the deque had room.
@@ -332,25 +336,37 @@ class TaskSet : public TaskSetBase {
   }
 
   static constexpr int64_t kNoMark = INT64_MIN;
-  // The owner deque position of this set's first push since its last
-  // wait (kNoMark: none).
-  int64_t wsMark_ = kNoMark;
-  // Before the next wait, only this deque can use the single-writer completion count.
-  int32_t wsMarkRing_ = -1;
+
+  // The counters, in a small buffer of their own: the set itself is then one line on its owner's
+  // stack, and the line other threads write (completed) is not next to the caller's data. Blocks
+  // are aligned to their size, so the counters' two lines never share a line pair with another
+  // block. Everything reaches the counters through counters_, as before, so nothing pays an extra
+  // load; making and freeing the block is a pop and a push on the thread's buffer cache.
+  static detail::TaskSetCounters* newCounters() {
+    static_assert(
+        detail::kIsValidSmallBufferSize<sizeof(detail::TaskSetCounters)>,
+        "the counters must be a small-buffer size");
+    return new (detail::allocSmallOrLarge<sizeof(detail::TaskSetCounters)>())
+        detail::TaskSetCounters();
+  }
+
+  // The owner-only state (the work-stealing mark, the producer token), in the slack of the
+  // counters' first line, which only the owner writes.
+  detail::TaskSetOwnerState& owner() {
+    return counters_->owner;
+  }
 
   // The producer token for this set's tasks in the pool's queue, made the first time a task is
   // scheduled: making one walks the queue's producer list, and a set whose work all runs as a
   // fork-join job (a blocking static parallel_for) never queues anything.
   moodycamel::ProducerToken& token() {
-    if (DISPENSO_EXPECT(!hasToken_, false)) {
-      new (tokenStorage_) moodycamel::ProducerToken(makeToken(pool_.work_));
-      hasToken_ = true;
+    detail::TaskSetOwnerState& own = owner();
+    if (DISPENSO_EXPECT(!own.hasToken, false)) {
+      new (own.tokenStorage) moodycamel::ProducerToken(makeToken(pool_.work_));
+      own.hasToken = true;
     }
-    return *reinterpret_cast<moodycamel::ProducerToken*>(tokenStorage_);
+    return *reinterpret_cast<moodycamel::ProducerToken*>(own.tokenStorage);
   }
-
-  alignas(moodycamel::ProducerToken) unsigned char tokenStorage_[sizeof(moodycamel::ProducerToken)];
-  bool hasToken_ = false;
 
   template <typename Result>
   friend class detail::FutureBase;
@@ -386,7 +402,17 @@ class ConcurrentTaskSet : public TaskSetBase {
       ParentCascadeCancel registerForParentCancel,
       ssize_t stealingLoadMultiplier = kDefaultStealingMultiplier,
       TaskCost cost = TaskCost::kHeavy)
-      : TaskSetBase(pool, registerForParentCancel, stealingLoadMultiplier, true, cost) {}
+      : TaskSetBase(
+            pool,
+            registerForParentCancel,
+            stealingLoadMultiplier,
+#if defined(DISPENSO_NO_REGION_ISOLATION)
+            &inlineCounters_,
+#else
+            nullptr,
+#endif // DISPENSO_NO_REGION_ISOLATION
+            cost) {
+  }
 
   /** Construct a ConcurrentTaskSet with default options. @param p The backing pool. */
   ConcurrentTaskSet(ThreadPool& p)
@@ -849,13 +875,56 @@ class ConcurrentTaskSet : public TaskSetBase {
     }
     return ws->record(static_cast<size_t>(ring)).deque.size() > 0;
   }
+
+#if defined(DISPENSO_NO_REGION_ISOLATION)
+  // Without region isolation the counters stay in the object, after the base's line.
+  detail::TaskSetCounters inlineCounters_;
+#endif // DISPENSO_NO_REGION_ISOLATION
 };
+
+// What pool threads read of a set, and its rarely written state, fit one line (where lines pair up
+// to 128 bytes; elsewhere the base spans two). Keeps nested sets cheap on the stack.
+static_assert(
+    kDestructiveInterferenceSize < 128 || sizeof(TaskSetBase) == kDestructiveInterferenceSize,
+    "TaskSetBase should be one interference-sized line");
+
+/**
+ * Whether the task set whose task is running on the calling thread has been canceled: by its
+ * cancel(), by cancelCurrentTaskSet(), by a canceled parent (ParentCascadeCancel::kOn), or by an
+ * exception from one of its tasks. For cooperative cancellation, a long task polls this and
+ * returns early. False when the calling thread is not running a task of a TaskSet or
+ * ConcurrentTaskSet.
+ *
+ * @note A task that schedule() runs inline on the calling thread (rather than queuing it) runs as
+ * part of whatever that thread was running, so this reports the set of the enclosing task, if
+ * any, not the set the task was scheduled on.
+ **/
+inline bool currentTaskCanceled() {
+  TaskSetBase* set = detail::currentTaskSet();
+  return set != nullptr && set->canceled();
+}
+
+/**
+ * Cancels the task set whose task is running on the calling thread, as its cancel() would: tasks
+ * of the set that have not started are skipped, and sets registered with it through
+ * ParentCascadeCancel::kOn are canceled too. Does nothing when the calling thread is not running
+ * a task of a TaskSet or ConcurrentTaskSet. The note on currentTaskCanceled() applies.
+ **/
+inline void cancelCurrentTaskSet() {
+  if (TaskSetBase* set = detail::currentTaskSet()) {
+    set->cancel();
+  }
+}
 
 /**
  * Get access to the parent task set that scheduled the currently running code. nullptr if called
  * outside the context of a (Concurrent)TaskSet schedule.
  *
+ * @deprecated Use currentTaskCanceled() and cancelCurrentTaskSet(), or pass the set to the task.
+ * It returns TaskSetBase, an implementation type; 2.0 makes it internal.
  **/
+DISPENSO_DEPRECATED(
+    "use currentTaskCanceled() or cancelCurrentTaskSet(); parentTaskSet() becomes internal in 2.0")
 DISPENSO_DLL_ACCESS TaskSetBase* parentTaskSet();
 
 } // namespace dispenso
