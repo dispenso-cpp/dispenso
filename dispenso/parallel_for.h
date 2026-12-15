@@ -535,7 +535,6 @@ void parallel_for_adaptiveWaitDispatch(
       parRange.calcChunkSize(numToLaunch, true, minItemsPerChunk, granularity, /*maxDynFactor=*/64);
   auto adaptiveChunkSize = std::get<0>(adaptiveChunkInfo);
 
-#if DISPENSO_PAR_FOR_ADAPT
   // Fork-join job path (see par_for_adapt.h). Falls back to per-worker stripe tasks when the
   // loop does not fit the job's 32-bit stripes or the pool's job entry is busy.
   if (detail::parallel_for_adaptForkJoin(
@@ -550,7 +549,6 @@ void parallel_for_adaptiveWaitDispatch(
           granularity)) {
     return;
   }
-#endif // DISPENSO_PAR_FOR_ADAPT
 
   detail::StripeState<IntegerT> stripeState;
   detail::initStripeState(
