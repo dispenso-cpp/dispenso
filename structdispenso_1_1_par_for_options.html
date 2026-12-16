@@ -149,7 +149,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Specify whether default chunking should be static or auto (dynamic load balancing). This is used when invoking the version of parallel_for that takes index parameters (vs a ChunkedRange). </p>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00116">116</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00120">120</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -169,7 +169,7 @@ Public Attributes</h2></td></tr>
 <p><code>granularity</code> is a contract on chunk boundaries, not on chunk size: chunks may still vary widely (e.g. 8, 16, 24, 8000) — they just won't be 9 or 17 or 8001.</p>
 <p>Ignored (treated as 1) when an explicit chunk size is provided to ChunkedRange; in that case the user is already specifying exact chunk granularity. </p>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00150">150</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00154">154</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -204,7 +204,7 @@ Public Attributes</h2></td></tr>
 <p>Specify a minimum number of items per chunk for static or auto dynamic load balancing. Cheaper workloads should have a higher number of minWorkItems. Will be ignored if an explicit chunk size is provided to ChunkedRange.</p>
 <p>For kStatic, this is a hard floor on chunk size (only the last chunk may be smaller). For kAdaptive, it is a SOFT HINT: the owner's pop step and the stealer's split point both respect minItemsPerChunk, but after a steal the victim may be left with a sub-minItemsPerChunk remainder. The remainder is still processed by the original owner, so up to <em>numWorkers</em> sub-minItemsPerChunk chunks may appear in adversarial steal patterns. If you need a hard granularity guarantee, use the <code>granularity</code> option or pass an explicit chunk size to <code>makeChunkedRange</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00131">131</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00135">135</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -221,7 +221,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Whether this loop fans out across the pool when it is started inside another parallel_for on the same pool (a nested loop). By default a nested loop runs inline, on the calling thread: the outer loop has usually spread the work across the pool already, and fanning out again would only add overhead. Set this on a nested loop that should fan out instead, typically when the outer loop is narrow or uneven (a few items with large inner loops), so that running inline would leave most of the pool idle. It only affects the loop it is passed to: loops nested inside that one still run inline unless their own options set it too. Has no effect on a loop that is not nested. </p>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00169">169</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00173">173</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -238,7 +238,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>The minimum number of items a nested loop needs to fan out when <code>nestedFanOut</code> is set; smaller nested loops still run inline. </p>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00175">175</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00179">179</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -255,7 +255,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>When set to false, and StateContainers are supplied to parallel_for, re-create container from scratch each call to parallel_for. When true, reuse existing state as much as possible (only create new state if we require more than is already available in the container). </p>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00157">157</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00161">161</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -271,9 +271,11 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Specify whether the return of the parallel_for signifies the work is complete. If the parallel_for is initiated without providing a <a class="el" href="classdispenso_1_1_task_set.html">TaskSet</a>, the parallel_for will always wait.</p>
-<dl class="section note"><dt>Note</dt><dd>If wait is true, the calling thread takes part in the computation: it runs a share of the loop (unless pool threads have already taken that share by the time it gets to it) and helps until the loop is done. If this is not desired, pass wait as false, and wait manually outside of the parallel_for on the passed <a class="el" href="classdispenso_1_1_task_set.html">TaskSet</a>. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>If wait is true, the calling thread takes part in the computation: it runs a share of the loop (unless pool threads have already taken that share by the time it gets to it) and helps until the loop is done. If this is not desired, pass wait as false, and wait manually outside of the parallel_for on the passed <a class="el" href="classdispenso_1_1_task_set.html">TaskSet</a>.</dd>
+<dd>
+wait = false is for overlapping the loop with other work, not a speedup by itself: a waiting loop runs as a fork-join job and is usually faster than the same loop without waiting, even when several independent loops are chained on one <a class="el" href="classdispenso_1_1_task_set.html">TaskSet</a> and waited on once. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00110">110</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00114">114</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
