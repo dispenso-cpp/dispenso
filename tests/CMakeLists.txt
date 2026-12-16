@@ -56,7 +56,9 @@ macro(package_add_test TEST_NAME LABEL TEST_FILE)
     set_target_properties(${TEST_NAME} PROPERTIES FOLDER tests)
 endmacro()
 
-file(GLOB TEST_FILES CONFIGURE_DEPENDS "*test.cpp")
+# Tests here check the public API, so they read as usage examples (some reach a path through a
+# test-only hook, such as detail::ForkJoinAccess). Tests that check internals live in detail/.
+file(GLOB TEST_FILES CONFIGURE_DEPENDS "*test.cpp" "detail/*test.cpp")
 
 # shared_pool_test checks that two separate shared libraries see the same globalThreadPool(),
 # which only holds when dispenso itself is a shared library; dlopen_test must not link dispenso.
@@ -151,7 +153,7 @@ target_compile_definitions(job_order_strict_test PRIVATE DISPENSO_JOB_ORDER_STRI
 
 # nested_help_test checks that a waiting caller runs a nested job's free slot; this copy also
 # checks that it ran it alongside the pool thread's slot, which macOS CI runners do not.
-package_add_test(nested_help_strict_test flaky ${CMAKE_CURRENT_SOURCE_DIR}/nested_help_test.cpp)
+package_add_test(nested_help_strict_test flaky ${CMAKE_CURRENT_SOURCE_DIR}/detail/nested_help_test.cpp)
 target_compile_definitions(nested_help_strict_test PRIVATE DISPENSO_NESTED_HELP_STRICT)
 
 if(DISPENSO_BUILD_FAST_MATH)
