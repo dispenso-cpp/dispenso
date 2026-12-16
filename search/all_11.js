@@ -8,7 +8,7 @@ var searchData=
   ['setidlemode_5',['setIdleMode',['../classdispenso_1_1_thread_pool.html#a6cb59551b21a29838c826696bdfda71e',1,'dispenso::ThreadPool']]],
   ['setincomplete_6',['setIncomplete',['../classdispenso_1_1_node.html#a3a9c840c8df858d1b9e0e1c8aacf3ce4',1,'dispenso::Node']]],
   ['setpriority_7',['setPriority',['../classdispenso_1_1_timed_task_scheduler.html#a66c87c2ba3bdc099ffcb1d8a8e136628',1,'dispenso::TimedTaskScheduler']]],
-  ['setsignalingwake_8',['setSignalingWake',['../classdispenso_1_1_thread_pool.html#a575533a60d0ddfd9979fbcfc5f190ac9',1,'dispenso::ThreadPool']]],
+  ['setsignalingwake_8',['setSignalingWake',['../classdispenso_1_1_thread_pool.html#a4f7a39e9a8b224ccb0fa6d3a709784d5',1,'dispenso::ThreadPool']]],
   ['shrink_5fto_5ffit_9',['shrink_to_fit',['../classdispenso_1_1_concurrent_vector.html#a63cf8f946e9f65f1a45c1149adb64dcc',1,'dispenso::ConcurrentVector']]],
   ['singlethreadexecutor_10',['SingleThreadExecutor',['../classdispenso_1_1_single_thread_executor.html',1,'dispenso']]],
   ['size_11',['size',['../classdispenso_1_1_chase_lev_deque.html#acf3e56a5d9a663b899be477f7defb4a3',1,'dispenso::ChaseLevDeque::size()'],['../structdispenso_1_1_concurrent_object_arena.html#a362e26a8c24bca99a883f413dc75c019',1,'dispenso::ConcurrentObjectArena::size()'],['../classdispenso_1_1_concurrent_vector.html#af514d2896643697e010c0747dd1bdac3',1,'dispenso::ConcurrentVector::size()'],['../classdispenso_1_1_mpmc_ring_buffer.html#a894960bf0027e34fbb6063a0e80383de',1,'dispenso::MpmcRingBuffer::size()'],['../classdispenso_1_1_small_vector.html#ae0c0506520fb3f26a69eda4fffc1b11a',1,'dispenso::SmallVector::size()'],['../classdispenso_1_1_s_p_s_c_ring_buffer.html#abc242551bce9cdafc71a90660eeaa535',1,'dispenso::SPSCRingBuffer::size()']]],

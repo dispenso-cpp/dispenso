@@ -214,6 +214,30 @@ $(function(){initNavTree('building.html',''); initResizable(true); });
 <td class="markdownTableBodyNone"><code>DISPENSO_FAST_MATH_CUDA</code>   </td><td class="markdownTableBodyNone">OFF   </td><td class="markdownTableBodyNone">Build the <code>fast_math</code> CUDA tests (needs the CUDA toolkit)   </td></tr>
 </table>
 <p>The sanitizer options are mutually exclusive. The <code>asan</code> and <code>tsan</code> presets set them for you.</p>
+<h2>Preprocessor definitions</h2>
+<p>These macros can also be defined directly. The CMake options above define some of them for you.</p>
+<p><b>Supported.</b> These stay through 2.x.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Macro   </th><th class="markdownTableHeadNone">Effect    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>DISPENSO_SHARED_LIB</code>   </td><td class="markdownTableBodyNone">Use dispenso as a shared library (see Linkage above)    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>DISPENSO_NO_REGION_ISOLATION</code>, <code>DISPENSO_ISOLATION_BYTES</code>, <code>DISPENSO_ISOLATION_CACHE_BYTES</code>   </td><td class="markdownTableBodyNone">See the options above. The first two change type layouts, so define them the same way everywhere.    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>DISPENSO_PORTABLE_NOTIFIERS</code>   </td><td class="markdownTableBodyNone">See the options above    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>DISPENSO_NO_SMALL_BUFFER_ALLOCATOR</code>   </td><td class="markdownTableBodyNone">Allocate small task buffers with aligned <code>malloc</code> instead of dispenso's per-thread pools (for memory checkers, or allocators that do their own pooling)    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>DISPENSO_NO_DEPRECATION_WARNINGS</code>   </td><td class="markdownTableBodyNone">Silence warnings for deprecated dispenso APIs    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>DISPENSO_POOL_NUMA_SPREAD=0</code>   </td><td class="markdownTableBodyNone">Leave the placement of pool threads on multi-node Linux machines to the OS    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>DISPENSO_BUFFER_CACHE_BYTES</code>   </td><td class="markdownTableBodyNone">Library build only: bytes per NUMA node that <code>ConcurrentVector</code>'s large-bucket cache may keep (default: a share of available memory; <code>0</code> turns it off)   </td></tr>
+</table>
+<p><b>Tuning.</b> These are for experiments and may change or disappear in any release: <code>DISPENSO_TUNE_*</code> (see <code>docs/development/architecture/wake_tuning.md</code>) and <code>DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE</code>.</p>
+<p>Other <code>DISPENSO_*</code> macros are internal: platform detection, export attributes, and test switches. Don't set them.</p>
+<p>The environment variable <code>DISPENSO_MAX_THREADS_PER_POOL</code> caps every pool's thread count at run time.</p>
 <h1>Installing</h1>
 <p>Once built, install by building the "install" target:</p>
 <p><b>Linux and macOS:</b> </p><div class="fragment"><div class="line">make install</div>

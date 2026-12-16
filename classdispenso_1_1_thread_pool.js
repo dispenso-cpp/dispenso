@@ -9,5 +9,5 @@ var classdispenso_1_1_thread_pool =
     [ "schedule", "classdispenso_1_1_thread_pool.html#a56a9388c1cfc7903b612b57c7c4f40c9", null ],
     [ "scheduleBulk", "classdispenso_1_1_thread_pool.html#abd7b0434f1b824c1a0be19b91a8ab635", null ],
     [ "setIdleMode", "classdispenso_1_1_thread_pool.html#a6cb59551b21a29838c826696bdfda71e", null ],
-    [ "setSignalingWake", "classdispenso_1_1_thread_pool.html#a575533a60d0ddfd9979fbcfc5f190ac9", null ]
+    [ "setSignalingWake", "classdispenso_1_1_thread_pool.html#a4f7a39e9a8b224ccb0fa6d3a709784d5", null ]
 ];
