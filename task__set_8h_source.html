@@ -763,54 +763,53 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Result&gt;</div>
 <div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span>  <span class="keyword">friend</span> <span class="keyword">class </span>detail::FutureImplBase;</div>
 <div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span> </div>
-<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span>  <span class="keyword">friend</span> <span class="keyword">class </span>detail::LimitGatedScheduler;</div>
-<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span>  <span class="keyword">friend</span> <span class="keyword">class </span>detail::ExecutorBase;</div>
-<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span> </div>
-<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>  <span class="comment">// Whether the calling pool thread&#39;s deque holds tasks of this set that other threads could</span></div>
-<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>  <span class="comment">// steal. For lazy splitting (see ExecutorBase::evaluateStartRange): split off work only when</span></div>
-<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span>  <span class="comment">// thieves would otherwise find none here. True off the pool (nothing to split into).</span></div>
-<div class="line"><a id="l00870" name="l00870"></a><span class="lineno">  870</span>  <span class="keywordtype">bool</span> hasLocalBacklog()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00871" name="l00871"></a><span class="lineno">  871</span>    <span class="keyword">const</span> int32_t ring = detail::PerPoolPerThreadInfo::ringIndex(&amp;pool_);</div>
-<div class="line"><a id="l00872" name="l00872"></a><span class="lineno">  872</span>    detail::WsJob* ws = ws_.load(std::memory_order_acquire);</div>
-<div class="line"><a id="l00873" name="l00873"></a><span class="lineno">  873</span>    <span class="keywordflow">if</span> (ring &lt; 0 || ws == <span class="keyword">nullptr</span> || <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(ring) &gt;= ws-&gt;numRecords) {</div>
-<div class="line"><a id="l00874" name="l00874"></a><span class="lineno">  874</span>      <span class="keywordflow">return</span> ring &lt; 0;</div>
-<div class="line"><a id="l00875" name="l00875"></a><span class="lineno">  875</span>    }</div>
-<div class="line"><a id="l00876" name="l00876"></a><span class="lineno">  876</span>    <span class="keywordflow">return</span> ws-&gt;record(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(ring)).deque.size() &gt; 0;</div>
-<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span>  }</div>
-<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span> </div>
-<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span><span class="preprocessor">#if defined(DISPENSO_NO_REGION_ISOLATION)</span></div>
-<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span>  <span class="comment">// Without region isolation the counters stay in the object, after the base&#39;s line.</span></div>
-<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span>  detail::TaskSetCounters inlineCounters_;</div>
-<div class="line"><a id="l00882" name="l00882"></a><span class="lineno">  882</span><span class="preprocessor">#endif </span><span class="comment">// DISPENSO_NO_REGION_ISOLATION</span></div>
-<div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span>};</div>
+<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span>  <span class="keyword">friend</span> <span class="keyword">class </span>detail::ExecutorBase;</div>
+<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span> </div>
+<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span>  <span class="comment">// Whether the calling pool thread&#39;s deque holds tasks of this set that other threads could</span></div>
+<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>  <span class="comment">// steal. For lazy splitting (see ExecutorBase::evaluateStartRange): split off work only when</span></div>
+<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>  <span class="comment">// thieves would otherwise find none here. True off the pool (nothing to split into).</span></div>
+<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span>  <span class="keywordtype">bool</span> hasLocalBacklog()<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00870" name="l00870"></a><span class="lineno">  870</span>    <span class="keyword">const</span> int32_t ring = detail::PerPoolPerThreadInfo::ringIndex(&amp;pool_);</div>
+<div class="line"><a id="l00871" name="l00871"></a><span class="lineno">  871</span>    detail::WsJob* ws = ws_.load(std::memory_order_acquire);</div>
+<div class="line"><a id="l00872" name="l00872"></a><span class="lineno">  872</span>    <span class="keywordflow">if</span> (ring &lt; 0 || ws == <span class="keyword">nullptr</span> || <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(ring) &gt;= ws-&gt;numRecords) {</div>
+<div class="line"><a id="l00873" name="l00873"></a><span class="lineno">  873</span>      <span class="keywordflow">return</span> ring &lt; 0;</div>
+<div class="line"><a id="l00874" name="l00874"></a><span class="lineno">  874</span>    }</div>
+<div class="line"><a id="l00875" name="l00875"></a><span class="lineno">  875</span>    <span class="keywordflow">return</span> ws-&gt;record(<span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(ring)).deque.size() &gt; 0;</div>
+<div class="line"><a id="l00876" name="l00876"></a><span class="lineno">  876</span>  }</div>
+<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span> </div>
+<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span><span class="preprocessor">#if defined(DISPENSO_NO_REGION_ISOLATION)</span></div>
+<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span>  <span class="comment">// Without region isolation the counters stay in the object, after the base&#39;s line.</span></div>
+<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span>  detail::TaskSetCounters inlineCounters_;</div>
+<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span><span class="preprocessor">#endif </span><span class="comment">// DISPENSO_NO_REGION_ISOLATION</span></div>
+<div class="line"><a id="l00882" name="l00882"></a><span class="lineno">  882</span>};</div>
 </div>
-<div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span> </div>
-<div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span><span class="comment">// What pool threads read of a set, and its rarely written state, fit one line (where lines pair up</span></div>
-<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span><span class="comment">// to 128 bytes; elsewhere the base spans two). Keeps nested sets cheap on the stack.</span></div>
-<div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span><span class="keyword">static_assert</span>(</div>
-<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span>    <a class="code hl_variable" href="platform_8h.html#ae54d1f01822e49385f244d7c5b59df31">kDestructiveInterferenceSize</a> &lt; 128 || <span class="keyword">sizeof</span>(TaskSetBase) == kDestructiveInterferenceSize,</div>
-<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span>    <span class="stringliteral">&quot;TaskSetBase should be one interference-sized line&quot;</span>);</div>
-<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span> </div>
-<div class="foldopen" id="foldopen00902" data-start="{" data-end="}">
-<div class="line"><a id="l00902" name="l00902"></a><span class="lineno"><a class="line" href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">  902</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">currentTaskCanceled</a>() {</div>
-<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span>  TaskSetBase* set = detail::currentTaskSet();</div>
-<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span>  <span class="keywordflow">return</span> set != <span class="keyword">nullptr</span> &amp;&amp; set-&gt;canceled();</div>
-<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span>}</div>
+<div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span> </div>
+<div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span><span class="comment">// What pool threads read of a set, and its rarely written state, fit one line (where lines pair up</span></div>
+<div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span><span class="comment">// to 128 bytes; elsewhere the base spans two). Keeps nested sets cheap on the stack.</span></div>
+<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span><span class="keyword">static_assert</span>(</div>
+<div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span>    <a class="code hl_variable" href="platform_8h.html#ae54d1f01822e49385f244d7c5b59df31">kDestructiveInterferenceSize</a> &lt; 128 || <span class="keyword">sizeof</span>(TaskSetBase) == kDestructiveInterferenceSize,</div>
+<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span>    <span class="stringliteral">&quot;TaskSetBase should be one interference-sized line&quot;</span>);</div>
+<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span> </div>
+<div class="foldopen" id="foldopen00901" data-start="{" data-end="}">
+<div class="line"><a id="l00901" name="l00901"></a><span class="lineno"><a class="line" href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">  901</a></span><span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">currentTaskCanceled</a>() {</div>
+<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span>  TaskSetBase* set = detail::currentTaskSet();</div>
+<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span>  <span class="keywordflow">return</span> set != <span class="keyword">nullptr</span> &amp;&amp; set-&gt;canceled();</div>
+<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span>}</div>
 </div>
-<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span> </div>
-<div class="foldopen" id="foldopen00913" data-start="{" data-end="}">
-<div class="line"><a id="l00913" name="l00913"></a><span class="lineno"><a class="line" href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">  913</a></span><span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">cancelCurrentTaskSet</a>() {</div>
-<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span>  <span class="keywordflow">if</span> (TaskSetBase* set = detail::currentTaskSet()) {</div>
-<div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span>    set-&gt;cancel();</div>
-<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span>  }</div>
-<div class="line"><a id="l00917" name="l00917"></a><span class="lineno">  917</span>}</div>
+<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span> </div>
+<div class="foldopen" id="foldopen00912" data-start="{" data-end="}">
+<div class="line"><a id="l00912" name="l00912"></a><span class="lineno"><a class="line" href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">  912</a></span><span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">cancelCurrentTaskSet</a>() {</div>
+<div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span>  <span class="keywordflow">if</span> (TaskSetBase* set = detail::currentTaskSet()) {</div>
+<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span>    set-&gt;cancel();</div>
+<div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span>  }</div>
+<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span>}</div>
 </div>
-<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span> </div>
-<div class="line"><a id="l00926" name="l00926"></a><span class="lineno">  926</span>DISPENSO_DEPRECATED(</div>
-<div class="line"><a id="l00927" name="l00927"></a><span class="lineno">  927</span>    <span class="stringliteral">&quot;use currentTaskCanceled() or cancelCurrentTaskSet(); parentTaskSet() becomes internal in 2.0&quot;</span>)</div>
-<div class="line"><a id="l00928" name="l00928"></a><span class="lineno"><a class="line" href="task__set_8h.html#aff0e5c216460dbadab4af999d2a5ebc7">  928</a></span>DISPENSO_DLL_ACCESS TaskSetBase* parentTaskSet();</div>
-<div class="line"><a id="l00929" name="l00929"></a><span class="lineno">  929</span> </div>
-<div class="line"><a id="l00930" name="l00930"></a><span class="lineno">  930</span>} <span class="comment">// namespace dispenso</span></div>
+<div class="line"><a id="l00917" name="l00917"></a><span class="lineno">  917</span> </div>
+<div class="line"><a id="l00925" name="l00925"></a><span class="lineno">  925</span>DISPENSO_DEPRECATED(</div>
+<div class="line"><a id="l00926" name="l00926"></a><span class="lineno">  926</span>    <span class="stringliteral">&quot;use currentTaskCanceled() or cancelCurrentTaskSet(); parentTaskSet() becomes internal in 2.0&quot;</span>)</div>
+<div class="line"><a id="l00927" name="l00927"></a><span class="lineno"><a class="line" href="task__set_8h.html#aff0e5c216460dbadab4af999d2a5ebc7">  927</a></span>DISPENSO_DLL_ACCESS TaskSetBase* parentTaskSet();</div>
+<div class="line"><a id="l00928" name="l00928"></a><span class="lineno">  928</span> </div>
+<div class="line"><a id="l00929" name="l00929"></a><span class="lineno">  929</span>} <span class="comment">// namespace dispenso</span></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html">dispenso::ConcurrentTaskSet</a></div><div class="ttdef"><b>Definition</b> <a href="#l00389">task_set.h:389</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a0fa9f5439135d62f4c2c4ef22555552a"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a0fa9f5439135d62f4c2c4ef22555552a">dispenso::ConcurrentTaskSet::schedule</a></div><div class="ttdeci">void schedule(F &amp;&amp;f, bool skipRecheck=false, float poolRecursiveLoadFactor=kDefaultPoolRecursiveLoadFactor)</div><div class="ttdef"><b>Definition</b> <a href="#l00457">task_set.h:457</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a248cfe647d470b481b062b4d7f531151"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a248cfe647d470b481b062b4d7f531151">dispenso::ConcurrentTaskSet::ConcurrentTaskSet</a></div><div class="ttdeci">ConcurrentTaskSet(ThreadPool &amp;p, ssize_t stealingLoadMultiplier)</div><div class="ttdef"><b>Definition</b> <a href="#l00426">task_set.h:426</a></div></div>
@@ -841,8 +840,8 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="ttc" id="aplatform_8h_html_ae54d1f01822e49385f244d7c5b59df31"><div class="ttname"><a href="platform_8h.html#ae54d1f01822e49385f244d7c5b59df31">dispenso::kDestructiveInterferenceSize</a></div><div class="ttdeci">constexpr size_t kDestructiveInterferenceSize</div><div class="ttdoc">The minimum distance (and alignment) between data written by different threads that keeps them from s...</div><div class="ttdef"><b>Definition</b> <a href="platform_8h_source.html#l00197">platform.h:197</a></div></div>
 <div class="ttc" id="asmall__buffer__allocator_8h_html"><div class="ttname"><a href="small__buffer__allocator_8h.html">small_buffer_allocator.h</a></div></div>
 <div class="ttc" id="atask__set_8h_html_a52c2043af468d8544e92cd1a22833535"><div class="ttname"><a href="task__set_8h.html#a52c2043af468d8544e92cd1a22833535">dispenso::TaskCost</a></div><div class="ttdeci">TaskCost</div><div class="ttdef"><b>Definition</b> <a href="#l00047">task_set.h:47</a></div></div>
-<div class="ttc" id="atask__set_8h_html_a628f16bca60510e40fe98592c1d088dd"><div class="ttname"><a href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">dispenso::currentTaskCanceled</a></div><div class="ttdeci">bool currentTaskCanceled()</div><div class="ttdef"><b>Definition</b> <a href="#l00902">task_set.h:902</a></div></div>
-<div class="ttc" id="atask__set_8h_html_ab6c1806a4a9527628cb9d18231158ea9"><div class="ttname"><a href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">dispenso::cancelCurrentTaskSet</a></div><div class="ttdeci">void cancelCurrentTaskSet()</div><div class="ttdef"><b>Definition</b> <a href="#l00913">task_set.h:913</a></div></div>
+<div class="ttc" id="atask__set_8h_html_a628f16bca60510e40fe98592c1d088dd"><div class="ttname"><a href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">dispenso::currentTaskCanceled</a></div><div class="ttdeci">bool currentTaskCanceled()</div><div class="ttdef"><b>Definition</b> <a href="#l00901">task_set.h:901</a></div></div>
+<div class="ttc" id="atask__set_8h_html_ab6c1806a4a9527628cb9d18231158ea9"><div class="ttname"><a href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">dispenso::cancelCurrentTaskSet</a></div><div class="ttdeci">void cancelCurrentTaskSet()</div><div class="ttdef"><b>Definition</b> <a href="#l00912">task_set.h:912</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
