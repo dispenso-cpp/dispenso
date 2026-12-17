@@ -334,9 +334,11 @@ PriorityResult::Reason reasonFor(int err) {
 }
 
 // The thread's policy as the kernel has it. pthread_getschedparam() may answer from glibc's cache,
-// which a change made with sched_setscheduler() (or by another process) does not update.
+// which a change made with sched_setscheduler() (or by another process) does not update. The
+// system call directly: musl's sched_getscheduler() always fails (ENOSYS), since Linux's
+// per-thread meaning conflicts with POSIX's per-process one.
 int currentPolicy() {
-  const int policy = sched_getscheduler(0);
+  const int policy = static_cast<int>(syscall(SYS_sched_getscheduler, 0));
   if (policy < 0) {
     return SCHED_OTHER;
   }
