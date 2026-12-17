@@ -107,10 +107,12 @@ $(function(){initNavTree('deprecated.html',''); initResizable(true); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><dl class="reflist">
+<dt>Member <a class="el" href="structdispenso_1_1_concurrent_object_arena.html#a97beaf8f43ab51528598d980d520bb24">dispenso::ConcurrentObjectArena&lt; T, Index, alignment &gt;::ConcurrentObjectArena</a>  (const ConcurrentObjectArena&lt; T, Index, alignment &gt; &amp;other)</dt>
+<dd><a class="anchor" id="_deprecated000001"></a>Copying is removed in 2.0: it has no internal users and compiles only for trivially copyable T. Moving and swap() stay.  </dd>
 <dt>Member <a class="el" href="task__set_8h.html#aff0e5c216460dbadab4af999d2a5ebc7">dispenso::parentTaskSet</a>  ()</dt>
-<dd><a class="anchor" id="_deprecated000001"></a>Use <a class="el" href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">currentTaskCanceled()</a> and <a class="el" href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">cancelCurrentTaskSet()</a>, or pass the set to the task. It returns TaskSetBase, an implementation type; 2.0 makes it internal.  </dd>
+<dd><a class="anchor" id="_deprecated000003"></a>Use <a class="el" href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">currentTaskCanceled()</a> and <a class="el" href="task__set_8h.html#ab6c1806a4a9527628cb9d18231158ea9">cancelCurrentTaskSet()</a>, or pass the set to the task. It returns TaskSetBase, an implementation type; 2.0 makes it internal.  </dd>
 <dt>Member <a class="el" href="classdispenso_1_1_thread_pool.html#a4f7a39e9a8b224ccb0fa6d3a709784d5">dispenso::ThreadPool::setSignalingWake</a>  (bool enable, const std::chrono::duration&lt; Rep, Period &gt; &amp;sleepDuration=std::chrono::microseconds(detail::kWakeBackstopUs))</dt>
-<dd><a class="anchor" id="_deprecated000002"></a>Use <a class="el" href="classdispenso_1_1_thread_pool.html#a6cb59551b21a29838c826696bdfda71e">setIdleMode()</a>; <a class="el" href="classdispenso_1_1_thread_pool.html#a4f7a39e9a8b224ccb0fa6d3a709784d5">setSignalingWake()</a> is removed in 2.0. </dd>
+<dd><a class="anchor" id="_deprecated000004"></a>Use <a class="el" href="classdispenso_1_1_thread_pool.html#a6cb59551b21a29838c826696bdfda71e">setIdleMode()</a>; <a class="el" href="classdispenso_1_1_thread_pool.html#a4f7a39e9a8b224ccb0fa6d3a709784d5">setSignalingWake()</a> is removed in 2.0. </dd>
 </dl>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

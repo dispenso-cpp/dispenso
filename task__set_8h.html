@@ -169,7 +169,7 @@ Functions</h2></td></tr>
 <p>kLightweight — Each task does very little work and you are submitting a large number of them, where submission cost matters more than scaling. Typical: short callbacks, small counter updates, simple per-element operations from a single producer.</p>
 <p>If unsure, leave at kHeavy. Picking kHeavy for genuinely tiny tasks costs a small constant overhead per submission; picking kLightweight for heavy parallel work can leave many cores idle. </p>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00047">47</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00060">60</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>
@@ -198,7 +198,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Cancels the task set whose task is running on the calling thread, as its cancel() would: tasks of the set that have not started are skipped, and sets registered with it through ParentCascadeCancel::kOn are canceled too. Does nothing when the calling thread is not running a task of a TaskSet or ConcurrentTaskSet. The note on currentTaskCanceled() applies. </p>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00912">912</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00925">925</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>
@@ -227,7 +227,7 @@ Functions</h2></td></tr>
 <p>Whether the task set whose task is running on the calling thread has been canceled: by its cancel(), by cancelCurrentTaskSet(), by a canceled parent (ParentCascadeCancel::kOn), or by an exception from one of its tasks. For cooperative cancellation, a long task polls this and returns early. False when the calling thread is not running a task of a TaskSet or ConcurrentTaskSet.</p>
 <dl class="section note"><dt>Note</dt><dd>A task that schedule() runs inline on the calling thread (rather than queuing it) runs as part of whatever that thread was running, so this reports the set of the enclosing task, if any, not the set the task was scheduled on. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00901">901</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00914">914</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>
@@ -245,8 +245,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Get access to the parent task set that scheduled the currently running code. nullptr if called outside the context of a (Concurrent)TaskSet schedule.</p>
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000001">Deprecated</a></b></dt><dd>Use currentTaskCanceled() and cancelCurrentTaskSet(), or pass the set to the task. It returns TaskSetBase, an implementation type; 2.0 makes it internal. </dd></dl>
+<p>Get access to the parent task set that scheduled the currently running code. nullptr if called outside the context of a (Concurrent)TaskSet schedule. The note on currentTaskCanceled() about tasks run inline applies.</p>
+<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000003">Deprecated</a></b></dt><dd>Use currentTaskCanceled() and cancelCurrentTaskSet(), or pass the set to the task. It returns TaskSetBase, an implementation type; 2.0 makes it internal. </dd></dl>
 
 </div>
 </div>

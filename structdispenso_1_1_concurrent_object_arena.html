@@ -216,9 +216,10 @@ template&lt;class T , class Index  = size_t, size_t alignment = dispenso::kCache
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Copy constructor </p>
+<p>Copy constructor. Not safe while another thread calls <a class="el" href="#abad17b8b5027d102da30fcf5195fa50f">grow_by()</a> on <code>other</code>.</p>
+<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000001">Deprecated</a></b></dt><dd>Copying is removed in 2.0: it has no internal users and compiles only for trivially copyable T. Moving and swap() stay. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00109">109</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00113">113</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
 
 </div>
 </div>
@@ -248,7 +249,7 @@ template&lt;class T , class Index  = size_t, size_t alignment = dispenso::kCache
 </div><div class="memdoc">
 <p>Move constructor </p>
 
-<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00136">136</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00119">119</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
 
 </div>
 </div>
@@ -277,7 +278,7 @@ template&lt;class T , class Index  = size_t, size_t alignment = dispenso::kCache
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00148">148</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00131">131</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
 
 </div>
 </div>
@@ -308,7 +309,7 @@ template&lt;class T , class Index  = size_t, size_t alignment = dispenso::kCache
 </div><div class="memdoc">
 <p>The current capacity of the object arena. Concurrency safe. </p><dl class="section return"><dt>Returns</dt><dd>The current capacity. Note that elements can be appended concurrently </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00260">260</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00274">274</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
 
 </div>
 </div>
@@ -344,7 +345,7 @@ template&lt;class T , class Index  = size_t, size_t alignment = dispenso::kCache
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The pointer to the buffer. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00288">288</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00302">302</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
 
 </div>
 </div>
@@ -380,7 +381,7 @@ template&lt;class T , class Index  = size_t, size_t alignment = dispenso::kCache
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The pointer to the buffer. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00279">279</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00293">293</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
 
 </div>
 </div>
@@ -416,7 +417,7 @@ template&lt;class T , class Index  = size_t, size_t alignment = dispenso::kCache
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The used buffer size. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00297">297</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00311">311</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
 
 </div>
 </div>
@@ -453,7 +454,7 @@ template&lt;class T , class Index  = size_t, size_t alignment = dispenso::kCache
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>index of the first element of the allocated group. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00182">182</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00196">196</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
 
 </div>
 </div>
@@ -483,7 +484,7 @@ template&lt;class T , class Index  = size_t, size_t alignment = dispenso::kCache
 </div><div class="memdoc">
 <p>Number of the internal buffers. Concurrency safe. </p><dl class="section return"><dt>Returns</dt><dd>The current number of buffers. Note that buffers can be appended concurrently </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00268">268</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00282">282</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
 
 </div>
 </div>
@@ -513,7 +514,7 @@ template&lt;class T , class Index  = size_t, size_t alignment = dispenso::kCache
 </div><div class="memdoc">
 <p>Get the size of the object arena. Concurrency safe. </p><dl class="section return"><dt>Returns</dt><dd>The number of elements in the object arena. Note that elements can be appended concurrently with this call. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00252">252</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="concurrent__object__arena_8h_source.html#l00266">266</a> of file <a class="el" href="concurrent__object__arena_8h_source.html">concurrent_object_arena.h</a>.</p>
 
 </div>
 </div>

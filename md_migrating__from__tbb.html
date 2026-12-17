@@ -253,7 +253,7 @@ $(function(){initNavTree('md_migrating__from__tbb.html',''); initResizable(true)
 <div class="line"> </div>
 <div class="line">tasks.schedule([]{ taskC(); });</div>
 <div class="line">tasks.wait();</div>
-<div class="ttc" id="aclassdispenso_1_1_task_set_html"><div class="ttname"><a href="classdispenso_1_1_task_set.html">dispenso::TaskSet</a></div><div class="ttdef"><b>Definition</b> <a href="task__set_8h_source.html#l00072">task_set.h:72</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_task_set_html"><div class="ttname"><a href="classdispenso_1_1_task_set.html">dispenso::TaskSet</a></div><div class="ttdef"><b>Definition</b> <a href="task__set_8h_source.html#l00085">task_set.h:85</a></div></div>
 <div class="ttc" id="atask__set_8h_html"><div class="ttname"><a href="task__set_8h.html">task_set.h</a></div></div>
 </div><!-- fragment --><p>For recursive task parallelism (where tasks spawn more tasks), use <code>ConcurrentTaskSet</code>:</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;<a class="code" href="task__set_8h.html">dispenso/task_set.h</a>&gt;</span></div>
@@ -269,9 +269,9 @@ $(function(){initNavTree('md_migrating__from__tbb.html',''); initResizable(true)
 <div class="line"> </div>
 <div class="line">recursiveWork(tasks, 10);</div>
 <div class="line">tasks.<a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#a72ff3af1484a7104e364d564b6ef63ae">wait</a>();</div>
-<div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html">dispenso::ConcurrentTaskSet</a></div><div class="ttdef"><b>Definition</b> <a href="task__set_8h_source.html#l00389">task_set.h:389</a></div></div>
-<div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a0fa9f5439135d62f4c2c4ef22555552a"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a0fa9f5439135d62f4c2c4ef22555552a">dispenso::ConcurrentTaskSet::schedule</a></div><div class="ttdeci">void schedule(F &amp;&amp;f, bool skipRecheck=false, float poolRecursiveLoadFactor=kDefaultPoolRecursiveLoadFactor)</div><div class="ttdef"><b>Definition</b> <a href="task__set_8h_source.html#l00457">task_set.h:457</a></div></div>
-<div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a72ff3af1484a7104e364d564b6ef63ae"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a72ff3af1484a7104e364d564b6ef63ae">dispenso::ConcurrentTaskSet::wait</a></div><div class="ttdeci">bool wait()</div><div class="ttdef"><b>Definition</b> <a href="task__set_8h_source.html#l00595">task_set.h:595</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html">dispenso::ConcurrentTaskSet</a></div><div class="ttdef"><b>Definition</b> <a href="task__set_8h_source.html#l00402">task_set.h:402</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a0fa9f5439135d62f4c2c4ef22555552a"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a0fa9f5439135d62f4c2c4ef22555552a">dispenso::ConcurrentTaskSet::schedule</a></div><div class="ttdeci">void schedule(F &amp;&amp;f, bool skipRecheck=false, float poolRecursiveLoadFactor=kDefaultPoolRecursiveLoadFactor)</div><div class="ttdef"><b>Definition</b> <a href="task__set_8h_source.html#l00470">task_set.h:470</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a72ff3af1484a7104e364d564b6ef63ae"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a72ff3af1484a7104e364d564b6ef63ae">dispenso::ConcurrentTaskSet::wait</a></div><div class="ttdeci">bool wait()</div><div class="ttdef"><b>Definition</b> <a href="task__set_8h_source.html#l00608">task_set.h:608</a></div></div>
 </div><!-- fragment --><h1>Concurrent Vector</h1>
 <h2>TBB</h2>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;tbb/concurrent_vector.h&gt;</span></div>
