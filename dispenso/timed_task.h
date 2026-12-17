@@ -146,8 +146,9 @@ class TimedTaskScheduler {
   /**
    * Create a TimedTaskScheduler whose thread runs at a given CPU priority (see setCpuPriority()).
    *
-   * @param priority The level.  CpuPriority::kNormal is the default constructor's behaviour.
-   * Where the OS refuses the level (kHigh needs privilege on Linux), the thread runs as it was
+   * @param priority The level, with the same meaning as in setCpuPriority(): CpuPriority::kNormal
+   * is plain normal priority, without the default constructor's raise.  Where the OS refuses the
+   * level (kHigh needs privilege on Linux), the thread runs as it was
    * created and the failure is reported on stderr.
    * @note Only short-running tasks should run inline (ImmediateInvoker) on a raised scheduler
    * thread; with a ThreadPool or TaskSet as the schedulable, tasks run on that pool's threads.
@@ -167,23 +168,18 @@ class TimedTaskScheduler {
   DISPENSO_DLL_ACCESS ~TimedTaskScheduler();
 
   /**
-   * Set the CPU priority of the backing thread, applied before it next dispatches.  See the
-   * constructor taking CpuPriority.
+   * Set the CPU priority of the backing thread.  The thread applies it before it dispatches another
+   * task (a dispatch already under way may finish at the old priority), and promptly also when it
+   * has nothing to run.  See the constructor taking CpuPriority.
    **/
-  void setPriority(CpuPriority priority) {
-    std::lock_guard<std::mutex> lk(queueMutex_);
-    priority_ = Priority{false, priority, ThreadPriority::kNormal};
-  }
+  DISPENSO_DLL_ACCESS void setPriority(CpuPriority priority);
 
   /**
    * Set a deprecated ThreadPriority for the backing thread.
    * @deprecated Use setPriority(CpuPriority); removed in 2.0.
    **/
   DISPENSO_DEPRECATED("Use setPriority(CpuPriority); removed in 2.0.")
-  void setPriority(ThreadPriority priority) {
-    std::lock_guard<std::mutex> lk(queueMutex_);
-    priority_ = Priority{true, CpuPriority::kNormal, priority};
-  }
+  DISPENSO_DLL_ACCESS void setPriority(ThreadPriority priority);
 
   /**
    * Schedule a task
@@ -355,17 +351,20 @@ class TimedTaskScheduler {
   std::thread thread_;
   // The level the thread should run at: a CpuPriority, or (legacy) a deprecated ThreadPriority.
   struct Priority {
-    bool legacy;
+    // kDefault: the default constructor's (normal, raised a little where the OS allows); kLevel:
+    // a CpuPriority, as setCpuPriority() applies it; kLegacy: a deprecated ThreadPriority.
+    enum Kind { kDefault, kLevel, kLegacy } kind;
     CpuPriority level;
     ThreadPriority legacyLevel;
     bool operator==(const Priority& o) const {
-      return legacy == o.legacy && (legacy ? legacyLevel == o.legacyLevel : level == o.level);
+      return kind == o.kind &&
+          (kind == kLevel ? level == o.level : kind == kLegacy ? legacyLevel == o.legacyLevel : true);
     }
     bool operator!=(const Priority& o) const {
       return !(*this == o);
     }
   };
-  Priority priority_{false, CpuPriority::kNormal, ThreadPriority::kNormal};
+  Priority priority_{Priority::kDefault, CpuPriority::kNormal, ThreadPriority::kNormal};
 
   void start();
 };

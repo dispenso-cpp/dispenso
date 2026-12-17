@@ -1,13 +1,16 @@
 # Thread priority
 
 Status: levels shipped in 1.8 (`CpuPriority`, `IoPriority`, `PriorityResult`, `setCpuPriority()`,
-`cpuPriority()`, and `TimedTaskScheduler` taking `CpuPriority`); `ThreadPriority` and everything
+`setIoPriority()`, `cpuPriority()`, and `TimedTaskScheduler` taking `CpuPriority`); `ThreadPriority` and everything
 taking it are deprecated and removed in 2.0. Pools, scopes and real-time are not built (see
 Migration). In 1.7 `setCurrentThreadPriority()` and `getCurrentThreadPriority()` were deprecated,
 with the bugs listed under Current state fixed. Revised 2026-12-03 after a design review (Codex): pool priority is a
 worker setting with no general no-inversion promise, scopes restore the native state they changed,
 real-time fallbacks are explicit, pools get a lifecycle contract, the timer's real-time dispatch
-waits for a later release, and CPU share and wake latency are tested separately.
+waits for a later release, and CPU share and wake latency are tested separately. Revised
+2026-12-17 after a second review (Codex) of the 1.8 code: I/O has its own setter, real-time
+threads are left alone, the readback says exact, nearest or unknown, and macOS offers no separate
+I/O setting.
 
 ## Problem
 
@@ -123,24 +126,36 @@ What people use thread priority for, what each needs, and what this design gives
 ```cpp
 enum class CpuPriority { kBackground, kLow, kNormal, kHigh };  // not ThreadPriority (see below)
 
-enum class IoPriority { kDefault, kLowest };  // kLowest: I/O at the lowest class too
+enum class IoPriority { kDefault, kLowest };
 
 struct PriorityResult {
   CpuPriority applied;   // the level the thread is at now
-  enum Reason { kOk, kNoPermission, kUnsupported } reason;  // why applied != requested
+  enum Reason { kOk, kNoPermission, kUnsupported, kRealtimePolicy, kFailed } reason;
   int osError;           // errno or GetLastError() when reason != kOk, else 0
   explicit operator bool() const { return reason == kOk; }
 };
+PriorityResult setCpuPriority(CpuPriority level);  // caller only; leaves I/O alone
 
-PriorityResult setCpuPriority(CpuPriority level, IoPriority io = IoPriority::kDefault);  // caller only
+struct IoPriorityResult {
+  IoPriority applied;
+  PriorityResult::Reason reason;
+  int osError;
+  explicit operator bool() const;
+};
+IoPriorityResult setIoPriority(IoPriority io);  // caller only; leaves the CPU level alone
 
 struct CpuPriorityState {
   CpuPriority level;
-  bool other;  // set outside dispenso to something no level matches (nice -5, SCHED_BATCH, a QoS
-               // class from GCD); level is then the nearest
+  enum Match { kExact, kNearest, kUnknown } match;  // kNearest: set outside dispenso to something
+      // no level matches (nice -5, SCHED_BATCH, a QoS class from GCD); kUnknown: not readable here
 };
-CpuPriorityState cpuPriority();  // read from the OS where it can be read, else the last result
+CpuPriorityState cpuPriority();  // read from the OS (the kernel's policy on Linux, not glibc's cache)
 ```
+
+CPU and I/O are separate calls with separate results (2026-12-17): one call setting both cannot
+say which half failed, the platforms apply them in different orders, and a default I/O argument
+would undo an I/O setting the caller made earlier. A thread under a real-time policy is left alone
+(`kRealtimePolicy`): leaving real-time is a decision for the code that set it.
 
 | | Linux | macOS | Windows | FreeBSD |
 |---|---|---|---|---|
@@ -148,7 +163,12 @@ CpuPriorityState cpuPriority();  // read from the OS where it can be read, else 
 | `kLow` | nice 10 | QoS utility | `BELOW_NORMAL` | not supported |
 | `kNormal` | `SCHED_OTHER`, nice 0 | QoS default | `NORMAL` | `RTP_PRIO_NORMAL` |
 | `kHigh` | nice -10 if permitted, else `kNoPermission` | QoS user-interactive | `HIGHEST` (thread only) | not supported |
-| with `IoPriority::kLowest` | `ioprio_set` idle class for the thread | `setiopolicy_np` throttle for the thread | `THREAD_MODE_BACKGROUND_BEGIN` | not supported |
+| `setIoPriority(kLowest)` | `ioprio_set` idle class for the thread | not supported (see below) | `THREAD_MODE_BACKGROUND_BEGIN` | not supported |
+
+On macOS a thread-scoped disk policy (`setiopolicy_np` with `IOPOL_THROTTLE`) takes the thread
+out of QoS: XNU drops its QoS class, and later QoS changes fail with `EPERM` (found in 1.8 CI). The
+QoS classes carry their own I/O tiers (background and utility are throttled), so the levels cover
+it.
 
 FreeBSD's nice value belongs to the whole process (`setpriority` takes no thread id), so the only
 per-thread controls are the rtprio classes: idle for `kBackground`, normal for `kNormal`. Real-time
@@ -164,7 +184,7 @@ values). `ThreadPriority` stays, frozen, with the deprecated functions until 2.0
 Each axis has its own name: `CpuPriority` for CPU share and wake-up latency, `IoPriority` for
 I/O, and `RealtimeScope` (below) for deadlines (named 2026-12-13). The CPU levels are not
 called `ThreadPriority`, so they can't be mistaken for the old enum, and `IoPriority` is its own
-parameter rather than a flag, so an I/O class can join it later without a new overload.
+type rather than a flag, so an I/O class can join it later.
 
 Windows background mode (`IoPriority::kLowest`) also lowers the thread's memory priority, so its pages are
 trimmed first, and its I/O runs at very low priority. A background-mode thread holding a lock or a
@@ -191,7 +211,7 @@ changes the thread natively; a repeated request is skipped only while the cache 
 ```cpp
 struct ThreadPoolOptions {  // ThreadPool's constructor options, extended
   std::optional<CpuPriority> level;  // unset: threads are left as created, no system calls
-  IoPriority io = IoPriority::kDefault;
+  std::optional<IoPriority> io;
   // On each pool thread, after its level is applied and before it takes work; `result` is that
   // level's PriorityResult (kOk when no level is set).
   std::function<void(size_t index, NativeThreadId self, const PriorityResult& result)> onThreadStart;
@@ -244,7 +264,7 @@ donation follows a specific dependency (this future, this task set), not a gener
 ```cpp
 class ScopedCpuPriority {  // restores the native state it changed, where the OS allows
  public:
-  explicit ScopedCpuPriority(CpuPriority level, IoPriority io = IoPriority::kDefault);
+  explicit ScopedCpuPriority(CpuPriority level);
   ~ScopedCpuPriority();  // restore(), ignoring failure
   ScopedCpuPriority(const ScopedCpuPriority&) = delete;
   ScopedCpuPriority& operator=(const ScopedCpuPriority&) = delete;  // and not movable
@@ -396,7 +416,8 @@ replacement tests them separately:
 
 1. 1.7: old functions deprecated (`DISPENSO_DEPRECATED`, so from C++17), bugs fixed, behaviour
    otherwise unchanged.
-2. 1.8: `CpuPriority`, `IoPriority`, `PriorityResult`, `setCpuPriority()` and `cpuPriority()`;
+2. 1.8: `CpuPriority`, `IoPriority`, `PriorityResult`, `setCpuPriority()`, `setIoPriority()` and
+   `cpuPriority()`;
    `TimedTaskScheduler(CpuPriority)` and `setPriority(CpuPriority)`. `ThreadPriority`, and
    `TimedTaskScheduler`'s constructor and `setPriority()` taking it, deprecated. No per-thread cache
    of the last level yet: every call is a system call. `ThreadPool` is unchanged.

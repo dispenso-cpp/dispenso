@@ -9,10 +9,11 @@
  * @file priority.h
  * @ingroup group_util
  *
- * Setting the calling thread's CPU priority: setCpuPriority() and cpuPriority().
+ * Setting the calling thread's CPU priority (setCpuPriority(), cpuPriority()) and I/O priority
+ * (setIoPriority()).
  *
- * Each level changes only the calling thread, on every platform, and the result says what the
- * thread got and, when that is not what was asked for, why.  Levels are relative to the process's
+ * Each call changes only the calling thread, on every platform, and the result says what the
+ * thread has and, when that is not what was asked for, why.  Levels are relative to the process's
  * ordinary threads: kNormal is how a thread runs by default; kLow and kBackground give way to
  * other work under contention; kHigh runs ahead of normal threads where the OS allows it. Real-time
  * scheduling (deadlines, periods) is not a level; set it with the platform's own API.
@@ -26,13 +27,18 @@
  * | kNormal     | SCHED_OTHER, nice 0        | default          | NORMAL       | normal rtprio |
  * | kHigh       | nice -10 (needs privilege) | user-interactive | HIGHEST      | not supported |
  *
- * IoPriority::kLowest also puts the thread's I/O in the lowest class: the idle I/O class on Linux,
- * I/O throttling on macOS, and background mode on Windows (which also lowers the thread's CPU and
- * memory priority, so a background-mode thread that holds a lock other threads need stalls them).
+ * setIoPriority(IoPriority::kLowest) puts the thread's I/O in the lowest class: the idle I/O class
+ * on Linux, and background mode on Windows (which also lowers the thread's CPU and memory priority
+ * until setIoPriority(IoPriority::kDefault), so a background-mode thread that holds a lock other
+ * threads need stalls them). It is not supported on macOS, where a thread-scoped disk policy takes
+ * the thread out of QoS; there the QoS classes carry their own I/O priority (background and
+ * utility are throttled). Nor on FreeBSD.
  *
  * @note On Linux a thread without CAP_SYS_NICE (or a raised RLIMIT_NICE) can lower its level but
  * not raise it again: from kLow back to kNormal, or out of kBackground, the call reports
- * PriorityResult::kNoPermission and the thread keeps the level it had.  FreeBSD sets a nice value
+ * PriorityResult::kNoPermission and the thread keeps the level it had.  A thread under a real-time
+ * policy (set with the platform's API, or the deprecated ThreadPriority::kRealtime) is left alone:
+ * setCpuPriority() reports PriorityResult::kRealtimePolicy.  FreeBSD sets a nice value
  * only for a whole process, so kLow and kHigh are not supported there; kBackground needs
  * privilege unless the security.bsd.unprivileged_idprio sysctl is set.
  *
@@ -63,10 +69,10 @@ enum class CpuPriority {
 };
 
 /**
- * The calling thread's I/O priority, set alongside its CPU priority (see setCpuPriority()).
+ * The calling thread's I/O priority (see setIoPriority()).
  **/
 enum class IoPriority {
-  /** Leaves I/O priority as the OS derives it; undoes kLowest if this thread had it. */
+  /** I/O priority as the OS derives it (from the thread's CPU priority, on most platforms). */
   kDefault,
   /** I/O in the lowest class too (see priority.h for what that means on each platform). */
   kLowest
@@ -84,6 +90,11 @@ struct PriorityResult {
     kNoPermission,
     /** This platform has no per-thread way to apply the level. */
     kUnsupported,
+    /**
+     * The thread is under a real-time policy, which setCpuPriority() does not replace; leave it
+     * with the platform's API first.
+     **/
+    kRealtimePolicy,
     /** The OS refused for another reason; osError says which. */
     kFailed
   };
@@ -100,37 +111,69 @@ struct PriorityResult {
 };
 
 /**
- * Set the calling thread's CPU priority, and optionally its I/O priority.  Changes only the
- * calling thread.  On failure the thread keeps the level it had.
+ * Set the calling thread's CPU priority.  Changes only the calling thread, and not its I/O
+ * priority (see setIoPriority()).  On failure the thread keeps the level it had.
  *
  * @param level The CPU priority level.
- * @param io IoPriority::kLowest to put the thread's I/O in the lowest class as well;
- * IoPriority::kDefault (the default) undoes an earlier kLowest and otherwise leaves I/O alone.
  * @return What was applied, and why not when the request was refused.
  *
  * @note This is a system call (a few microseconds).  A task on a pool thread that calls it changes
  * that pool thread for every later task too.
  **/
-DISPENSO_DLL_ACCESS PriorityResult
-setCpuPriority(CpuPriority level, IoPriority io = IoPriority::kDefault);
+DISPENSO_DLL_ACCESS PriorityResult setCpuPriority(CpuPriority level);
+
+/**
+ * What setIoPriority() did.
+ **/
+struct IoPriorityResult {
+  /** The I/O priority the thread has after the call (on failure, the one it kept). */
+  IoPriority applied;
+  /** PriorityResult::kOk, or why applied is not the priority asked for. */
+  PriorityResult::Reason reason;
+  /** errno or GetLastError() from the refusing call when reason is not kOk; otherwise 0. */
+  int osError;
+  /** @return Whether the I/O priority asked for was applied. */
+  explicit operator bool() const {
+    return reason == PriorityResult::kOk;
+  }
+};
+
+/**
+ * Set the calling thread's I/O priority.  Changes only the calling thread, and not its CPU
+ * priority (except on Windows, see priority.h).  On failure the thread keeps the I/O priority it
+ * had.
+ *
+ * @param io IoPriority::kLowest for the lowest I/O class; IoPriority::kDefault to return to the
+ * priority the OS derives.
+ * @return What was applied, and why not when the request was refused.
+ **/
+DISPENSO_DLL_ACCESS IoPriorityResult setIoPriority(IoPriority io);
 
 /**
  * The calling thread's CPU priority as the OS reports it.
  **/
 struct CpuPriorityState {
-  /** The level the thread is at, or the nearest one when other is true. */
+  /** How level relates to what the OS reports. */
+  enum Match {
+    /** The thread is exactly at level. */
+    kExact,
+    /**
+     * The thread was set, outside dispenso, to something no level matches (for example a nice
+     * value of -5, SCHED_BATCH or a real-time policy on Linux, or a QoS class such as
+     * user-initiated on macOS); level is the nearest.
+     **/
+    kNearest,
+    /** This platform cannot report it; level is kNormal. */
+    kUnknown
+  };
+  /** The level the thread is at, or the nearest one (see match). */
   CpuPriority level;
-  /**
-   * True when the thread was set, outside dispenso, to something no level matches (for example a
-   * nice value of -5 or a real-time policy on Linux, or a QoS class such as user-initiated on
-   * macOS).
-   **/
-  bool other;
+  /** Whether level is exact, the nearest, or unknown. */
+  Match match;
 };
 
 /**
- * Read the calling thread's CPU priority from the OS.  Where the OS cannot report it (FreeBSD
- * normal-class threads, unsupported platforms) this is kNormal.
+ * Read the calling thread's CPU priority from the OS.
  **/
 DISPENSO_DLL_ACCESS CpuPriorityState cpuPriority();
 
