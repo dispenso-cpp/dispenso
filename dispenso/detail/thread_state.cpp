@@ -7,10 +7,63 @@
 
 #include <dispenso/detail/thread_state.h>
 
+#if !defined(_WIN32)
+#include <pthread.h>
+
+#include <cassert>
+#include <new>
+#endif // !_WIN32
+
 namespace dispenso {
 namespace detail {
 
+#if defined(_WIN32)
 DISPENSO_THREAD_LOCAL ThreadState g_threadState;
+#else
+DISPENSO_SLOT_TLS ThreadSlots g_threadSlots = {};
+
+namespace {
+void destroyThreadState(void* p) {
+  ThreadState* s = static_cast<ThreadState*>(p);
+  // The cleanups may use the state (a flush reaches its cache entry), so the slots stay set until
+  // they are done.
+  for (size_t i = 0; i < kNumSmallBufferOrdinals; ++i) {
+    if (s->sbQueuing[i] != nullptr) {
+      s->sbQueuingDestroy[i](s->sbQueuing[i]);
+      s->sbQueuing[i] = nullptr;
+    }
+  }
+  releaseThreadCounterPages(*s);
+  for (size_t i = 0; i < kNumSmallBufferOrdinals; ++i) {
+    alignedFree(s->sbBuffers[i]);
+  }
+  s->~ThreadState(); // the job scratch returns its blocks
+  g_threadSlots = ThreadSlots{};
+  alignedFree(s);
+}
+
+// Key destructors run after the thread's C++ thread-local destructors, which may still use
+// dispenso; a use after this one allocates a new state, and the key's destructor runs again.
+pthread_key_t threadStateKey() {
+  static const pthread_key_t key = []() {
+    pthread_key_t k;
+    int rc = pthread_key_create(&k, destroyThreadState);
+    (void)rc;
+    assert(rc == 0);
+    return k;
+  }();
+  return key;
+}
+} // namespace
+
+ThreadState* createThreadState() {
+  void* mem = alignedMallocOrThrow(sizeof(ThreadState), alignof(ThreadState));
+  ThreadState* s = new (mem) ThreadState();
+  pthread_setspecific(threadStateKey(), s);
+  g_threadSlots.state = s;
+  return s;
+}
+#endif // _WIN32
 
 PerThreadInfo& PerPoolPerThreadInfo::infoImpl() {
   return threadState().info;
@@ -19,6 +72,12 @@ PerThreadInfo& PerPoolPerThreadInfo::infoImpl() {
 RegionContext& regionContextImpl() {
   return threadState().region;
 }
+
+#if !defined(_WIN32)
+JobScratch& jobScratchImpl() {
+  return threadState().jobScratch;
+}
+#endif // !_WIN32
 
 } // namespace detail
 } // namespace dispenso

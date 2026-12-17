@@ -12,9 +12,11 @@
 #include <cstdint>
 
 #include <dispenso/detail/job_region.h>
+#include <dispenso/detail/job_scratch.h>
 #include <dispenso/detail/module_slot.h>
 #include <dispenso/detail/per_thread_info.h>
 #include <dispenso/detail/weyl_probe.h>
+#include <dispenso/priority.h>
 #include <dispenso/small_buffer_allocator.h>
 #include <dispenso/task_set.h>
 
@@ -22,6 +24,7 @@ namespace dispenso {
 namespace detail {
 
 struct ThreadCounterPages;
+struct RunningTimedTask;
 
 // Everything the library keeps per thread, in one block laid out by when it is used, so a task's
 // run touches few lines. Header code reaches its records (PerThreadInfo, the task stack, the
@@ -53,29 +56,55 @@ struct DISPENSO_CACHELINE_ALIGNED ThreadState {
   // the generation of each slot's job this thread found nothing to take in.
   alignas(kCacheLineSize) const void* openJobsPool = nullptr;
   uint64_t openJobsSeen[8] = {};
+
+  // Rarely used: the fork-join job whose slot this thread runs, innermost (its job entry and
+  // generation; see ThreadPool::forkJoinRun), the thread's id (threadId()), the timed tasks it is
+  // running, and the deprecated ThreadPriority it was set to.
+  alignas(kCacheLineSize) const void* runningJobSlot = nullptr;
+  uint64_t runningJobGen = 0;
+  uint64_t threadId = ~uint64_t{0};
+  RunningTimedTask* runningTimedTasks = nullptr;
+  ThreadPriority legacyPriority = ThreadPriority::kNormal;
+
+#if !defined(_WIN32)
+  // Fork-join scratch (see JobScratch), reached from header code through its slot.
+  JobScratch jobScratch;
+#endif // !_WIN32
+
+#if !defined(_WIN32)
+  // Off TLS (see DISPENSO_SLOT_TLS), allocated on first use and freed at thread exit: each small
+  // buffer size's cached buffers and count, and its queuing data (tokens for the central store)
+  // with the function that destroys it (flushing the buffers back).
+  char** sbBuffers[kNumSmallBufferOrdinals] = {};
+  size_t sbCount[kNumSmallBufferOrdinals] = {};
+  void* sbQueuing[kNumSmallBufferOrdinals] = {};
+  void (*sbQueuingDestroy[kNumSmallBufferOrdinals])(void*) = {};
+#endif // !_WIN32
 };
 
+#if defined(_WIN32)
 // The calling thread's block.
 extern DISPENSO_THREAD_LOCAL ThreadState g_threadState;
 
-#if defined(DISPENSO_SHARED_LIB) && !defined(_WIN32) && DISPENSO_HAS_INITIAL_EXEC_TLS
-// In an ELF shared library the block, a dynamic-TLS variable, costs a __tls_get_addr call per
-// access; where initial-exec is allowed, the library reaches it through one initial-exec pointer
-// slot instead, set on the thread's first access.
-DISPENSO_INLINE ThreadState& threadState() {
-  ThreadState* s = ModuleSlot<ThreadState>::get();
-  if (DISPENSO_EXPECT(s == nullptr, false)) {
-    s = &g_threadState;
-    ModuleSlot<ThreadState>::get() = s;
-  }
-  return *s;
-}
-#else
-// Linked into the executable, or a DLL (whose thread-locals are reached without a call): direct.
 DISPENSO_INLINE ThreadState& threadState() {
   return g_threadState;
 }
-#endif
+#else
+// Allocates the calling thread's block and fills its slot; freed at thread exit (a later use on
+// the exiting thread allocates a new one).
+ThreadState* createThreadState();
+
+DISPENSO_INLINE ThreadState& threadState() {
+  ThreadState* s = ModuleSlot<ThreadState>::get();
+  if (DISPENSO_EXPECT(s == nullptr, false)) {
+    s = createThreadState();
+  }
+  return *s;
+}
+
+// Thread-exit cleanups of state kept elsewhere (task_set_base.cpp).
+void releaseThreadCounterPages(ThreadState& s);
+#endif // _WIN32
 
 } // namespace detail
 } // namespace dispenso
