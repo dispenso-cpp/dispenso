@@ -1,9 +1,10 @@
 # Thread priority
 
-Status: not built. In 1.7 `setCurrentThreadPriority()` and `getCurrentThreadPriority()` are
-deprecated and keep working through 1.x, with the bugs listed under Current state fixed and
-`ThreadPriority` unchanged. This proposal is the replacement: new functions in a 1.x release, the
-old ones removed in 2.0. Revised 2026-12-03 after a design review (Codex): pool priority is a
+Status: levels shipped in 1.8 (`CpuPriority`, `IoPriority`, `PriorityResult`, `setCpuPriority()`,
+`cpuPriority()`, and `TimedTaskScheduler` taking `CpuPriority`); `ThreadPriority` and everything
+taking it are deprecated and removed in 2.0. Pools, scopes and real-time are not built (see
+Migration). In 1.7 `setCurrentThreadPriority()` and `getCurrentThreadPriority()` were deprecated,
+with the bugs listed under Current state fixed. Revised 2026-12-03 after a design review (Codex): pool priority is a
 worker setting with no general no-inversion promise, scopes restore the native state they changed,
 real-time fallbacks are explicit, pools get a lifecycle contract, the timer's real-time dispatch
 waits for a later release, and CPU share and wake latency are tested separately.
@@ -143,11 +144,16 @@ CpuPriorityState cpuPriority();  // read from the OS where it can be read, else 
 
 | | Linux | macOS | Windows | FreeBSD |
 |---|---|---|---|---|
-| `kBackground` | `SCHED_IDLE` | QoS background | `THREAD_PRIORITY_IDLE` | `RTP_PRIO_IDLE` if permitted, else nice 19 |
-| `kLow` | nice 10 | QoS utility | `BELOW_NORMAL` | nice 10 |
-| `kNormal` | `SCHED_OTHER`, nice 0 | QoS default | `NORMAL` | nice 0 |
-| `kHigh` | nice -10 if permitted, else `kNoPermission` | QoS user-interactive | `HIGHEST` (thread only) | nice -10 if permitted |
-| with `IoPriority::kLowest` | `ioprio_set` idle class for the thread | inherent in QoS background and utility | `THREAD_MODE_BACKGROUND_BEGIN` | not supported |
+| `kBackground` | `SCHED_IDLE` | QoS background | `THREAD_PRIORITY_IDLE` | `RTP_PRIO_IDLE` if permitted |
+| `kLow` | nice 10 | QoS utility | `BELOW_NORMAL` | not supported |
+| `kNormal` | `SCHED_OTHER`, nice 0 | QoS default | `NORMAL` | `RTP_PRIO_NORMAL` |
+| `kHigh` | nice -10 if permitted, else `kNoPermission` | QoS user-interactive | `HIGHEST` (thread only) | not supported |
+| with `IoPriority::kLowest` | `ioprio_set` idle class for the thread | `setiopolicy_np` throttle for the thread | `THREAD_MODE_BACKGROUND_BEGIN` | not supported |
+
+FreeBSD's nice value belongs to the whole process (`setpriority` takes no thread id), so the only
+per-thread controls are the rtprio classes: idle for `kBackground`, normal for `kNormal`. Real-time
+is not `kHigh` (it needs privilege and outranks the system's threads), so `kLow` and `kHigh`
+report `kUnsupported` there (found while building 1.8).
 
 A new enum and new function names, rather than `ThreadPriority` with `kRealtime` removed and
 `kBackground` added: reusing the old name would change what existing calls do without a compile
@@ -390,11 +396,16 @@ replacement tests them separately:
 
 1. 1.7: old functions deprecated (`DISPENSO_DEPRECATED`, so from C++17), bugs fixed, behaviour
    otherwise unchanged.
-2. A 1.x release: the thread hooks and worker lifecycle first, then the opt-in per-worker pool
-   level; `setCpuPriority`, `ScopedCpuPriority` and `RealtimeScope` once the scope and real-time
-   questions (native restore, accepted backends) are settled. `TimedTaskScheduler` moves to them. The old
-   functions stay, deprecated, as they are.
-3. 2.0: old functions and `ThreadPriority` removed.
+2. 1.8: `CpuPriority`, `IoPriority`, `PriorityResult`, `setCpuPriority()` and `cpuPriority()`;
+   `TimedTaskScheduler(CpuPriority)` and `setPriority(CpuPriority)`. `ThreadPriority`, and
+   `TimedTaskScheduler`'s constructor and `setPriority()` taking it, deprecated. No per-thread cache
+   of the last level yet: every call is a system call. `ThreadPool` is unchanged.
+3. 2.0: old functions, `ThreadPriority` and the scheduler's `ThreadPriority` overloads removed.
+   Thread start/stop hooks, native thread ids and the opt-in pool level arrive with a C++17
+   `ThreadPoolOptions` (`std::optional<CpuPriority>`).
+4. Later: `ScopedCpuPriority` and `RealtimeScope`, once native restore and the accepted real-time
+   backends are settled. Real-time and I/O work get pool types of their own rather than more
+   policy in `ThreadPool` (see the roadmap's core scheduling ideas).
 
 ## Open questions
 
