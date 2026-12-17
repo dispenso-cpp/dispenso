@@ -1,6 +1,6 @@
 # Thread priority
 
-Status: levels shipped in 1.8 (`CpuPriority`, `IoPriority`, `PriorityResult`, `setCpuPriority()`,
+Status: levels shipped in 1.8 (`CpuPriority`, `IoPriority`, `CpuPriorityResult`, `setCpuPriority()`,
 `setIoPriority()`, `cpuPriority()`, and `TimedTaskScheduler` taking `CpuPriority`); `ThreadPriority` and everything
 taking it are deprecated and removed in 2.0. Pools, scopes and real-time are not built (see
 Migration). In 1.7 `setCurrentThreadPriority()` and `getCurrentThreadPriority()` were deprecated,
@@ -128,17 +128,19 @@ enum class CpuPriority { kBackground, kLow, kNormal, kHigh };  // not ThreadPrio
 
 enum class IoPriority { kDefault, kLowest };
 
-struct PriorityResult {
-  CpuPriority applied;   // the level the thread is at now
-  enum Reason { kOk, kNoPermission, kUnsupported, kRealtimePolicy, kFailed } reason;
-  int osError;           // errno or GetLastError() when reason != kOk, else 0
-  explicit operator bool() const { return reason == kOk; }
+enum class PriorityStatus { kOk, kNoPermission, kUnsupported, kRealtimePolicy, kFailed };
+
+struct CpuPriorityResult {
+  CpuPriority applied;    // the level the thread is at now
+  PriorityStatus status;
+  int osError;            // errno or GetLastError() when status != kOk, else 0
+  explicit operator bool() const { return status == PriorityStatus::kOk; }
 };
-PriorityResult setCpuPriority(CpuPriority level);  // caller only; leaves I/O alone
+CpuPriorityResult setCpuPriority(CpuPriority level);  // caller only; leaves I/O alone
 
 struct IoPriorityResult {
   IoPriority applied;
-  PriorityResult::Reason reason;
+  PriorityStatus status;
   int osError;
   explicit operator bool() const;
 };
@@ -213,8 +215,8 @@ struct ThreadPoolOptions {  // ThreadPool's constructor options, extended
   std::optional<CpuPriority> level;  // unset: threads are left as created, no system calls
   std::optional<IoPriority> io;
   // On each pool thread, after its level is applied and before it takes work; `result` is that
-  // level's PriorityResult (kOk when no level is set).
-  std::function<void(size_t index, NativeThreadId self, const PriorityResult& result)> onThreadStart;
+  // level's CpuPriorityResult (kOk when no level is set).
+  std::function<void(size_t index, NativeThreadId self, const CpuPriorityResult& result)> onThreadStart;
   std::function<void(size_t index)> onThreadStop;  // on each pool thread, before it exits
 };
 ```
@@ -268,9 +270,9 @@ class ScopedCpuPriority {  // restores the native state it changed, where the OS
   ~ScopedCpuPriority();  // restore(), ignoring failure
   ScopedCpuPriority(const ScopedCpuPriority&) = delete;
   ScopedCpuPriority& operator=(const ScopedCpuPriority&) = delete;  // and not movable
-  const PriorityResult& result() const;
+  const CpuPriorityResult& result() const;
   bool willRestore() const;  // false where the OS will not allow the way back (Linux demotion)
-  PriorityResult restore();  // early, reporting failure; the destructor then does nothing
+  CpuPriorityResult restore();  // early, reporting failure; the destructor then does nothing
 };
 ```
 
@@ -316,8 +318,8 @@ class RealtimeScope {
   RealtimeBackend granted() const;  // 0 if none
   uint32_t honored() const;  // which of period, computation, constraint the backend applies
   // Each backend tried before the granted one, with why it failed (reason and OS error).
-  const std::vector<std::pair<RealtimeBackend, PriorityResult>>& attempts() const;
-  PriorityResult fallback() const;  // what the thread got instead when none (kHigh or less)
+  const std::vector<std::pair<RealtimeBackend, CpuPriorityResult>>& attempts() const;
+  CpuPriorityResult fallback() const;  // what the thread got instead when none (kHigh or less)
 };
 ```
 
@@ -416,7 +418,7 @@ replacement tests them separately:
 
 1. 1.7: old functions deprecated (`DISPENSO_DEPRECATED`, so from C++17), bugs fixed, behaviour
    otherwise unchanged.
-2. 1.8: `CpuPriority`, `IoPriority`, `PriorityResult`, `setCpuPriority()`, `setIoPriority()` and
+2. 1.8: `CpuPriority`, `IoPriority`, `CpuPriorityResult`, `setCpuPriority()`, `setIoPriority()` and
    `cpuPriority()`;
    `TimedTaskScheduler(CpuPriority)` and `setPriority(CpuPriority)`. `ThreadPriority`, and
    `TimedTaskScheduler`'s constructor and `setPriority()` taking it, deprecated. No per-thread cache

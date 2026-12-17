@@ -36,15 +36,10 @@
  *
  * @note On Linux a thread without CAP_SYS_NICE (or a raised RLIMIT_NICE) can lower its level but
  * not raise it again: from kLow back to kNormal, or out of kBackground, the call reports
- * PriorityResult::kNoPermission and the thread keeps the level it had.  A thread under a real-time
- * policy (set with the platform's API, or the deprecated ThreadPriority::kRealtime) is left alone:
- * setCpuPriority() reports PriorityResult::kRealtimePolicy.  FreeBSD sets a nice value
- * only for a whole process, so kLow and kHigh are not supported there; kBackground needs
- * privilege unless the security.bsd.unprivileged_idprio sysctl is set.
- *
- * @note setCurrentThreadPriority(), getCurrentThreadPriority() and ThreadPriority are deprecated
- * and removed in 2.0: one four-level scale cannot express what the platforms offer, and on Windows
- * their kHigh and kRealtime change the priority class of the whole process.
+ * PriorityStatus::kNoPermission and the thread keeps the level it had.  A thread under a real-time
+ * policy is left alone: setCpuPriority() reports PriorityStatus::kRealtimePolicy.  FreeBSD sets a
+ * nice value only for a whole process, so kLow and kHigh are not supported there; kBackground
+ * needs privilege unless the security.bsd.unprivileged_idprio sysctl is set.
  **/
 
 #pragma once
@@ -79,34 +74,37 @@ enum class IoPriority {
 };
 
 /**
- * What setCpuPriority() did.
+ * Whether a priority change was applied and, if not, why.
  **/
-struct PriorityResult {
-  /** Why the thread did not get the level it asked for. */
-  enum Reason {
-    /** The level asked for was applied. */
-    kOk,
-    /** The OS refused: the change needs a privilege the thread does not have. */
-    kNoPermission,
-    /** This platform has no per-thread way to apply the level. */
-    kUnsupported,
-    /**
-     * The thread is under a real-time policy, which setCpuPriority() does not replace; leave it
-     * with the platform's API first.
-     **/
-    kRealtimePolicy,
-    /** The OS refused for another reason; osError says which. */
-    kFailed
-  };
+enum class PriorityStatus {
+  /** The priority asked for was applied. */
+  kOk,
+  /** The OS refused: the change needs a privilege the thread does not have. */
+  kNoPermission,
+  /** This platform has no per-thread way to apply the priority. */
+  kUnsupported,
+  /**
+   * The thread is under a real-time policy, which setCpuPriority() does not replace; leave it
+   * with the platform's API first.
+   **/
+  kRealtimePolicy,
+  /** The OS refused for another reason; the result's osError says which. */
+  kFailed
+};
+
+/**
+ * The result of setCpuPriority(), explaining what occurred.
+ **/
+struct CpuPriorityResult {
   /** The level the thread is at after the call (on failure, the level it kept). */
   CpuPriority applied;
   /** kOk, or why applied is not the level asked for. */
-  Reason reason;
-  /** errno or GetLastError() from the refusing call when reason is not kOk; otherwise 0. */
+  PriorityStatus status;
+  /** errno or GetLastError() from the refusing call when status is not kOk; otherwise 0. */
   int osError;
   /** @return Whether the level asked for was applied. */
   explicit operator bool() const {
-    return reason == kOk;
+    return status == PriorityStatus::kOk;
   }
 };
 
@@ -120,21 +118,21 @@ struct PriorityResult {
  * @note This is a system call (a few microseconds).  A task on a pool thread that calls it changes
  * that pool thread for every later task too.
  **/
-DISPENSO_DLL_ACCESS PriorityResult setCpuPriority(CpuPriority level);
+DISPENSO_DLL_ACCESS CpuPriorityResult setCpuPriority(CpuPriority level);
 
 /**
- * What setIoPriority() did.
+ * The result of setIoPriority(), explaining what occurred.
  **/
 struct IoPriorityResult {
   /** The I/O priority the thread has after the call (on failure, the one it kept). */
   IoPriority applied;
-  /** PriorityResult::kOk, or why applied is not the priority asked for. */
-  PriorityResult::Reason reason;
-  /** errno or GetLastError() from the refusing call when reason is not kOk; otherwise 0. */
+  /** kOk, or why applied is not the I/O priority asked for. */
+  PriorityStatus status;
+  /** errno or GetLastError() from the refusing call when status is not kOk; otherwise 0. */
   int osError;
   /** @return Whether the I/O priority asked for was applied. */
   explicit operator bool() const {
-    return reason == PriorityResult::kOk;
+    return status == PriorityStatus::kOk;
   }
 };
 
