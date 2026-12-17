@@ -189,6 +189,18 @@ int threadPolicy() {
   return policy;
 }
 
+// The kernel's policy for the thread, read and set with the system calls: musl's
+// sched_getscheduler() and sched_setscheduler() always fail.
+int kernelPolicy() {
+  return static_cast<int>(syscall(SYS_sched_getscheduler, 0));
+}
+
+int setKernelPolicy(int policy, int priority) {
+  struct sched_param param;
+  param.sched_priority = priority;
+  return static_cast<int>(syscall(SYS_sched_setscheduler, 0, policy, &param));
+}
+
 int threadIoClass() {
   const long v = syscall(SYS_ioprio_get, 1, static_cast<int>(syscall(SYS_gettid)));
   return v < 0 ? -1 : static_cast<int>(v >> 13);
@@ -270,7 +282,7 @@ TEST(CpuPriority, LinuxExternalBatchPolicy) {
     // Warm glibc's cache of the policy first, as an earlier pthread call would.
     int policy;
     ASSERT_EQ(pthread_getschedparam(pthread_self(), &policy, &param), 0);
-    ASSERT_EQ(sched_setscheduler(0, SCHED_BATCH, &param), 0);
+    ASSERT_EQ(setKernelPolicy(SCHED_BATCH, 0), 0);
     const auto state = dispenso::cpuPriority();
     EXPECT_EQ(state.level, CpuPriority::kLow);
     EXPECT_EQ(state.match, CpuPriorityState::kNearest);
@@ -279,24 +291,22 @@ TEST(CpuPriority, LinuxExternalBatchPolicy) {
     if (!high) {
       // Without privilege: the thread keeps SCHED_BATCH.
       EXPECT_EQ(high.reason, PriorityResult::kNoPermission);
-      EXPECT_EQ(sched_getscheduler(0), SCHED_BATCH);
+      EXPECT_EQ(kernelPolicy(), SCHED_BATCH);
       ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kNormal));
     }
-    EXPECT_EQ(sched_getscheduler(0), SCHED_OTHER);
+    EXPECT_EQ(kernelPolicy(), SCHED_OTHER);
   });
 }
 
 // A real-time thread is left alone. Needs privilege to set up; skipped without it.
 TEST(CpuPriority, LinuxRealtimeIsRefused) {
   onNewThread([]() {
-    struct sched_param param;
-    param.sched_priority = 1;
-    if (sched_setscheduler(0, SCHED_RR, &param) != 0) {
+    if (setKernelPolicy(SCHED_RR, 1) != 0) {
       GTEST_SKIP() << "no privilege for SCHED_RR";
     }
     const PriorityResult r = dispenso::setCpuPriority(CpuPriority::kLow);
     EXPECT_EQ(r.reason, PriorityResult::kRealtimePolicy);
-    EXPECT_EQ(sched_getscheduler(0), SCHED_RR);
+    EXPECT_EQ(kernelPolicy(), SCHED_RR);
     EXPECT_EQ(dispenso::cpuPriority().match, CpuPriorityState::kNearest);
   });
 }
