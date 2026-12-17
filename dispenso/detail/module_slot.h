@@ -50,12 +50,10 @@ struct ThreadSlots {
   JobScratch* jobScratch;
 };
 // Exported from the shared library (one block for every module); hidden in the static library, so
-// that two copies of dispenso linked into separate shared objects keep their own.
-#if defined(DISPENSO_SHARED_LIB)
+// that two copies of dispenso linked into separate shared objects keep their own. The hiding is on
+// the definition only (thread_state.cpp): a declaration marked hidden could not link against
+// libdispenso.so from code built without DISPENSO_SHARED_LIB.
 extern DISPENSO_SLOT_TLS DISPENSO_DLL_ACCESS ThreadSlots g_threadSlots;
-#else
-extern DISPENSO_SLOT_TLS DISPENSO_MODULE_LOCAL ThreadSlots g_threadSlots;
-#endif // DISPENSO_SHARED_LIB
 
 template <typename T>
 struct ModuleSlot;
