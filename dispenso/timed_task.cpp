@@ -23,14 +23,14 @@
 
 #include <dispenso/detail/priority_impl.h>
 #include <dispenso/detail/quanta.h>
+#include <dispenso/detail/thread_state.h>
 #include <dispenso/platform.h>
 #include <dispenso/timed_task.h>
 
 namespace dispenso {
 namespace detail {
 RunningTimedTask*& runningTimedTasks() {
-  static DISPENSO_THREAD_LOCAL RunningTimedTask* running = nullptr;
-  return running;
+  return threadState().runningTimedTasks;
 }
 } // namespace detail
 

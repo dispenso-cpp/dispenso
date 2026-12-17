@@ -34,6 +34,23 @@ SmallBufferThreadCache& smallBufferThreadCacheEntry(size_t ordinal) {
   return smallBufferThreadCachesImpl()->bySize[ordinal];
 }
 
+#if !defined(_WIN32)
+std::tuple<char**, size_t&> threadSmallBuffers(size_t ordinal, size_t capacity) {
+  ThreadState& s = threadState();
+  char**& buffers = s.sbBuffers[ordinal];
+  if (DISPENSO_EXPECT(buffers == nullptr, false)) {
+    buffers = static_cast<char**>(alignedMallocOrThrow(capacity * sizeof(char*), kCacheLineSize));
+  }
+  return {buffers, s.sbCount[ordinal]};
+}
+
+void*& threadSmallBufferQueuing(size_t ordinal, void (*destroy)(void*)) {
+  ThreadState& s = threadState();
+  s.sbQueuingDestroy[ordinal] = destroy;
+  return s.sbQueuing[ordinal];
+}
+#endif // !_WIN32
+
 template <size_t kChunkSize>
 SmallBufferGlobals& getSmallBufferGlobals() {
   // controlled leak here
