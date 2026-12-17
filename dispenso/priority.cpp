@@ -13,6 +13,7 @@
 #endif
 
 #if defined(__linux__)
+#include <errno.h>
 #include <pthread.h>
 #include <sched.h>
 #include <sys/resource.h>
@@ -21,13 +22,17 @@
 
 #include <algorithm>
 #elif defined(__APPLE__)
+#include <errno.h>
 #include <mach/mach_time.h>
 #include <mach/thread_act.h>
 #include <mach/thread_policy.h>
 #include <pthread.h>
+#include <sys/qos.h>
+#include <sys/resource.h>
 #elif defined(_WIN32)
 #include <Windows.h>
 #elif defined(BSD)
+#include <errno.h>
 #include <sys/rtprio.h>
 #include <sys/types.h>
 #endif
@@ -288,6 +293,305 @@ bool detail::setThreadPriority(ThreadPriority prio) {
   return false;
 }
 
+#endif // platform
+
+// setCpuPriority() and cpuPriority(): per-thread on every platform (see priority.h for the table).
+namespace {
+// Whether this thread's I/O was put in the lowest class by setCpuPriority(), so that
+// IoPriority::kDefault knows to undo it (and, on Windows, so background mode is not begun twice).
+DISPENSO_THREAD_LOCAL bool g_ioLowered = false;
+
+PriorityResult okResult(CpuPriority level) {
+  return PriorityResult{level, PriorityResult::kOk, 0};
+}
+
+PriorityResult refused(PriorityResult::Reason reason, int osError) {
+  return PriorityResult{cpuPriority().level, reason, osError};
+}
+} // namespace
+
+#if defined(__linux__)
+namespace {
+// ioprio_set has no glibc wrapper; these are the kernel's values (linux/ioprio.h).
+constexpr int kIoprioWhoProcess = 1; // a thread id, despite the name
+constexpr int kIoprioClassShift = 13;
+constexpr int kIoprioClassNone = 0;
+constexpr int kIoprioClassIdle = 3;
+
+id_t currentTid() {
+  return static_cast<id_t>(syscall(SYS_gettid));
+}
+
+PriorityResult::Reason reasonFor(int err) {
+  return err == EPERM || err == EACCES ? PriorityResult::kNoPermission : PriorityResult::kFailed;
+}
+
+int setIoClass(int ioClass) {
+  if (syscall(
+          SYS_ioprio_set,
+          kIoprioWhoProcess,
+          static_cast<int>(currentTid()),
+          ioClass << kIoprioClassShift) != 0) {
+    return errno;
+  }
+  return 0;
+}
+
+// Puts the thread under policy (SCHED_OTHER or SCHED_IDLE); returns 0 or the error.
+int setPolicy(int policy) {
+  struct sched_param param;
+  param.sched_priority = 0;
+  int err = pthread_setschedparam(pthread_self(), policy, &param);
+  return err;
+}
+
+int currentPolicy() {
+  int policy = SCHED_OTHER;
+  struct sched_param param;
+  if (pthread_getschedparam(pthread_self(), &policy, &param)) {
+    return SCHED_OTHER;
+  }
+  return policy;
+}
+} // namespace
+
+PriorityResult setCpuPriority(CpuPriority level, IoPriority io) {
+  const int oldPolicy = currentPolicy();
+  errno = 0;
+  const int oldNice = getpriority(PRIO_PROCESS, currentTid());
+  if (level == CpuPriority::kBackground) {
+    if (oldPolicy != SCHED_IDLE) {
+      if (int err = setPolicy(SCHED_IDLE)) {
+        return refused(reasonFor(err), err);
+      }
+    }
+  } else {
+    // Out of SCHED_IDLE, or a real-time policy set outside dispenso, to normal scheduling first.
+    if (oldPolicy != SCHED_OTHER) {
+      if (int err = setPolicy(SCHED_OTHER)) {
+        return refused(reasonFor(err), err);
+      }
+    }
+    const int nice = level == CpuPriority::kLow ? 10 : level == CpuPriority::kNormal ? 0 : -10;
+    if (nice != oldNice && setpriority(PRIO_PROCESS, currentTid(), nice) != 0) {
+      const int err = errno;
+      if (oldPolicy != SCHED_OTHER) {
+        // Back to where the thread was: returning to SCHED_IDLE or lowering never needs privilege;
+        // a real-time policy may not come back, and then the thread stays at normal scheduling.
+        struct sched_param param;
+        param.sched_priority = 0;
+        (void)pthread_setschedparam(
+            pthread_self(), oldPolicy == SCHED_IDLE ? SCHED_IDLE : SCHED_OTHER, &param);
+      }
+      return refused(reasonFor(err), err);
+    }
+  }
+  if (io == IoPriority::kLowest || g_ioLowered) {
+    const bool lower = io == IoPriority::kLowest;
+    if (int err = setIoClass(lower ? kIoprioClassIdle : kIoprioClassNone)) {
+      return PriorityResult{level, reasonFor(err), err};
+    }
+    g_ioLowered = lower;
+  }
+  return okResult(level);
+}
+
+CpuPriorityState cpuPriority() {
+  const int policy = currentPolicy();
+  if (policy == SCHED_IDLE) {
+    return {CpuPriority::kBackground, false};
+  }
+  if (policy != SCHED_OTHER) {
+    // SCHED_FIFO, SCHED_RR, SCHED_DEADLINE (real-time) or SCHED_BATCH.
+    return {policy == SCHED_BATCH ? CpuPriority::kLow : CpuPriority::kHigh, true};
+  }
+  errno = 0;
+  const int nice = getpriority(PRIO_PROCESS, currentTid());
+  switch (nice) {
+    case 10:
+      return {CpuPriority::kLow, false};
+    case 0:
+      return {CpuPriority::kNormal, false};
+    case -10:
+      return {CpuPriority::kHigh, false};
+    default:
+      return {
+          nice >= 5        ? CpuPriority::kLow
+              : nice <= -5 ? CpuPriority::kHigh
+                           : CpuPriority::kNormal,
+          true};
+  }
+}
+#elif defined(__APPLE__)
+namespace {
+qos_class_t qosFor(CpuPriority level) {
+  switch (level) {
+    case CpuPriority::kBackground:
+      return QOS_CLASS_BACKGROUND;
+    case CpuPriority::kLow:
+      return QOS_CLASS_UTILITY;
+    case CpuPriority::kNormal:
+      return QOS_CLASS_DEFAULT;
+    case CpuPriority::kHigh:
+      return QOS_CLASS_USER_INTERACTIVE;
+  }
+  return QOS_CLASS_DEFAULT;
+}
+} // namespace
+
+PriorityResult setCpuPriority(CpuPriority level, IoPriority io) {
+  // A thread that the deprecated kRealtime put under the time-constraint policy leaves it first;
+  // QoS does not apply under that policy.
+  if (!leaveTimeConstraintPolicy(pthread_mach_thread_np(pthread_self()))) {
+    return refused(PriorityResult::kFailed, 0);
+  }
+  if (int err = pthread_set_qos_class_self_np(qosFor(level), 0)) {
+    return refused(err == EPERM ? PriorityResult::kNoPermission : PriorityResult::kFailed, err);
+  }
+  if (io == IoPriority::kLowest || g_ioLowered) {
+    const bool lower = io == IoPriority::kLowest;
+    if (setiopolicy_np(
+            IOPOL_TYPE_DISK, IOPOL_SCOPE_THREAD, lower ? IOPOL_THROTTLE : IOPOL_DEFAULT) != 0) {
+      const int err = errno;
+      return PriorityResult{
+          level, err == EPERM ? PriorityResult::kNoPermission : PriorityResult::kFailed, err};
+    }
+    g_ioLowered = lower;
+  }
+  return okResult(level);
+}
+
+CpuPriorityState cpuPriority() {
+  switch (qos_class_self()) {
+    case QOS_CLASS_BACKGROUND:
+      return {CpuPriority::kBackground, false};
+    case QOS_CLASS_UTILITY:
+      return {CpuPriority::kLow, false};
+    case QOS_CLASS_DEFAULT:
+    case QOS_CLASS_UNSPECIFIED:
+      return {CpuPriority::kNormal, false};
+    case QOS_CLASS_USER_INTERACTIVE:
+      return {CpuPriority::kHigh, false};
+    case QOS_CLASS_USER_INITIATED:
+      return {CpuPriority::kHigh, true};
+    default:
+      return {CpuPriority::kNormal, true};
+  }
+}
+#elif defined(_WIN32)
+namespace {
+int windowsLevelFor(CpuPriority level) {
+  switch (level) {
+    case CpuPriority::kBackground:
+      return THREAD_PRIORITY_IDLE;
+    case CpuPriority::kLow:
+      return THREAD_PRIORITY_BELOW_NORMAL;
+    case CpuPriority::kNormal:
+      return THREAD_PRIORITY_NORMAL;
+    case CpuPriority::kHigh:
+      return THREAD_PRIORITY_HIGHEST;
+  }
+  return THREAD_PRIORITY_NORMAL;
+}
+
+PriorityResult::Reason reasonFor(DWORD err) {
+  return err == ERROR_ACCESS_DENIED ? PriorityResult::kNoPermission : PriorityResult::kFailed;
+}
+} // namespace
+
+PriorityResult setCpuPriority(CpuPriority level, IoPriority io) {
+  // Only the thread's priority: never the process's priority class.
+  HANDLE self = GetCurrentThread();
+  const bool lower = io == IoPriority::kLowest;
+  if (lower != g_ioLowered) {
+    // Background mode first: beginning it lowers the thread's priority, which the level below
+    // then sets. It fails when begun twice, hence the flag.
+    if (!SetThreadPriority(
+            self, lower ? THREAD_MODE_BACKGROUND_BEGIN : THREAD_MODE_BACKGROUND_END)) {
+      const DWORD err = GetLastError();
+      return refused(reasonFor(err), static_cast<int>(err));
+    }
+    g_ioLowered = lower;
+  }
+  if (!SetThreadPriority(self, windowsLevelFor(level))) {
+    const DWORD err = GetLastError();
+    return refused(reasonFor(err), static_cast<int>(err));
+  }
+  return okResult(level);
+}
+
+CpuPriorityState cpuPriority() {
+  switch (GetThreadPriority(GetCurrentThread())) {
+    case THREAD_PRIORITY_IDLE:
+      return {CpuPriority::kBackground, false};
+    case THREAD_PRIORITY_LOWEST:
+      return {CpuPriority::kLow, true};
+    case THREAD_PRIORITY_BELOW_NORMAL:
+      return {CpuPriority::kLow, false};
+    case THREAD_PRIORITY_NORMAL:
+      return {CpuPriority::kNormal, false};
+    case THREAD_PRIORITY_HIGHEST:
+      return {CpuPriority::kHigh, false};
+    case THREAD_PRIORITY_ABOVE_NORMAL:
+    case THREAD_PRIORITY_TIME_CRITICAL:
+      return {CpuPriority::kHigh, true};
+    default:
+      return {CpuPriority::kNormal, true};
+  }
+}
+#elif defined(__FreeBSD__)
+// FreeBSD's nice value belongs to the whole process, so the only per-thread controls are the
+// rtprio classes: idle for kBackground and normal for kNormal. kLow and kHigh have no per-thread
+// equivalent (real-time is not kHigh: it needs privilege and outranks the system's own threads).
+PriorityResult setCpuPriority(CpuPriority level, IoPriority io) {
+  if (io == IoPriority::kLowest) {
+    return refused(PriorityResult::kUnsupported, 0);
+  }
+  struct rtprio rtp;
+  switch (level) {
+    case CpuPriority::kBackground:
+      rtp.type = RTP_PRIO_IDLE;
+      rtp.prio = RTP_PRIO_MAX;
+      break;
+    case CpuPriority::kNormal:
+      rtp.type = RTP_PRIO_NORMAL;
+      rtp.prio = 0;
+      break;
+    case CpuPriority::kLow:
+    case CpuPriority::kHigh:
+      return refused(PriorityResult::kUnsupported, 0);
+  }
+  if (rtprio_thread(RTP_SET, 0, &rtp) != 0) {
+    const int err = errno;
+    return refused(err == EPERM ? PriorityResult::kNoPermission : PriorityResult::kFailed, err);
+  }
+  return okResult(level);
+}
+
+CpuPriorityState cpuPriority() {
+  struct rtprio rtp;
+  if (rtprio_thread(RTP_LOOKUP, 0, &rtp) != 0) {
+    return {CpuPriority::kNormal, true};
+  }
+  switch (rtp.type) {
+    case RTP_PRIO_IDLE:
+      return {CpuPriority::kBackground, false};
+    case RTP_PRIO_NORMAL:
+      return {CpuPriority::kNormal, false};
+    default:
+      return {CpuPriority::kHigh, true};
+  }
+}
+#else
+PriorityResult setCpuPriority(CpuPriority level, IoPriority io) {
+  (void)level;
+  (void)io;
+  return refused(PriorityResult::kUnsupported, 0);
+}
+
+CpuPriorityState cpuPriority() {
+  return {CpuPriority::kNormal, false};
+}
 #endif // platform
 
 } // namespace dispenso

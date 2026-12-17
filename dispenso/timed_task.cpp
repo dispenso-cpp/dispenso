@@ -52,9 +52,35 @@ bool applySchedulerPriority(ThreadPriority prio, bool inherited) {
   }
   return true;
 }
+
+// The same for a CpuPriority: kNormal as above; other levels through setCpuPriority().
+bool applySchedulerPriority(CpuPriority level, bool inherited) {
+  if (level != CpuPriority::kNormal) {
+    return static_cast<bool>(setCpuPriority(level));
+  }
+  if (!inherited && !setCpuPriority(CpuPriority::kNormal)) {
+    return false;
+  }
+  detail::raiseTimerThreadPriority();
+  return true;
+}
 } // namespace
 
-TimedTaskScheduler::TimedTaskScheduler(ThreadPriority prio) : priority_(prio) {
+TimedTaskScheduler::TimedTaskScheduler() {
+  start();
+}
+
+TimedTaskScheduler::TimedTaskScheduler(CpuPriority priority)
+    : priority_{false, priority, ThreadPriority::kNormal} {
+  start();
+}
+
+TimedTaskScheduler::TimedTaskScheduler(ThreadPriority priority)
+    : priority_{true, CpuPriority::kNormal, priority} {
+  start();
+}
+
+void TimedTaskScheduler::start() {
 #if defined(_WIN32)
   // High resolution (Windows 10 1803 and later) wakes close to the deadline instead of on the next
   // timer tick. Without it the run loop sleeps on the epoch with millisecond timeouts, as before.
@@ -68,7 +94,7 @@ TimedTaskScheduler::TimedTaskScheduler(ThreadPriority prio) : priority_(prio) {
     }
   }
 #endif // _WIN32
-  // The run loop applies priority_ (prio, until setPriority() changes it).
+  // The run loop applies priority_ (as constructed, until setPriority() changes it).
   thread_ = std::thread([this]() {
     detail::registerFineSchedulerQuanta();
     timeQueueRunLoop();
@@ -166,7 +192,7 @@ void TimedTaskScheduler::timeQueueRunLoop() {
   // The priority last asked of the OS, applied once per change: a priority the OS refuses is not
   // retried on every pass.
   bool priorityApplied = false;
-  ThreadPriority appliedPriority = ThreadPriority::kNormal;
+  Priority appliedPriority{false, CpuPriority::kNormal, ThreadPriority::kNormal};
   // Whether the thread still has the priority it was created with (nothing but kNormal applied).
   bool inherited = true;
 
@@ -176,10 +202,15 @@ void TimedTaskScheduler::timeQueueRunLoop() {
       if (!priorityApplied || priority_ != appliedPriority) {
         priorityApplied = true;
         appliedPriority = priority_;
-        if (!applySchedulerPriority(appliedPriority, inherited)) {
+        const bool applied = appliedPriority.legacy
+            ? applySchedulerPriority(appliedPriority.legacyLevel, inherited)
+            : applySchedulerPriority(appliedPriority.level, inherited);
+        if (!applied) {
           std::cerr << "Couldn't set thread priority" << std::endl;
         }
-        inherited = inherited && appliedPriority == ThreadPriority::kNormal;
+        inherited = inherited &&
+            (appliedPriority.legacy ? appliedPriority.legacyLevel == ThreadPriority::kNormal
+                                    : appliedPriority.level == CpuPriority::kNormal);
       }
 
       if (!running_) {
