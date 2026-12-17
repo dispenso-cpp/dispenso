@@ -39,7 +39,9 @@
 #include <gtest/gtest.h>
 
 using dispenso::CpuPriority;
+using dispenso::CpuPriorityState;
 using dispenso::IoPriority;
+using dispenso::IoPriorityResult;
 using dispenso::PriorityResult;
 
 namespace {
@@ -65,7 +67,7 @@ TEST(CpuPriority, ResultMatchesWhatTheThreadReads) {
       if (r) {
         EXPECT_EQ(r.applied, level);
         EXPECT_EQ(r.osError, 0);
-        EXPECT_FALSE(dispenso::cpuPriority().other);
+        EXPECT_EQ(dispenso::cpuPriority().match, CpuPriorityState::kExact);
       } else {
         EXPECT_NE(r.reason, PriorityResult::kOk);
       }
@@ -79,54 +81,82 @@ TEST(CpuPriority, NewThreadIsNormal) {
   onNewThread([]() {
     const auto state = dispenso::cpuPriority();
     EXPECT_EQ(state.level, CpuPriority::kNormal);
-    EXPECT_FALSE(state.other);
+    EXPECT_NE(state.match, CpuPriorityState::kNearest);
     const PriorityResult r = dispenso::setCpuPriority(CpuPriority::kNormal);
     EXPECT_TRUE(r || r.reason == PriorityResult::kUnsupported) << r.reason << " " << r.osError;
   });
 }
 
-// IoPriority::kLowest and back: neither call fails where kLow itself is supported, and begin/end
-// pairs (Windows background mode fails when begun twice) can repeat.
+// IoPriority::kLowest and back, twice over, with repeats (Windows background mode fails when
+// begun or ended twice), and the CPU level untouched throughout.
 TEST(CpuPriority, IoLowestAndBack) {
   onNewThread([]() {
     for (int i = 0; i < 2; ++i) {
-      PriorityResult r = dispenso::setCpuPriority(CpuPriority::kLow, IoPriority::kLowest);
+      IoPriorityResult r = dispenso::setIoPriority(IoPriority::kLowest);
       if (r.reason == PriorityResult::kUnsupported) {
-        GTEST_SKIP() << "kLow or kLowest unsupported here";
+        EXPECT_EQ(r.applied, IoPriority::kDefault);
+        GTEST_SKIP() << "IoPriority::kLowest unsupported here";
       }
       EXPECT_TRUE(r) << r.reason << " " << r.osError;
-      r = dispenso::setCpuPriority(CpuPriority::kLow, IoPriority::kLowest);
+      EXPECT_EQ(r.applied, IoPriority::kLowest);
+      r = dispenso::setIoPriority(IoPriority::kLowest);
       EXPECT_TRUE(r) << r.reason << " " << r.osError;
-      r = dispenso::setCpuPriority(CpuPriority::kLow);
+#if !defined(_WIN32)
+      // (Background mode lowers the CPU priority on Windows.)
+      EXPECT_EQ(dispenso::cpuPriority().level, CpuPriority::kNormal);
+#endif // !_WIN32
+      r = dispenso::setIoPriority(IoPriority::kDefault);
+      EXPECT_TRUE(r) << r.reason << " " << r.osError;
+      EXPECT_EQ(r.applied, IoPriority::kDefault);
+      r = dispenso::setIoPriority(IoPriority::kDefault);
       EXPECT_TRUE(r) << r.reason << " " << r.osError;
     }
   });
 }
 
-// A scheduler thread constructed at a level runs its tasks at that level (ImmediateInvoker runs
-// them on the scheduler thread; a task already due would run on the caller's, hence the delay).
-TEST(CpuPriority, TimedTaskSchedulerRunsAtItsLevel) {
-  dispenso::TimedTaskScheduler scheduler(CpuPriority::kLow);
+#if defined(__linux__) || defined(__APPLE__) || defined(_WIN32)
+namespace {
+// The level a task scheduled on the scheduler's own thread sees (ImmediateInvoker runs it there; a
+// task already due would run on the caller's, hence the delay), as an int; -1 when the level read
+// back is not exact.
+int levelOnSchedulerThread(dispenso::TimedTaskScheduler& scheduler) {
   dispenso::ImmediateInvoker invoker;
-  std::atomic<int> seen(-1);
-  std::atomic<bool> other(true);
+  std::atomic<int> seen(-2);
   auto task = scheduler.schedule(
       invoker,
       [&]() {
         const auto state = dispenso::cpuPriority();
-        other.store(state.other);
-        seen.store(static_cast<int>(state.level));
+        seen.store(state.match == CpuPriorityState::kExact ? static_cast<int>(state.level) : -1);
         return false;
       },
       std::chrono::milliseconds(10));
-  while (seen.load() < 0) {
+  while (seen.load() == -2) {
     std::this_thread::yield();
   }
-#if defined(__linux__) || defined(__APPLE__) || defined(_WIN32)
-  EXPECT_EQ(seen.load(), static_cast<int>(CpuPriority::kLow));
-  EXPECT_FALSE(other.load());
-#endif // platform
+  return seen.load();
 }
+} // namespace
+
+// A scheduler thread constructed at a level runs its tasks at that level.
+TEST(CpuPriority, TimedTaskSchedulerRunsAtItsLevel) {
+  dispenso::TimedTaskScheduler scheduler(CpuPriority::kLow);
+  EXPECT_EQ(levelOnSchedulerThread(scheduler), static_cast<int>(CpuPriority::kLow));
+}
+
+// Explicit kNormal means what it means in setCpuPriority(): normal, without the default
+// constructor's raise (which on Windows and macOS reads as kHigh).
+TEST(CpuPriority, TimedTaskSchedulerExplicitNormal) {
+  dispenso::TimedTaskScheduler scheduler(CpuPriority::kNormal);
+  EXPECT_EQ(levelOnSchedulerThread(scheduler), static_cast<int>(CpuPriority::kNormal));
+}
+
+// setPriority() takes effect before the next task is dispatched.
+TEST(CpuPriority, TimedTaskSchedulerSetPriority) {
+  dispenso::TimedTaskScheduler scheduler;
+  scheduler.setPriority(CpuPriority::kLow);
+  EXPECT_EQ(levelOnSchedulerThread(scheduler), static_cast<int>(CpuPriority::kLow));
+}
+#endif // platform
 
 // The default scheduler's thread keeps running tasks; its level is the platform's "a little above
 // normal" (see TimedTaskScheduler()), so only that it runs is checked.
@@ -219,12 +249,55 @@ TEST(CpuPriority, LinuxOnlyTheCallingThread) {
   EXPECT_EQ(otherNice.load(), 0);
 }
 
+// The I/O class follows setIoPriority() only: a CPU change leaves it alone.
 TEST(CpuPriority, LinuxIoClass) {
   onNewThread([]() {
-    ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kNormal, IoPriority::kLowest));
+    ASSERT_TRUE(dispenso::setIoPriority(IoPriority::kLowest));
     EXPECT_EQ(threadIoClass(), 3); // idle
-    ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kNormal));
+    ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kLow));
+    EXPECT_EQ(threadIoClass(), 3);
+    ASSERT_TRUE(dispenso::setIoPriority(IoPriority::kDefault));
     EXPECT_EQ(threadIoClass(), 0); // none: derived from the CPU priority again
+  });
+}
+
+// A policy set outside dispenso (with sched_setscheduler(), which glibc's pthread cache does not
+// see) is read from the kernel, and a refused request leaves it in place.
+TEST(CpuPriority, LinuxExternalBatchPolicy) {
+  onNewThread([]() {
+    struct sched_param param;
+    param.sched_priority = 0;
+    // Warm glibc's cache of the policy first, as an earlier pthread call would.
+    int policy;
+    ASSERT_EQ(pthread_getschedparam(pthread_self(), &policy, &param), 0);
+    ASSERT_EQ(sched_setscheduler(0, SCHED_BATCH, &param), 0);
+    const auto state = dispenso::cpuPriority();
+    EXPECT_EQ(state.level, CpuPriority::kLow);
+    EXPECT_EQ(state.match, CpuPriorityState::kNearest);
+
+    const PriorityResult high = dispenso::setCpuPriority(CpuPriority::kHigh);
+    if (!high) {
+      // Without privilege: the thread keeps SCHED_BATCH.
+      EXPECT_EQ(high.reason, PriorityResult::kNoPermission);
+      EXPECT_EQ(sched_getscheduler(0), SCHED_BATCH);
+      ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kNormal));
+    }
+    EXPECT_EQ(sched_getscheduler(0), SCHED_OTHER);
+  });
+}
+
+// A real-time thread is left alone. Needs privilege to set up; skipped without it.
+TEST(CpuPriority, LinuxRealtimeIsRefused) {
+  onNewThread([]() {
+    struct sched_param param;
+    param.sched_priority = 1;
+    if (sched_setscheduler(0, SCHED_RR, &param) != 0) {
+      GTEST_SKIP() << "no privilege for SCHED_RR";
+    }
+    const PriorityResult r = dispenso::setCpuPriority(CpuPriority::kLow);
+    EXPECT_EQ(r.reason, PriorityResult::kRealtimePolicy);
+    EXPECT_EQ(sched_getscheduler(0), SCHED_RR);
+    EXPECT_EQ(dispenso::cpuPriority().match, CpuPriorityState::kNearest);
   });
 }
 
@@ -234,7 +307,7 @@ TEST(CpuPriority, LinuxForeignNiceIsOther) {
     ASSERT_EQ(setpriority(PRIO_PROCESS, static_cast<id_t>(syscall(SYS_gettid)), 5), 0);
     const auto state = dispenso::cpuPriority();
     EXPECT_EQ(state.level, CpuPriority::kLow);
-    EXPECT_TRUE(state.other);
+    EXPECT_EQ(state.match, CpuPriorityState::kNearest);
   });
 }
 #endif // __linux__
@@ -268,6 +341,10 @@ TEST(CpuPriority, MacQosClasses) {
     EXPECT_EQ(qos_class_self(), QOS_CLASS_USER_INTERACTIVE);
     ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kNormal));
     EXPECT_EQ(qos_class_self(), QOS_CLASS_DEFAULT);
+    // A thread-scoped disk policy would take the thread out of QoS, so it is not offered.
+    EXPECT_EQ(dispenso::setIoPriority(IoPriority::kLowest).reason, PriorityResult::kUnsupported);
+    ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kLow));
+    EXPECT_EQ(qos_class_self(), QOS_CLASS_UTILITY);
   });
 }
 #endif // __APPLE__

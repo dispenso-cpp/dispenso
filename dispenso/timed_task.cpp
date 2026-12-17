@@ -53,11 +53,9 @@ bool applySchedulerPriority(ThreadPriority prio, bool inherited) {
   return true;
 }
 
-// The same for a CpuPriority: kNormal as above; other levels through setCpuPriority().
-bool applySchedulerPriority(CpuPriority level, bool inherited) {
-  if (level != CpuPriority::kNormal) {
-    return static_cast<bool>(setCpuPriority(level));
-  }
+// The default constructor's priority: normal (set only once the thread has had another), raised a
+// little where the OS allows it without privilege.
+bool applyDefaultSchedulerPriority(bool inherited) {
   if (!inherited && !setCpuPriority(CpuPriority::kNormal)) {
     return false;
   }
@@ -71,13 +69,29 @@ TimedTaskScheduler::TimedTaskScheduler() {
 }
 
 TimedTaskScheduler::TimedTaskScheduler(CpuPriority priority)
-    : priority_{false, priority, ThreadPriority::kNormal} {
+    : priority_{Priority::kLevel, priority, ThreadPriority::kNormal} {
   start();
 }
 
 TimedTaskScheduler::TimedTaskScheduler(ThreadPriority priority)
-    : priority_{true, CpuPriority::kNormal, priority} {
+    : priority_{Priority::kLegacy, CpuPriority::kNormal, priority} {
   start();
+}
+
+void TimedTaskScheduler::setPriority(CpuPriority priority) {
+  {
+    std::lock_guard<std::mutex> lk(queueMutex_);
+    priority_ = Priority{Priority::kLevel, priority, ThreadPriority::kNormal};
+  }
+  wake();
+}
+
+void TimedTaskScheduler::setPriority(ThreadPriority priority) {
+  {
+    std::lock_guard<std::mutex> lk(queueMutex_);
+    priority_ = Priority{Priority::kLegacy, CpuPriority::kNormal, priority};
+  }
+  wake();
 }
 
 void TimedTaskScheduler::start() {
@@ -192,7 +206,7 @@ void TimedTaskScheduler::timeQueueRunLoop() {
   // The priority last asked of the OS, applied once per change: a priority the OS refuses is not
   // retried on every pass.
   bool priorityApplied = false;
-  Priority appliedPriority{false, CpuPriority::kNormal, ThreadPriority::kNormal};
+  Priority appliedPriority{Priority::kDefault, CpuPriority::kNormal, ThreadPriority::kNormal};
   // Whether the thread still has the priority it was created with (nothing but kNormal applied).
   bool inherited = true;
 
@@ -202,15 +216,26 @@ void TimedTaskScheduler::timeQueueRunLoop() {
       if (!priorityApplied || priority_ != appliedPriority) {
         priorityApplied = true;
         appliedPriority = priority_;
-        const bool applied = appliedPriority.legacy
-            ? applySchedulerPriority(appliedPriority.legacyLevel, inherited)
-            : applySchedulerPriority(appliedPriority.level, inherited);
+        bool applied;
+        switch (appliedPriority.kind) {
+          case Priority::kDefault:
+            applied = applyDefaultSchedulerPriority(inherited);
+            break;
+          case Priority::kLevel:
+            applied = static_cast<bool>(setCpuPriority(appliedPriority.level));
+            break;
+          case Priority::kLegacy:
+          default:
+            applied = applySchedulerPriority(appliedPriority.legacyLevel, inherited);
+            break;
+        }
         if (!applied) {
           std::cerr << "Couldn't set thread priority" << std::endl;
         }
         inherited = inherited &&
-            (appliedPriority.legacy ? appliedPriority.legacyLevel == ThreadPriority::kNormal
-                                    : appliedPriority.level == CpuPriority::kNormal);
+            (appliedPriority.kind == Priority::kDefault ||
+             (appliedPriority.kind == Priority::kLegacy &&
+              appliedPriority.legacyLevel == ThreadPriority::kNormal));
       }
 
       if (!running_) {
@@ -225,6 +250,10 @@ void TimedTaskScheduler::timeQueueRunLoop() {
     double curTime = getTime();
     double timeRemaining;
     std::unique_lock<std::mutex> lk(queueMutex_);
+    if (priority_ != appliedPriority || !running_ || tasks_.empty()) {
+      // Changed since the check above (setPriority() between the two locks): apply it first.
+      continue;
+    }
     timeRemaining = tasks_.top()->nextAbsTime - curTime;
     if (timeRemaining < kSmallTimeBuffer) {
       auto next = tasks_.top();
