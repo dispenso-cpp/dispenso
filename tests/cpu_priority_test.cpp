@@ -39,10 +39,11 @@
 #include <gtest/gtest.h>
 
 using dispenso::CpuPriority;
+using dispenso::CpuPriorityResult;
 using dispenso::CpuPriorityState;
 using dispenso::IoPriority;
 using dispenso::IoPriorityResult;
-using dispenso::PriorityResult;
+using dispenso::PriorityStatus;
 
 namespace {
 template <typename F>
@@ -62,14 +63,14 @@ const CpuPriority kLevels[] = {
 TEST(CpuPriority, ResultMatchesWhatTheThreadReads) {
   for (CpuPriority level : kLevels) {
     onNewThread([level]() {
-      const PriorityResult r = dispenso::setCpuPriority(level);
+      const CpuPriorityResult r = dispenso::setCpuPriority(level);
       EXPECT_EQ(r.applied, dispenso::cpuPriority().level);
       if (r) {
         EXPECT_EQ(r.applied, level);
         EXPECT_EQ(r.osError, 0);
         EXPECT_EQ(dispenso::cpuPriority().match, CpuPriorityState::kExact);
       } else {
-        EXPECT_NE(r.reason, PriorityResult::kOk);
+        EXPECT_NE(r.status, PriorityStatus::kOk);
       }
     });
   }
@@ -82,8 +83,9 @@ TEST(CpuPriority, NewThreadIsNormal) {
     const auto state = dispenso::cpuPriority();
     EXPECT_EQ(state.level, CpuPriority::kNormal);
     EXPECT_NE(state.match, CpuPriorityState::kNearest);
-    const PriorityResult r = dispenso::setCpuPriority(CpuPriority::kNormal);
-    EXPECT_TRUE(r || r.reason == PriorityResult::kUnsupported) << r.reason << " " << r.osError;
+    const CpuPriorityResult r = dispenso::setCpuPriority(CpuPriority::kNormal);
+    EXPECT_TRUE(r || r.status == PriorityStatus::kUnsupported)
+        << static_cast<int>(r.status) << " " << r.osError;
   });
 }
 
@@ -93,23 +95,23 @@ TEST(CpuPriority, IoLowestAndBack) {
   onNewThread([]() {
     for (int i = 0; i < 2; ++i) {
       IoPriorityResult r = dispenso::setIoPriority(IoPriority::kLowest);
-      if (r.reason == PriorityResult::kUnsupported) {
+      if (r.status == PriorityStatus::kUnsupported) {
         EXPECT_EQ(r.applied, IoPriority::kDefault);
         GTEST_SKIP() << "IoPriority::kLowest unsupported here";
       }
-      EXPECT_TRUE(r) << r.reason << " " << r.osError;
+      EXPECT_TRUE(r) << static_cast<int>(r.status) << " " << r.osError;
       EXPECT_EQ(r.applied, IoPriority::kLowest);
       r = dispenso::setIoPriority(IoPriority::kLowest);
-      EXPECT_TRUE(r) << r.reason << " " << r.osError;
+      EXPECT_TRUE(r) << static_cast<int>(r.status) << " " << r.osError;
 #if !defined(_WIN32)
       // (Background mode lowers the CPU priority on Windows.)
       EXPECT_EQ(dispenso::cpuPriority().level, CpuPriority::kNormal);
 #endif // !_WIN32
       r = dispenso::setIoPriority(IoPriority::kDefault);
-      EXPECT_TRUE(r) << r.reason << " " << r.osError;
+      EXPECT_TRUE(r) << static_cast<int>(r.status) << " " << r.osError;
       EXPECT_EQ(r.applied, IoPriority::kDefault);
       r = dispenso::setIoPriority(IoPriority::kDefault);
-      EXPECT_TRUE(r) << r.reason << " " << r.osError;
+      EXPECT_TRUE(r) << static_cast<int>(r.status) << " " << r.osError;
     }
   });
 }
@@ -213,11 +215,11 @@ TEST(CpuPriority, LinuxLevels) {
     EXPECT_EQ(threadPolicy(), SCHED_OTHER);
     EXPECT_EQ(threadNice(), 10);
     // Back up needs privilege; without it the thread keeps kLow and says why.
-    const PriorityResult r = dispenso::setCpuPriority(CpuPriority::kNormal);
+    const CpuPriorityResult r = dispenso::setCpuPriority(CpuPriority::kNormal);
     if (r) {
       EXPECT_EQ(threadNice(), 0);
     } else {
-      EXPECT_EQ(r.reason, PriorityResult::kNoPermission);
+      EXPECT_EQ(r.status, PriorityStatus::kNoPermission);
       EXPECT_EQ(r.applied, CpuPriority::kLow);
       EXPECT_EQ(threadNice(), 10);
     }
@@ -228,11 +230,11 @@ TEST(CpuPriority, LinuxLevels) {
     EXPECT_EQ(dispenso::cpuPriority().level, CpuPriority::kBackground);
   });
   onNewThread([]() {
-    const PriorityResult r = dispenso::setCpuPriority(CpuPriority::kHigh);
+    const CpuPriorityResult r = dispenso::setCpuPriority(CpuPriority::kHigh);
     if (r) {
       EXPECT_EQ(threadNice(), -10);
     } else {
-      EXPECT_EQ(r.reason, PriorityResult::kNoPermission);
+      EXPECT_EQ(r.status, PriorityStatus::kNoPermission);
       EXPECT_EQ(r.applied, CpuPriority::kNormal);
       EXPECT_EQ(threadNice(), 0);
     }
@@ -287,10 +289,10 @@ TEST(CpuPriority, LinuxExternalBatchPolicy) {
     EXPECT_EQ(state.level, CpuPriority::kLow);
     EXPECT_EQ(state.match, CpuPriorityState::kNearest);
 
-    const PriorityResult high = dispenso::setCpuPriority(CpuPriority::kHigh);
+    const CpuPriorityResult high = dispenso::setCpuPriority(CpuPriority::kHigh);
     if (!high) {
       // Without privilege: the thread keeps SCHED_BATCH.
-      EXPECT_EQ(high.reason, PriorityResult::kNoPermission);
+      EXPECT_EQ(high.status, PriorityStatus::kNoPermission);
       EXPECT_EQ(kernelPolicy(), SCHED_BATCH);
       ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kNormal));
     }
@@ -304,8 +306,8 @@ TEST(CpuPriority, LinuxRealtimeIsRefused) {
     if (setKernelPolicy(SCHED_RR, 1) != 0) {
       GTEST_SKIP() << "no privilege for SCHED_RR";
     }
-    const PriorityResult r = dispenso::setCpuPriority(CpuPriority::kLow);
-    EXPECT_EQ(r.reason, PriorityResult::kRealtimePolicy);
+    const CpuPriorityResult r = dispenso::setCpuPriority(CpuPriority::kLow);
+    EXPECT_EQ(r.status, PriorityStatus::kRealtimePolicy);
     EXPECT_EQ(kernelPolicy(), SCHED_RR);
     EXPECT_EQ(dispenso::cpuPriority().match, CpuPriorityState::kNearest);
   });
@@ -352,7 +354,7 @@ TEST(CpuPriority, MacQosClasses) {
     ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kNormal));
     EXPECT_EQ(qos_class_self(), QOS_CLASS_DEFAULT);
     // A thread-scoped disk policy would take the thread out of QoS, so it is not offered.
-    EXPECT_EQ(dispenso::setIoPriority(IoPriority::kLowest).reason, PriorityResult::kUnsupported);
+    EXPECT_EQ(dispenso::setIoPriority(IoPriority::kLowest).status, PriorityStatus::kUnsupported);
     ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kLow));
     EXPECT_EQ(qos_class_self(), QOS_CLASS_UTILITY);
   });
@@ -362,8 +364,8 @@ TEST(CpuPriority, MacQosClasses) {
 #if defined(__FreeBSD__)
 TEST(CpuPriority, FreeBsdLowAndHighUnsupported) {
   onNewThread([]() {
-    EXPECT_EQ(dispenso::setCpuPriority(CpuPriority::kLow).reason, PriorityResult::kUnsupported);
-    EXPECT_EQ(dispenso::setCpuPriority(CpuPriority::kHigh).reason, PriorityResult::kUnsupported);
+    EXPECT_EQ(dispenso::setCpuPriority(CpuPriority::kLow).status, PriorityStatus::kUnsupported);
+    EXPECT_EQ(dispenso::setCpuPriority(CpuPriority::kHigh).status, PriorityStatus::kUnsupported);
     EXPECT_TRUE(dispenso::setCpuPriority(CpuPriority::kNormal));
   });
 }

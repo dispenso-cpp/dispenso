@@ -298,12 +298,12 @@ bool detail::setThreadPriority(ThreadPriority prio) {
 // setCpuPriority(), setIoPriority() and cpuPriority(): per-thread on every platform (see
 // priority.h for the table).
 namespace {
-PriorityResult okResult(CpuPriority level) {
-  return PriorityResult{level, PriorityResult::kOk, 0};
+CpuPriorityResult okResult(CpuPriority level) {
+  return CpuPriorityResult{level, PriorityStatus::kOk, 0};
 }
 
-PriorityResult refused(PriorityResult::Reason reason, int osError) {
-  return PriorityResult{cpuPriority().level, reason, osError};
+CpuPriorityResult refused(PriorityStatus reason, int osError) {
+  return CpuPriorityResult{cpuPriority().level, reason, osError};
 }
 
 #if defined(__linux__) || defined(_WIN32)
@@ -329,8 +329,8 @@ id_t currentTid() {
   return static_cast<id_t>(syscall(SYS_gettid));
 }
 
-PriorityResult::Reason reasonFor(int err) {
-  return err == EPERM || err == EACCES ? PriorityResult::kNoPermission : PriorityResult::kFailed;
+PriorityStatus reasonFor(int err) {
+  return err == EPERM || err == EACCES ? PriorityStatus::kNoPermission : PriorityStatus::kFailed;
 }
 
 // The thread's policy as the kernel has it. pthread_getschedparam() may answer from glibc's cache,
@@ -362,11 +362,11 @@ int setPolicy(int policy) {
 }
 } // namespace
 
-PriorityResult setCpuPriority(CpuPriority level) {
+CpuPriorityResult setCpuPriority(CpuPriority level) {
   const int oldPolicy = currentPolicy();
   if (isRealtimePolicy(oldPolicy)) {
     // Set outside dispenso (or by the deprecated kRealtime); leaving it is the caller's decision.
-    return refused(PriorityResult::kRealtimePolicy, 0);
+    return refused(PriorityStatus::kRealtimePolicy, 0);
   }
   errno = 0;
   const int oldNice = getpriority(PRIO_PROCESS, currentTid());
@@ -407,7 +407,7 @@ IoPriorityResult setIoPriority(IoPriority io) {
     return IoPriorityResult{currentIo(), reasonFor(err), err};
   }
   g_ioLowered = lower;
-  return IoPriorityResult{io, PriorityResult::kOk, 0};
+  return IoPriorityResult{io, PriorityStatus::kOk, 0};
 }
 
 CpuPriorityState cpuPriority() {
@@ -456,14 +456,14 @@ qos_class_t qosFor(CpuPriority level) {
 }
 } // namespace
 
-PriorityResult setCpuPriority(CpuPriority level) {
+CpuPriorityResult setCpuPriority(CpuPriority level) {
   // A thread that the deprecated kRealtime put under the time-constraint policy leaves it first;
   // QoS does not apply under that policy.
   if (!leaveTimeConstraintPolicy(pthread_mach_thread_np(pthread_self()))) {
-    return refused(PriorityResult::kFailed, 0);
+    return refused(PriorityStatus::kFailed, 0);
   }
   if (int err = pthread_set_qos_class_self_np(qosFor(level), 0)) {
-    return refused(err == EPERM ? PriorityResult::kNoPermission : PriorityResult::kFailed, err);
+    return refused(err == EPERM ? PriorityStatus::kNoPermission : PriorityStatus::kFailed, err);
   }
   return okResult(level);
 }
@@ -473,9 +473,9 @@ PriorityResult setCpuPriority(CpuPriority level) {
 // priority (background and utility are throttled), so kLowest is not offered separately.
 IoPriorityResult setIoPriority(IoPriority io) {
   if (io == IoPriority::kLowest) {
-    return IoPriorityResult{IoPriority::kDefault, PriorityResult::kUnsupported, 0};
+    return IoPriorityResult{IoPriority::kDefault, PriorityStatus::kUnsupported, 0};
   }
-  return IoPriorityResult{IoPriority::kDefault, PriorityResult::kOk, 0};
+  return IoPriorityResult{IoPriority::kDefault, PriorityStatus::kOk, 0};
 }
 
 CpuPriorityState cpuPriority() {
@@ -511,12 +511,12 @@ int windowsLevelFor(CpuPriority level) {
   return THREAD_PRIORITY_NORMAL;
 }
 
-PriorityResult::Reason reasonFor(DWORD err) {
-  return err == ERROR_ACCESS_DENIED ? PriorityResult::kNoPermission : PriorityResult::kFailed;
+PriorityStatus reasonFor(DWORD err) {
+  return err == ERROR_ACCESS_DENIED ? PriorityStatus::kNoPermission : PriorityStatus::kFailed;
 }
 } // namespace
 
-PriorityResult setCpuPriority(CpuPriority level) {
+CpuPriorityResult setCpuPriority(CpuPriority level) {
   // Only the thread's priority: never the process's priority class.
   if (!SetThreadPriority(GetCurrentThread(), windowsLevelFor(level))) {
     const DWORD err = GetLastError();
@@ -535,7 +535,7 @@ IoPriorityResult setIoPriority(IoPriority io) {
     return IoPriorityResult{currentIo(), reasonFor(err), static_cast<int>(err)};
   }
   g_ioLowered = lower;
-  return IoPriorityResult{io, PriorityResult::kOk, 0};
+  return IoPriorityResult{io, PriorityStatus::kOk, 0};
 }
 
 CpuPriorityState cpuPriority() {
@@ -561,7 +561,7 @@ CpuPriorityState cpuPriority() {
 // FreeBSD's nice value belongs to the whole process, so the only per-thread controls are the
 // rtprio classes: idle for kBackground and normal for kNormal. kLow and kHigh have no per-thread
 // equivalent (real-time is not kHigh: it needs privilege and outranks the system's own threads).
-PriorityResult setCpuPriority(CpuPriority level) {
+CpuPriorityResult setCpuPriority(CpuPriority level) {
   struct rtprio rtp;
   switch (level) {
     case CpuPriority::kBackground:
@@ -574,25 +574,25 @@ PriorityResult setCpuPriority(CpuPriority level) {
       break;
     case CpuPriority::kLow:
     case CpuPriority::kHigh:
-      return refused(PriorityResult::kUnsupported, 0);
+      return refused(PriorityStatus::kUnsupported, 0);
   }
   struct rtprio old;
   if (rtprio_thread(RTP_LOOKUP, 0, &old) == 0 && old.type != RTP_PRIO_NORMAL &&
       old.type != RTP_PRIO_IDLE) {
-    return refused(PriorityResult::kRealtimePolicy, 0);
+    return refused(PriorityStatus::kRealtimePolicy, 0);
   }
   if (rtprio_thread(RTP_SET, 0, &rtp) != 0) {
     const int err = errno;
-    return refused(err == EPERM ? PriorityResult::kNoPermission : PriorityResult::kFailed, err);
+    return refused(err == EPERM ? PriorityStatus::kNoPermission : PriorityStatus::kFailed, err);
   }
   return okResult(level);
 }
 
 IoPriorityResult setIoPriority(IoPriority io) {
   if (io == IoPriority::kLowest) {
-    return IoPriorityResult{IoPriority::kDefault, PriorityResult::kUnsupported, 0};
+    return IoPriorityResult{IoPriority::kDefault, PriorityStatus::kUnsupported, 0};
   }
-  return IoPriorityResult{IoPriority::kDefault, PriorityResult::kOk, 0};
+  return IoPriorityResult{IoPriority::kDefault, PriorityStatus::kOk, 0};
 }
 
 CpuPriorityState cpuPriority() {
@@ -610,16 +610,16 @@ CpuPriorityState cpuPriority() {
   }
 }
 #else
-PriorityResult setCpuPriority(CpuPriority level) {
+CpuPriorityResult setCpuPriority(CpuPriority level) {
   (void)level;
-  return refused(PriorityResult::kUnsupported, 0);
+  return refused(PriorityStatus::kUnsupported, 0);
 }
 
 IoPriorityResult setIoPriority(IoPriority io) {
   if (io == IoPriority::kLowest) {
-    return IoPriorityResult{IoPriority::kDefault, PriorityResult::kUnsupported, 0};
+    return IoPriorityResult{IoPriority::kDefault, PriorityStatus::kUnsupported, 0};
   }
-  return IoPriorityResult{IoPriority::kDefault, PriorityResult::kOk, 0};
+  return IoPriorityResult{IoPriority::kDefault, PriorityStatus::kOk, 0};
 }
 
 CpuPriorityState cpuPriority() {
