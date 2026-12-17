@@ -112,9 +112,17 @@ if(DISPENSO_SHARED_LIB)
   package_add_test(shared_pool_test unittest ${CMAKE_CURRENT_SOURCE_DIR}/shared_pool_test.cpp)
   target_link_libraries(shared_pool_test shared_pool_A shared_pool_B)
 
+  # dlopen_test loads a module that uses dispenso from an executable that links neither, as a
+  # plugin or a Python extension is loaded: with dlopen() where the platform has it, with
+  # LoadLibrary() on Windows.
+  get_property(DISPENSO_TARGET_SUPPORTS_SHARED GLOBAL PROPERTY TARGET_SUPPORTS_SHARED_LIBS)
   if(NOT WIN32)
-    # dlopen_test loads a module that uses dispenso from an executable that links neither, as a
-    # plugin or a Python extension is loaded.
+    include(CheckSymbolExists)
+    set(CMAKE_REQUIRED_LIBRARIES ${CMAKE_DL_LIBS})
+    check_symbol_exists(dlopen "dlfcn.h" DISPENSO_HAVE_DLOPEN)
+    unset(CMAKE_REQUIRED_LIBRARIES)
+  endif()
+  if(DISPENSO_TARGET_SUPPORTS_SHARED AND (WIN32 OR DISPENSO_HAVE_DLOPEN))
     add_library(dlopen_module MODULE dlopen_module.cpp)
     target_link_libraries(dlopen_module PRIVATE dispenso)
     set_target_properties(dlopen_module PROPERTIES FOLDER tests)
