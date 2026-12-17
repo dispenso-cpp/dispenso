@@ -236,14 +236,11 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
  * @brief Gives a type or variable one instance per module (executable or shared library) rather
  * than one merged across modules at load time: hidden visibility on ELF and Mach-O; nothing on
  * Windows, where each DLL has its own anyway.
- *
- * @def DISPENSO_MODULE_TLS
- * @brief Windows only: declares a thread-local slot of the calling module, for header code that
- * keeps a pointer to a per-thread record the library owns (see ModuleSlot). Elsewhere the slots
- * are one block (see DISPENSO_SLOT_TLS).
  **/
 #if defined(_WIN32)
 #define DISPENSO_MODULE_LOCAL
+// A thread-local slot of the calling module, for header code that keeps a pointer to a per-thread
+// record the library owns (see ModuleSlot). Elsewhere the slots are one block (DISPENSO_SLOT_TLS).
 #define DISPENSO_MODULE_TLS DISPENSO_THREAD_LOCAL
 #else
 #define DISPENSO_MODULE_LOCAL __attribute__((visibility("hidden")))
@@ -260,7 +257,9 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
  * for all of them with glibc, 128 bytes on FreeBSD). The block is defined in libdispenso.so, whose
  * TLS block is under 100 bytes (the library's per-thread state is on the heap), or, with the
  * static library, in whatever links it: safe in an executable (not PIC, or PIE), but not in a
- * shared object, which would then need its own whole TLS block in static TLS.
+ * shared object, which would then need its own whole TLS block in static TLS. With glibc,
+ * libdispenso.so fits in the surplus, so it and the objects built against it (DISPENSO_SHARED_LIB)
+ * use initial-exec too; FreeBSD's surplus is too small for that, so there only executables do.
  *
  * Verified so far: glibc on every architecture CI builds (x86-64, x86, aarch64, armv7, riscv64,
  * riscv32) and FreeBSD. Add a platform once its CI shows it builds without warnings and passes
@@ -271,9 +270,9 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
  * DISPENSO_HAS_INITIAL_EXEC_TLS, else the default model.
  **/
 #if !defined(DISPENSO_HAS_INITIAL_EXEC_TLS)
-#if defined(__ELF__) && (defined(__GLIBC__) || defined(__FreeBSD__)) && !defined(__ANDROID__) && \
-    (defined(__GNUC__) || defined(__clang__)) &&                                                 \
-    (defined(DISPENSO_SHARED_LIB) || !defined(__PIC__) || defined(__PIE__))
+#if defined(__ELF__) && !defined(__ANDROID__) && (defined(__GNUC__) || defined(__clang__)) && \
+    ((defined(__GLIBC__) && defined(DISPENSO_SHARED_LIB)) ||                                  \
+     ((defined(__GLIBC__) || defined(__FreeBSD__)) && (!defined(__PIC__) || defined(__PIE__))))
 #define DISPENSO_HAS_INITIAL_EXEC_TLS 1
 #else
 #define DISPENSO_HAS_INITIAL_EXEC_TLS 0

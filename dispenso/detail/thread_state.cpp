@@ -20,7 +20,12 @@ namespace detail {
 #if defined(_WIN32)
 DISPENSO_THREAD_LOCAL ThreadState g_threadState;
 #else
+#if defined(DISPENSO_SHARED_LIB)
 DISPENSO_SLOT_TLS ThreadSlots g_threadSlots = {};
+#else
+// Hidden in the static library (see the declaration).
+DISPENSO_MODULE_LOCAL DISPENSO_SLOT_TLS ThreadSlots g_threadSlots = {};
+#endif // DISPENSO_SHARED_LIB
 
 namespace {
 void destroyThreadState(void* p) {
@@ -56,8 +61,13 @@ pthread_key_t threadStateKey() {
 }
 } // namespace
 
+// Each thread's state on pages of its own: packed next to other threads' states (three fit in a
+// page) or the pool's data, it slowed idle_pool's mostly_idle at 4-8 threads by up to 9%.
+constexpr size_t kThreadStatePage = 4096;
+
 ThreadState* createThreadState() {
-  void* mem = alignedMallocOrThrow(sizeof(ThreadState), alignof(ThreadState));
+  void* mem = alignedMallocOrThrow(
+      (sizeof(ThreadState) + kThreadStatePage - 1) & ~(kThreadStatePage - 1), kThreadStatePage);
   ThreadState* s = new (mem) ThreadState();
   pthread_setspecific(threadStateKey(), s);
   g_threadSlots.state = s;
