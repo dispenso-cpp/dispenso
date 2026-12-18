@@ -239,11 +239,27 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
  **/
 #if defined(_WIN32)
 #define DISPENSO_MODULE_LOCAL
-// A thread-local slot of the calling module, for header code that keeps a pointer to a per-thread
-// record the library owns (see ModuleSlot). Elsewhere the slots are one block (DISPENSO_SLOT_TLS).
-#define DISPENSO_MODULE_TLS DISPENSO_THREAD_LOCAL
 #else
 #define DISPENSO_MODULE_LOCAL __attribute__((visibility("hidden")))
+#endif
+
+/**
+ * @def DISPENSO_THREAD_SLOT_BLOCK
+ * @brief 1 where the library's per-thread state is on the heap and header code reaches it through
+ * one exported block of slots (see DISPENSO_SLOT_TLS): ELF platforms, where the TLS of objects
+ * loaded with dlopen() must fit a small static reserve. 0 on Windows and Apple, where the state is
+ * a thread-local of the library and each module keeps its own slots (Windows cannot export a
+ * thread-local from a DLL; on macOS each image's thread-locals are allocated per thread on first
+ * use, so their size does not matter, and the exported block measured up to 29% slower on
+ * parallel_invoke trees).
+ **/
+#if defined(_WIN32) || defined(__APPLE__)
+#define DISPENSO_THREAD_SLOT_BLOCK 0
+// A thread-local slot of the calling module, for header code that keeps a pointer to a per-thread
+// record the library owns (see ModuleSlot).
+#define DISPENSO_MODULE_TLS DISPENSO_THREAD_LOCAL
+#else
+#define DISPENSO_THREAD_SLOT_BLOCK 1
 #endif
 
 /**
@@ -264,10 +280,6 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
  * Verified so far: glibc on every architecture CI builds (x86-64, x86, aarch64, armv7, riscv64,
  * riscv32) and FreeBSD. Add a platform once its CI shows it builds without warnings and passes
  * the tests; until then, the default model (correct everywhere) applies.
- *
- * @def DISPENSO_SLOT_TLS
- * @brief Declares the slot block outside Windows (see ModuleSlot): initial-exec where
- * DISPENSO_HAS_INITIAL_EXEC_TLS, else the default model.
  **/
 #if !defined(DISPENSO_HAS_INITIAL_EXEC_TLS)
 #if defined(__ELF__) && !defined(__ANDROID__) && (defined(__GNUC__) || defined(__clang__)) && \
@@ -279,13 +291,15 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
 #endif
 #endif // DISPENSO_HAS_INITIAL_EXEC_TLS
 
-#if !defined(_WIN32)
+// Declares the slot block where DISPENSO_THREAD_SLOT_BLOCK (see ModuleSlot): initial-exec where
+// DISPENSO_HAS_INITIAL_EXEC_TLS, else the default model.
+#if DISPENSO_THREAD_SLOT_BLOCK
 #if DISPENSO_HAS_INITIAL_EXEC_TLS
 #define DISPENSO_SLOT_TLS __thread __attribute__((tls_model("initial-exec")))
 #else
 #define DISPENSO_SLOT_TLS DISPENSO_THREAD_LOCAL
 #endif
-#endif // !_WIN32
+#endif // DISPENSO_THREAD_SLOT_BLOCK
 
 #if (defined(__GNUC__) || defined(__clang__))
 #define DISPENSO_EXPECT(a, b) __builtin_expect(a, b)

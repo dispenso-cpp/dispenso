@@ -37,14 +37,14 @@ DISPENSO_DLL_ACCESS SmallBufferGlobals& getSmallBufferGlobals();
 // The calling thread's header-visible cache entry for a block size (see smallBufferThreadCaches).
 SmallBufferThreadCache& smallBufferThreadCacheEntry(size_t ordinal);
 
-#if !defined(_WIN32)
+#if DISPENSO_THREAD_SLOT_BLOCK
 // The calling thread's cached buffers (room for `capacity`) and count for a block size, kept off
 // TLS (see DISPENSO_SLOT_TLS) and allocated on first use.
 std::tuple<char**, size_t&> threadSmallBuffers(size_t ordinal, size_t capacity);
 // The calling thread's queuing data for a block size, null until set; `destroy` runs at thread
 // exit.
 void*& threadSmallBufferQueuing(size_t ordinal, void (*destroy)(void*));
-#endif // !_WIN32
+#endif // DISPENSO_THREAD_SLOT_BLOCK
 
 /**
  * A class for allocating small chunks of memory quickly.  The class is built on concepts of
@@ -247,7 +247,7 @@ class SmallBufferAllocator {
   }
 
  private:
-#if defined(_WIN32)
+#if !DISPENSO_THREAD_SLOT_BLOCK
   DISPENSO_DLL_ACCESS static std::tuple<char**, size_t&> buffersAndCount() {
     static DISPENSO_THREAD_LOCAL char* tlBuffers[kMaxNumTLBuffers];
     static DISPENSO_THREAD_LOCAL size_t tlCount = 0;
@@ -272,7 +272,7 @@ class SmallBufferAllocator {
     }
     return *static_cast<PerThreadQueuingData*>(p);
   }
-#endif // _WIN32
+#endif // !DISPENSO_THREAD_SLOT_BLOCK
 };
 
 } // namespace detail
