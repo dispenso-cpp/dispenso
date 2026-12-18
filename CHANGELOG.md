@@ -1,6 +1,6 @@
 Unreleased
 
-dispenso 1.8 is a tidy-up release, the first from the [dispenso-cpp](https://github.com/dispenso-cpp) organization and the last 1.x: 2.0 requires C++17, so 1.8 is the last release that builds as C++14. It deprecates what 2.0 removes, shrinks task sets so nested waits need less stack, and fixes work that failed to start after part of it was published.
+dispenso 1.8 is a tidy-up release, the first from the [dispenso-cpp](https://github.com/dispenso-cpp) organization and the last 1.x: 2.0 requires C++17, so 1.8 is the last release that builds as C++14. It deprecates what 2.0 removes, shrinks task sets so nested waits need less stack, fixes work that failed to start after part of it was published, and makes libraries that use dispenso loadable with `dlopen()` again.
 
 ### Compatibility
 * Five undocumented macros are gone, and defining them now has no effect:
@@ -27,6 +27,7 @@ dispenso 1.8 is a tidy-up release, the first from the [dispenso-cpp](https://git
 * Copying a `ConcurrentObjectArena` (copy construction and assignment) is deprecated and removed in 2.0. Moving and `swap()` stay. Copying has no internal users, compiles only for trivially copyable `T`, and is not safe while another thread grows the source arena.
 
 ### Bug fixes
+* `dlopen()` works again on glibc for libdispenso.so and for any shared object built with dispenso's headers (a Python extension, a plugin). Since 1.7 it failed with "cannot allocate memory in static TLS block", because dispenso's thread-locals used the initial-exec TLS model in shared objects, and the loader then needed about 25 KB of static TLS where glibc leaves about 1.6 KB for every `dlopen()`ed object (#264, fixed in #265 by [@jeongseok-meta](https://github.com/jeongseok-meta)). The library's static TLS is now one 80-byte block of slots, with the rest of each thread's state on the heap, so on glibc libdispenso.so and the code built against it read their slots with initial-exec again. FreeBSD leaves only 128 bytes, so its shared objects use the default model. A new test `dlopen()`s a module that uses dispenso, on Windows through `LoadLibrary`.
 * A pipeline whose start failed to allocate partway (scheduling its participants) returned the exception while the participants already queued still used the pipeline on the caller's stack. The failure now stops the run, and `wait()` waits for the participants and rethrows it. Single-stage pipelines had the same problem.
 * `Future::then` on a task set: if registering the continuation failed to allocate, the set's count of it stayed, so the set's `wait()` never returned. The count is now undone and the continuation freed.
 * `ChaseLevDeque`: the owner's compare-exchange on the last element acquires on failure too, as the C++ memory model requires for reusing the slot after a thief took the element. Every compiler dispenso supports already emitted an acquiring load there.
