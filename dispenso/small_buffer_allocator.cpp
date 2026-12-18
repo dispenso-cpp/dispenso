@@ -34,7 +34,6 @@ SmallBufferThreadCache& smallBufferThreadCacheEntry(size_t ordinal) {
   return smallBufferThreadCachesImpl()->bySize[ordinal];
 }
 
-#if !defined(_WIN32)
 std::tuple<char**, size_t&> threadSmallBuffers(size_t ordinal, size_t capacity) {
   ThreadState& s = threadState();
   char**& buffers = s.sbBuffers[ordinal];
@@ -49,7 +48,6 @@ void*& threadSmallBufferQueuing(size_t ordinal, void (*destroy)(void*)) {
   s.sbQueuingDestroy[ordinal] = destroy;
   return s.sbQueuing[ordinal];
 }
-#endif // !_WIN32
 
 template <size_t kChunkSize>
 SmallBufferGlobals& getSmallBufferGlobals() {

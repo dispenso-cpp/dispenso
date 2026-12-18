@@ -17,20 +17,37 @@ namespace detail {
 // across all modules (executables and shared libraries using dispenso). Header code keeps no state
 // of its own (no static or thread-local variables): it reaches state through records like these.
 //
-// On Windows each module has its own slot (see DISPENSO_MODULE_TLS); a DLL cannot export a
-// thread-local. Elsewhere the slots are one block, g_threadSlots, defined once (see
+// On Windows and Apple each module has its own slot (see DISPENSO_MODULE_TLS and
+// DISPENSO_THREAD_SLOT_BLOCK). Elsewhere the slots are one block, g_threadSlots, defined once (see
 // DISPENSO_SLOT_TLS), so a slot filled by one module is filled for all of them.
-#if defined(_WIN32)
+#if !DISPENSO_THREAD_SLOT_BLOCK
 template <typename T>
 struct ModuleSlot {
   // MSVC checks the module's __tls_guard before every access to a thread-local static data member
   // of a class template (it may need dynamic initialization); a function-local thread-local with
-  // a constant initializer needs no check.
-  DISPENSO_INLINE static T*& get() {
+  // a constant initializer needs no check. Hidden, so its slot is the module's own.
+  DISPENSO_MODULE_LOCAL DISPENSO_INLINE static T*& get() {
     static DISPENSO_MODULE_TLS T* ptr = nullptr;
     return ptr;
   }
 };
+struct ThreadState;
+struct PerThreadInfo;
+struct ThreadTaskStack;
+struct RegionContext;
+struct SmallBufferThreadCaches;
+class JobScratch;
+// Clears the calling module's slots (the library's, when the library calls it); other modules'
+// slots keep pointing at the freed state, so a module must not use dispenso on a thread after the
+// thread's state is freed at exit.
+DISPENSO_INLINE void clearThreadSlots() {
+  ModuleSlot<ThreadState>::get() = nullptr;
+  ModuleSlot<PerThreadInfo>::get() = nullptr;
+  ModuleSlot<ThreadTaskStack>::get() = nullptr;
+  ModuleSlot<RegionContext>::get() = nullptr;
+  ModuleSlot<SmallBufferThreadCaches>::get() = nullptr;
+  ModuleSlot<JobScratch>::get() = nullptr;
+}
 #else
 struct ThreadState;
 struct PerThreadInfo;
@@ -71,7 +88,12 @@ DISPENSO_THREAD_SLOT(RegionContext, region);
 DISPENSO_THREAD_SLOT(SmallBufferThreadCaches, caches);
 DISPENSO_THREAD_SLOT(JobScratch, jobScratch);
 #undef DISPENSO_THREAD_SLOT
-#endif // _WIN32
+
+// Clears every module's slots (they are one block).
+DISPENSO_INLINE void clearThreadSlots() {
+  g_threadSlots = ThreadSlots{};
+}
+#endif // !DISPENSO_THREAD_SLOT_BLOCK
 
 } // namespace detail
 } // namespace dispenso
