@@ -6,6 +6,7 @@
  */
 
 #include <dispenso/rw_lock.h>
+#include <dispenso/util.h>
 
 #include <atomic>
 #include <chrono>
@@ -162,15 +163,14 @@ TEST(RWLock, TestAlignment) {
 TEST(RWLock, DestroyedRightAfterWriterAcquires) {
   for (int i = 0; i < 2000; ++i) {
     // Over-aligned: plain new does not honour that before C++17.
-    void* mem =
-        dispenso::detail::alignedMalloc(sizeof(dispenso::RWLock), alignof(dispenso::RWLock));
+    void* mem = dispenso::alignedMalloc(sizeof(dispenso::RWLock), alignof(dispenso::RWLock));
     auto* lock = new (mem) dispenso::RWLock();
     lock->lock_shared();
     std::thread reader([lock]() { lock->unlock_shared(); });
     lock->lock();
     lock->unlock();
     lock->~RWLock();
-    dispenso::detail::alignedFree(mem);
+    dispenso::alignedFree(mem);
     reader.join();
   }
 }
