@@ -89,7 +89,7 @@ include(FetchContent)
 FetchContent_Declare(
   dispenso
   GIT_REPOSITORY https://github.com/dispenso-cpp/dispenso.git
-  GIT_TAG        v1.7.0  # or main for latest
+  GIT_TAG        v1.8.0  # or main for latest
 )
 FetchContent_MakeAvailable(dispenso)
 target_link_libraries(my_target Dispenso::dispenso)

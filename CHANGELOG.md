@@ -1,5 +1,7 @@
 Unreleased
 
+dispenso 1.8 is a tidy-up release, the first from the [dispenso-cpp](https://github.com/dispenso-cpp) organization and the last 1.x: 2.0 requires C++17, so 1.8 is the last release that builds as C++14. It deprecates what 2.0 removes, shrinks task sets so nested waits need less stack, and fixes work that failed to start after part of it was published.
+
 ### Compatibility
 * Five undocumented macros are gone, and defining them now has no effect:
   * `DISPENSO_DEBUG` enabled a few internal asserts and a print.
@@ -9,6 +11,11 @@ Unreleased
   * `DISPENSO_WAKE_BACKSTOP_US` set the longest a sleeping pool thread waits before checking for missed work.
 
   The first three were experiment leftovers. The last two had one value that suits every platform. `docs/building.md` lists the macros that are supported, and the tuning knobs that may change in any release.
+
+* Code compiled against 1.7 must be rebuilt: public types change layout, among them `TaskSet` (640 to 128 bytes on Linux x86-64; its counters moved to a 256-byte small buffer) and `ConcurrentTaskSet` (512 to 128).
+### Performance improvements
+* Nested waits need less stack: each waiting task set on a caller's stack is 128 bytes. 20 nested waiting `TaskSet`s fit in 40 KB thread stacks (1.7 needed 48 KB). The hot fields pool threads read stay packed in the first line, as in 1.7.
+* Bulk schedules (`parallel_for` and friends) compile the ring and placed scheduling paths once instead of once per loop body, so programs with many distinct loops are smaller. Each task still holds its concrete callable, so loop bodies inline as before.
 
 ### New features
 * `dispenso::currentTaskCanceled()` and `dispenso::cancelCurrentTaskSet()` (`task_set.h`): from inside a task, whether the task set it runs in has been canceled, and cancel that set. They are the cooperative-cancellation uses of `parentTaskSet()` without its `TaskSetBase*` (TBB: `tbb::is_current_task_group_canceling()` and `task_group::cancel()`).
@@ -24,9 +31,30 @@ Unreleased
 * Copying a `ConcurrentObjectArena` (copy construction and assignment) is deprecated and removed in 2.0. Moving and `swap()` stay. Copying has no internal users, compiles only for trivially copyable `T`, and is not safe while another thread grows the source arena.
 * `setCurrentThreadPriority()` and `getCurrentThreadPriority()` (deprecated since 1.7) are removed in 2.0, together with `ThreadPriority` and `TimedTaskScheduler`'s constructor and `setPriority()` taking it, which are deprecated now. Use `setCpuPriority()`, `cpuPriority()` and `CpuPriority`. `ThreadPriority::kRealtime` has no replacement level. For `TimedTaskScheduler(ThreadPriority::kNormal)`, use the default constructor, which keeps its slightly raised priority (`CpuPriority::kNormal` is plain normal). On macOS a thread that has called `setCurrentThreadPriority()` is out of QoS for good, and `setCpuPriority()` reports it cannot change that thread, so move each thread's calls together.
 
+### Bug fixes
+* A pipeline whose start failed to allocate partway (scheduling its participants) returned the exception while the participants already queued still used the pipeline on the caller's stack. The failure now stops the run, and `wait()` waits for the participants and rethrows it. Single-stage pipelines had the same problem.
+* `Future::then` on a task set: if registering the continuation failed to allocate, the set's count of it stayed, so the set's `wait()` never returned. The count is now undone and the continuation freed.
+* `ChaseLevDeque`: the owner's compare-exchange on the last element acquires on failure too, as the C++ memory model requires for reusing the slot after a thief took the element. Every compiler dispenso supports already emitted an acquiring load there.
+* `when_any` keeps the winner in its completion event's status rather than in a separate atomic, and the 1 ms timed wait for a started input waits for a change of that status on every platform.
+
 ### Documentation
 * `ThreadPool::resize()` says what happens to work scheduled while a pool is resized to zero threads. Work in a task set runs by the time the set's `wait()` returns. Work scheduled directly on the pool may wait for the pool's next resize, the next schedule on it, or its destruction. Today it runs sooner. The weaker promise leaves 2.0 room to simplify resizing.
 * `OnceFunction` and the FAQ say when a functor is stored inline: only if it fits and is trivially copyable or its move constructor is `noexcept`. Since 1.7 (#108, a fix for functors that point into themselves), a functor whose move constructor may throw is stored in a separate allocation, the same rule `std::move_only_function` follows; that costs an allocation and a free per function and is most of the gap to 1.6.2 in `once_function_benchmark`'s small-functor rows. Lambdas whose captures move without throwing are unaffected; declare a hand-written functor's move constructor `noexcept`. `once_function_benchmark` gains a lambda case.
+
+* The blocking page says what nesting waits costs in stack, and where it matters (musl's 128 KB thread stacks, shrunken stacks). CI reruns two nested-wait tests on 64 KB stacks.
+* The FAQ says dispenso is not for audio callbacks or other real-time threads.
+
+### Build system
+* CI builds and tests with `-fno-exceptions`; the tests that throw or catch are skipped in that mode. The FAQ says that without exceptions an allocation failure ends the process.
+
+### Benchmarks
+* `scripts/run_benchmarks.py --tier release|all`: the release run is short enough to do on every platform (a time budget per suite, reported with the slowest cases when exceeded) and publishes one dispenso form per workload. The other forms end in `_reference` and run only in A/B comparisons; the diagnostic suites (`once_function`, `pool_allocator`, `small_buffer`) run with `--tier all`.
+* `beam_chase_benchmark`: a beam-chasing renderer, in which every band of a frame starts with idle workers and must finish within its slot. It reports missed bands and frames for each `IdleMode`, the case full spin exists for.
+* `pipeline_benchmark` passes light items through three stages, with and without `noexcept` moves.
+
+### Project
+* dispenso moved to [github.com/dispenso-cpp/dispenso](https://github.com/dispenso-cpp/dispenso). Contributions are signed off under the [Developer Certificate of Origin](https://developercertificate.org/) instead of Meta's CLA.
+* A Code of Conduct (Contributor Covenant 2.1); reports go to the maintainers' group.
 
 1.7.0 (December 8, 2026)
 
