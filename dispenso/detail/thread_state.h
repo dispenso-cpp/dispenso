@@ -66,12 +66,12 @@ struct DISPENSO_CACHELINE_ALIGNED ThreadState {
   RunningTimedTask* runningTimedTasks = nullptr;
   ThreadPriority legacyPriority = ThreadPriority::kNormal;
 
-#if !defined(_WIN32)
+#if DISPENSO_THREAD_SLOT_BLOCK
   // Fork-join scratch (see JobScratch), reached from header code through its slot.
   JobScratch jobScratch;
-#endif // !_WIN32
+#endif // DISPENSO_THREAD_SLOT_BLOCK
 
-#if !defined(_WIN32)
+#if DISPENSO_THREAD_SLOT_BLOCK
   // Off TLS (see DISPENSO_SLOT_TLS), allocated on first use and freed at thread exit: each small
   // buffer size's cached buffers and count, and its queuing data (tokens for the central store)
   // with the function that destroys it (flushing the buffers back).
@@ -79,10 +79,10 @@ struct DISPENSO_CACHELINE_ALIGNED ThreadState {
   size_t sbCount[kNumSmallBufferOrdinals] = {};
   void* sbQueuing[kNumSmallBufferOrdinals] = {};
   void (*sbQueuingDestroy[kNumSmallBufferOrdinals])(void*) = {};
-#endif // !_WIN32
+#endif // DISPENSO_THREAD_SLOT_BLOCK
 };
 
-#if defined(_WIN32)
+#if !DISPENSO_THREAD_SLOT_BLOCK
 // The calling thread's block.
 extern DISPENSO_THREAD_LOCAL ThreadState g_threadState;
 
@@ -104,7 +104,7 @@ DISPENSO_INLINE ThreadState& threadState() {
 
 // Thread-exit cleanups of state kept elsewhere (task_set_base.cpp).
 void releaseThreadCounterPages(ThreadState& s);
-#endif // _WIN32
+#endif // !DISPENSO_THREAD_SLOT_BLOCK
 
 } // namespace detail
 } // namespace dispenso

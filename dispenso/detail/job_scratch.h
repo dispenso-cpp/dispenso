@@ -46,10 +46,10 @@ namespace dispenso {
 namespace detail {
 
 class JobScratch;
-#if !defined(_WIN32)
+#if DISPENSO_THREAD_SLOT_BLOCK
 // The calling thread's scratch, which the library owns (part of its per-thread state).
 DISPENSO_DLL_ACCESS JobScratch& jobScratchImpl();
-#endif // !_WIN32
+#endif // DISPENSO_THREAD_SLOT_BLOCK
 
 class JobScratch {
  public:
@@ -86,7 +86,7 @@ class JobScratch {
 
  private:
   static JobScratch& instance() {
-#if defined(_WIN32)
+#if !DISPENSO_THREAD_SLOT_BLOCK
     static thread_local JobScratch scratch;
     return scratch;
 #else
@@ -97,7 +97,7 @@ class JobScratch {
       ModuleSlot<JobScratch>::get() = s;
     }
     return *s;
-#endif // _WIN32
+#endif // !DISPENSO_THREAD_SLOT_BLOCK
   }
 
   // An isolation block, or kDestructiveInterferenceSize under DISPENSO_NO_REGION_ISOLATION.

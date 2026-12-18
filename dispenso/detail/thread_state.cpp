@@ -7,17 +7,17 @@
 
 #include <dispenso/detail/thread_state.h>
 
-#if !defined(_WIN32)
+#if DISPENSO_THREAD_SLOT_BLOCK
 #include <pthread.h>
 
 #include <cassert>
 #include <new>
-#endif // !_WIN32
+#endif // DISPENSO_THREAD_SLOT_BLOCK
 
 namespace dispenso {
 namespace detail {
 
-#if defined(_WIN32)
+#if !DISPENSO_THREAD_SLOT_BLOCK
 DISPENSO_THREAD_LOCAL ThreadState g_threadState;
 #else
 #if defined(DISPENSO_SHARED_LIB)
@@ -73,7 +73,7 @@ ThreadState* createThreadState() {
   g_threadSlots.state = s;
   return s;
 }
-#endif // _WIN32
+#endif // !DISPENSO_THREAD_SLOT_BLOCK
 
 PerThreadInfo& PerPoolPerThreadInfo::infoImpl() {
   return threadState().info;
@@ -83,11 +83,11 @@ RegionContext& regionContextImpl() {
   return threadState().region;
 }
 
-#if !defined(_WIN32)
+#if DISPENSO_THREAD_SLOT_BLOCK
 JobScratch& jobScratchImpl() {
   return threadState().jobScratch;
 }
-#endif // !_WIN32
+#endif // DISPENSO_THREAD_SLOT_BLOCK
 
 } // namespace detail
 } // namespace dispenso
