@@ -97,3 +97,21 @@ TEST(Priority, WindowsRealtimeReportsWhatItGot) {
   SetPriorityClass(process, before);
 }
 #endif // _WIN32
+
+#if defined(__APPLE__)
+// The deprecated API puts the thread under a Mach policy, which takes it out of QoS for good:
+// setCpuPriority() then says it cannot change the thread, rather than that it lacks privilege.
+TEST(Priority, MacDeprecatedLeavesQos) {
+  std::thread([]() {
+    ASSERT_TRUE(dispenso::setCurrentThreadPriority(dispenso::ThreadPriority::kNormal));
+    const dispenso::CpuPriorityResult r = dispenso::setCpuPriority(dispenso::CpuPriority::kLow);
+    if (r) {
+      // A later macOS that lets the thread back into QoS.
+      EXPECT_EQ(dispenso::cpuPriority().level, dispenso::CpuPriority::kLow);
+      return;
+    }
+    EXPECT_EQ(r.status, dispenso::PriorityStatus::kUnsupported);
+    EXPECT_EQ(r.match, dispenso::CpuPriorityState::kNearest);
+  }).join();
+}
+#endif // __APPLE__

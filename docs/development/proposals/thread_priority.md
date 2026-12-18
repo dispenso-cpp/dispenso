@@ -172,6 +172,15 @@ out of QoS: XNU drops its QoS class, and later QoS changes fail with `EPERM` (fo
 QoS classes carry their own I/O tiers (background and utility are throttled), so the levels cover
 it.
 
+Any Mach scheduling policy does the same (measured on an M5, macOS 26, 2026-12-18): after the
+time-constraint policy, or the precedence policy that the deprecated `setCurrentThreadPriority()`
+sets, `qos_class_self()` reads unspecified and every QoS change fails with `EPERM`, even after
+`THREAD_STANDARD_POLICY` or `pthread_setschedparam()`. So `setCpuPriority()` leaves a
+time-constraint thread alone (`kRealtimePolicy`, read back as `kHigh`, nearest), as on Linux and
+FreeBSD, and reports `kUnsupported` for a thread the deprecated API took out of QoS. New threads
+start at QoS default whatever their creator's class; on Linux they inherit the creator's nice value,
+policy and I/O class.
+
 FreeBSD's nice value belongs to the whole process (`setpriority` takes no thread id), so the only
 per-thread controls are the rtprio classes: idle for `kBackground`, normal for `kNormal`. Real-time
 is not `kHigh` (it needs privilege and outranks the system's threads), so `kLow` and `kHigh`
@@ -342,8 +351,11 @@ parameters that backend honours, and why each earlier one failed.
 on a thread with restricted affinity fails, and so does restricting a deadline thread's affinity. It
 suits the timed-task thread, not NUMA-pinned pool threads; the FIFO fallback covers those.
 
-On macOS QoS cannot be set while a thread is under the time-constraint policy or in a workgroup, so
-the scope's destructor leaves the workgroup and restores the standard policy before the QoS class.
+On macOS QoS cannot be set while a thread is under the time-constraint policy or in a workgroup,
+and restoring the standard policy does not bring the thread back into QoS (see above), so the
+scope cannot restore a QoS class on the thread it ran on. It leaves the workgroup and restores the
+standard policy; a scope that must return the thread to a QoS level needs a thread of its own (an
+RT pool's), which is one more reason real-time work gets separate threads.
 A library cannot make the right workgroup itself (Core Audio supplies the device's), hence the
 parameter.
 
@@ -438,7 +450,8 @@ replacement tests them separately:
   to check.
 - Priority donation or targeted helping for `Future::get` on a running future in a lower-level
   pool (see Waits); the first release documents it.
-- macOS: whether to keep any precedence-policy use once QoS sets the level.
+- macOS: the deprecated precedence policy takes a thread out of QoS for good, so 2.0 removes the
+  last use of it with `setCurrentThreadPriority()`.
 - Windows: whether to set the MMCSS priority from the params; MMCSS on Windows Server.
 - The `kLow` bursts on Windows under load: confirm the anti-starvation boost and whether
   `SetThreadPriorityBoost` is supposed to cover it.

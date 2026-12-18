@@ -25,6 +25,8 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 #elif defined(__APPLE__)
+#include <mach/mach.h>
+#include <mach/thread_policy.h>
 #include <pthread.h>
 #endif // platform
 
@@ -65,7 +67,9 @@ TEST(CpuPriority, ResultMatchesWhatTheThreadReads) {
     onNewThread([level]() {
       const CpuPriorityResult r = dispenso::setCpuPriority(level);
       EXPECT_EQ(r.applied, dispenso::cpuPriority().level);
+      EXPECT_EQ(r.match, dispenso::cpuPriority().match);
       if (r) {
+        EXPECT_EQ(r.match, CpuPriorityState::kExact);
         EXPECT_EQ(r.applied, level);
         EXPECT_EQ(r.osError, 0);
         EXPECT_EQ(dispenso::cpuPriority().match, CpuPriorityState::kExact);
@@ -308,6 +312,8 @@ TEST(CpuPriority, LinuxRealtimeIsRefused) {
     }
     const CpuPriorityResult r = dispenso::setCpuPriority(CpuPriority::kLow);
     EXPECT_EQ(r.status, PriorityStatus::kRealtimePolicy);
+    EXPECT_EQ(r.applied, CpuPriority::kHigh);
+    EXPECT_EQ(r.match, CpuPriorityState::kNearest);
     EXPECT_EQ(kernelPolicy(), SCHED_RR);
     EXPECT_EQ(dispenso::cpuPriority().match, CpuPriorityState::kNearest);
   });
@@ -357,6 +363,49 @@ TEST(CpuPriority, MacQosClasses) {
     EXPECT_EQ(dispenso::setIoPriority(IoPriority::kLowest).status, PriorityStatus::kUnsupported);
     ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kLow));
     EXPECT_EQ(qos_class_self(), QOS_CLASS_UTILITY);
+  });
+}
+
+// A thread under the time-constraint policy (as real-time audio sets it) is left alone, and reads
+// as the nearest level, kHigh.
+TEST(CpuPriority, MacTimeConstraintIsRefused) {
+  onNewThread([]() {
+    const mach_port_t self = pthread_mach_thread_np(pthread_self());
+    mach_timebase_info_data_t info;
+    mach_timebase_info(&info);
+    const double msToAbs = static_cast<double>(info.denom) / info.numer * 1e6;
+    thread_time_constraint_policy_data_t policy;
+    policy.period = 0;
+    policy.computation = static_cast<uint32_t>(1.0 * msToAbs);
+    policy.constraint = static_cast<uint32_t>(10.0 * msToAbs);
+    policy.preemptible = 1;
+    if (thread_policy_set(
+            self,
+            THREAD_TIME_CONSTRAINT_POLICY,
+            reinterpret_cast<thread_policy_t>(&policy),
+            THREAD_TIME_CONSTRAINT_POLICY_COUNT) != KERN_SUCCESS) {
+      GTEST_SKIP() << "time-constraint policy refused";
+    }
+    const CpuPriorityResult r = dispenso::setCpuPriority(CpuPriority::kLow);
+    EXPECT_EQ(r.status, PriorityStatus::kRealtimePolicy);
+    EXPECT_EQ(r.applied, CpuPriority::kHigh);
+    EXPECT_EQ(r.match, CpuPriorityState::kNearest);
+    const auto state = dispenso::cpuPriority();
+    EXPECT_EQ(state.level, CpuPriority::kHigh);
+    EXPECT_EQ(state.match, CpuPriorityState::kNearest);
+    // Still under the policy.
+    thread_time_constraint_policy_data_t now;
+    mach_msg_type_number_t count = THREAD_TIME_CONSTRAINT_POLICY_COUNT;
+    boolean_t isDefault = FALSE; // in: FALSE asks for the thread's policy, not the default
+    ASSERT_EQ(
+        thread_policy_get(
+            self,
+            THREAD_TIME_CONSTRAINT_POLICY,
+            reinterpret_cast<thread_policy_t>(&now),
+            &count,
+            &isDefault),
+        KERN_SUCCESS);
+    EXPECT_FALSE(isDefault);
   });
 }
 #endif // __APPLE__
