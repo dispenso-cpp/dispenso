@@ -53,19 +53,23 @@ bool setCurrentThreadPriority(ThreadPriority prio) {
 
 #ifdef __APPLE__
 namespace {
-// Returns a thread that kRealtime put under the time-constraint policy to the standard policy.
-bool leaveTimeConstraintPolicy(mach_port_t threadport) {
+// Whether the thread is under the time-constraint (real-time) policy. False if it cannot tell.
+bool underTimeConstraintPolicy(mach_port_t threadport) {
   thread_time_constraint_policy_data_t current;
   mach_msg_type_number_t count = THREAD_TIME_CONSTRAINT_POLICY_COUNT;
   boolean_t isDefault = FALSE;
-  if (thread_policy_get(
-          threadport,
-          THREAD_TIME_CONSTRAINT_POLICY,
-          (thread_policy_t)&current,
-          &count,
-          &isDefault) != KERN_SUCCESS ||
-      isDefault) {
-    // Not under the time-constraint policy (or it cannot tell): nothing to leave.
+  return thread_policy_get(
+             threadport,
+             THREAD_TIME_CONSTRAINT_POLICY,
+             (thread_policy_t)&current,
+             &count,
+             &isDefault) == KERN_SUCCESS &&
+      !isDefault;
+}
+
+// Returns a thread that kRealtime put under the time-constraint policy to the standard policy.
+bool leaveTimeConstraintPolicy(mach_port_t threadport) {
+  if (!underTimeConstraintPolicy(threadport)) {
     return true;
   }
   thread_standard_policy_data_t standard = {};
@@ -299,11 +303,12 @@ bool detail::setThreadPriority(ThreadPriority prio) {
 // priority.h for the table).
 namespace {
 CpuPriorityResult okResult(CpuPriority level) {
-  return CpuPriorityResult{level, PriorityStatus::kOk, 0};
+  return CpuPriorityResult{level, CpuPriorityState::kExact, PriorityStatus::kOk, 0};
 }
 
 CpuPriorityResult refused(PriorityStatus reason, int osError) {
-  return CpuPriorityResult{cpuPriority().level, reason, osError};
+  const CpuPriorityState now = cpuPriority();
+  return CpuPriorityResult{now.level, now.match, reason, osError};
 }
 
 #if defined(__linux__) || defined(_WIN32)
@@ -456,13 +461,18 @@ qos_class_t qosFor(CpuPriority level) {
 }
 } // namespace
 
+// A thread under a Mach scheduling policy (time-constraint, or the precedence policy the deprecated
+// setCurrentThreadPriority() sets) is out of QoS for good: XNU refuses every QoS change with EPERM,
+// even after a return to the standard policy. Under the time-constraint policy (real-time audio,
+// the deprecated kRealtime) it is left alone, as on Linux and FreeBSD.
 CpuPriorityResult setCpuPriority(CpuPriority level) {
-  // A thread that the deprecated kRealtime put under the time-constraint policy leaves it first;
-  // QoS does not apply under that policy.
-  if (!leaveTimeConstraintPolicy(pthread_mach_thread_np(pthread_self()))) {
-    return refused(PriorityStatus::kFailed, 0);
+  if (underTimeConstraintPolicy(pthread_mach_thread_np(pthread_self()))) {
+    return refused(PriorityStatus::kRealtimePolicy, 0);
   }
   if (int err = pthread_set_qos_class_self_np(qosFor(level), 0)) {
+    if (err == EPERM && qos_class_self() == QOS_CLASS_UNSPECIFIED) {
+      return refused(PriorityStatus::kUnsupported, err);
+    }
     return refused(err == EPERM ? PriorityStatus::kNoPermission : PriorityStatus::kFailed, err);
   }
   return okResult(level);
@@ -479,13 +489,15 @@ IoPriorityResult setIoPriority(IoPriority io) {
 }
 
 CpuPriorityState cpuPriority() {
+  if (underTimeConstraintPolicy(pthread_mach_thread_np(pthread_self()))) {
+    return {CpuPriority::kHigh, CpuPriorityState::kNearest};
+  }
   switch (qos_class_self()) {
     case QOS_CLASS_BACKGROUND:
       return {CpuPriority::kBackground, CpuPriorityState::kExact};
     case QOS_CLASS_UTILITY:
       return {CpuPriority::kLow, CpuPriorityState::kExact};
     case QOS_CLASS_DEFAULT:
-    case QOS_CLASS_UNSPECIFIED:
       return {CpuPriority::kNormal, CpuPriorityState::kExact};
     case QOS_CLASS_USER_INTERACTIVE:
       return {CpuPriority::kHigh, CpuPriorityState::kExact};
@@ -532,7 +544,12 @@ IoPriorityResult setIoPriority(IoPriority io) {
       !SetThreadPriority(
           GetCurrentThread(), lower ? THREAD_MODE_BACKGROUND_BEGIN : THREAD_MODE_BACKGROUND_END)) {
     const DWORD err = GetLastError();
-    return IoPriorityResult{currentIo(), reasonFor(err), static_cast<int>(err)};
+    // Already in (or out of) background mode, begun or ended outside dispenso: the thread has what
+    // was asked for.
+    if (err !=
+        (lower ? ERROR_PROCESS_MODE_ALREADY_BACKGROUND : ERROR_PROCESS_MODE_NOT_BACKGROUND)) {
+      return IoPriorityResult{currentIo(), reasonFor(err), static_cast<int>(err)};
+    }
   }
   g_ioLowered = lower;
   return IoPriorityResult{io, PriorityStatus::kOk, 0};

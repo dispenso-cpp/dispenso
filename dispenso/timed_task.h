@@ -158,11 +158,15 @@ class TimedTaskScheduler {
   /**
    * Create a TimedTaskScheduler with a deprecated ThreadPriority.  kHigh and kRealtime raise the
    * priority class of the whole process on Windows; where the OS refuses kRealtime, the thread
-   * runs at kHigh if it can.
-   * @deprecated Use TimedTaskScheduler(CpuPriority), or the default constructor; removed in 2.0.
+   * runs at kHigh if it can.  ThreadPriority::kNormal raises the thread as the default
+   * constructor does.
+   * @deprecated For ThreadPriority::kNormal use the default constructor, which keeps its behavior
+   * (TimedTaskScheduler(CpuPriority::kNormal) runs at plain normal priority, a little lower); for
+   * the other levels use TimedTaskScheduler(CpuPriority).  Removed in 2.0.
    **/
   DISPENSO_DEPRECATED(
-      "Use TimedTaskScheduler(CpuPriority) or the default constructor; removed in 2.0.")
+      "For ThreadPriority::kNormal use the default constructor (CpuPriority::kNormal is a little "
+      "lower); otherwise TimedTaskScheduler(CpuPriority). Removed in 2.0.")
   DISPENSO_DLL_ACCESS explicit TimedTaskScheduler(ThreadPriority priority);
 
   DISPENSO_DLL_ACCESS ~TimedTaskScheduler();
@@ -170,15 +174,19 @@ class TimedTaskScheduler {
   /**
    * Set the CPU priority of the backing thread.  The thread applies it before it dispatches another
    * task (a dispatch already under way may finish at the old priority), and promptly also when it
-   * has nothing to run.  See the constructor taking CpuPriority.
+   * has nothing to run.  See the constructor taking CpuPriority; there is no way back to the
+   * default constructor's priority.
    **/
   DISPENSO_DLL_ACCESS void setPriority(CpuPriority priority);
 
   /**
    * Set a deprecated ThreadPriority for the backing thread.
-   * @deprecated Use setPriority(CpuPriority); removed in 2.0.
+   * @deprecated Use setPriority(CpuPriority); removed in 2.0.  ThreadPriority::kNormal raises the
+   * thread as the default constructor does; CpuPriority::kNormal is plain normal priority.
    **/
-  DISPENSO_DEPRECATED("Use setPriority(CpuPriority); removed in 2.0.")
+  DISPENSO_DEPRECATED(
+      "Use setPriority(CpuPriority), where kNormal is plain normal priority (ThreadPriority::kNormal "
+      "raised it a little); removed in 2.0.")
   DISPENSO_DLL_ACCESS void setPriority(ThreadPriority priority);
 
   /**

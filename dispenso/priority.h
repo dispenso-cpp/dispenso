@@ -40,6 +40,20 @@
  * policy is left alone: setCpuPriority() reports PriorityStatus::kRealtimePolicy.  FreeBSD sets a
  * nice value only for a whole process, so kLow and kHigh are not supported there; kBackground
  * needs privilege unless the security.bsd.unprivileged_idprio sysctl is set.
+ *
+ * @note On macOS kNormal is the default QoS class, which is where threads start; a GUI app's main
+ * thread starts at user-interactive and reads as kHigh, so setCpuPriority(CpuPriority::kNormal)
+ * lowers it.  A thread put under a Mach scheduling policy (the time-constraint policy of real-time
+ * audio, or the precedence policy the deprecated setCurrentThreadPriority() sets) leaves QoS for
+ * good: under the time-constraint policy setCpuPriority() reports PriorityStatus::kRealtimePolicy,
+ * otherwise PriorityStatus::kUnsupported.
+ *
+ * @note New threads inherit their creator's level on Linux (nice value, scheduling policy and I/O
+ * class alike), but not on macOS or Windows, where they start at kNormal.  On Linux, then, threads
+ * that dispenso creates lazily (the global thread pool's, the global TimedTaskScheduler's) keep the
+ * level of the thread that first used them, and without privilege cannot be raised from kLow or
+ * kBackground later.  Use them first from a thread at kNormal, or set the level on the threads
+ * that need it.
  **/
 
 #pragma once
@@ -50,7 +64,8 @@ namespace dispenso {
 
 /**
  * A CPU priority level for the calling thread (see setCpuPriority()).  Levels are relative to the
- * process's ordinary threads, in increasing order.
+ * process's ordinary threads, in increasing order.  Later releases may add levels between these,
+ * so do not rely on the enumerators' numeric values.
  **/
 enum class CpuPriority {
   /** Runs only when the CPU would otherwise be idle, where the OS has such a class. */
@@ -81,7 +96,10 @@ enum class PriorityStatus {
   kOk,
   /** The OS refused: the change needs a privilege the thread does not have. */
   kNoPermission,
-  /** This platform has no per-thread way to apply the priority. */
+  /**
+   * This platform has no per-thread way to apply the priority, or (macOS) the thread is under a
+   * Mach scheduling policy, which takes it out of QoS for good (see priority.h).
+   **/
   kUnsupported,
   /**
    * The thread is under a real-time policy, which setCpuPriority() does not replace; leave it
@@ -93,11 +111,42 @@ enum class PriorityStatus {
 };
 
 /**
+ * The calling thread's CPU priority as the OS reports it.
+ **/
+struct CpuPriorityState {
+  /** How level relates to what the OS reports. */
+  enum Match {
+    /** The thread is exactly at level. */
+    kExact,
+    /**
+     * The thread was set, outside dispenso, to something no level matches (for example a nice
+     * value of -5, SCHED_BATCH or a real-time policy on Linux, or a QoS class such as
+     * user-initiated on macOS); level is the nearest.
+     **/
+    kNearest,
+    /** This platform cannot report it; level is kNormal. */
+    kUnknown
+  };
+  /** The level the thread is at, or the nearest one (see match). */
+  CpuPriority level;
+  /** Whether level is exact, the nearest, or unknown. */
+  Match match;
+};
+
+/**
  * The result of setCpuPriority(), explaining what occurred.
  **/
 struct CpuPriorityResult {
-  /** The level the thread is at after the call (on failure, the level it kept). */
+  /**
+   * The level the thread is at after the call (on failure, the level it kept, or the nearest one:
+   * see match).
+   **/
   CpuPriority applied;
+  /**
+   * Whether applied is exactly where the thread is (always on success), the nearest level, or
+   * unknown, as cpuPriority() reports it.
+   **/
+  CpuPriorityState::Match match;
   /** kOk, or why applied is not the level asked for. */
   PriorityStatus status;
   /** errno or GetLastError() from the refusing call when status is not kOk; otherwise 0. */
@@ -148,29 +197,6 @@ struct IoPriorityResult {
 DISPENSO_DLL_ACCESS IoPriorityResult setIoPriority(IoPriority io);
 
 /**
- * The calling thread's CPU priority as the OS reports it.
- **/
-struct CpuPriorityState {
-  /** How level relates to what the OS reports. */
-  enum Match {
-    /** The thread is exactly at level. */
-    kExact,
-    /**
-     * The thread was set, outside dispenso, to something no level matches (for example a nice
-     * value of -5, SCHED_BATCH or a real-time policy on Linux, or a QoS class such as
-     * user-initiated on macOS); level is the nearest.
-     **/
-    kNearest,
-    /** This platform cannot report it; level is kNormal. */
-    kUnknown
-  };
-  /** The level the thread is at, or the nearest one (see match). */
-  CpuPriority level;
-  /** Whether level is exact, the nearest, or unknown. */
-  Match match;
-};
-
-/**
  * Read the calling thread's CPU priority from the OS.
  **/
 DISPENSO_DLL_ACCESS CpuPriorityState cpuPriority();
@@ -192,7 +218,9 @@ DISPENSO_DLL_ACCESS CpuPriorityState cpuPriority();
  * - FreeBSD: kLow, kNormal and kHigh behave alike; kRealtime is an rtprio real-time priority.
  *
  * @deprecated Use CpuPriority with setCpuPriority().  ThreadPriority, the functions that take it
- * and TimedTaskScheduler's constructor taking it are removed in 2.0.  (The enum carries no
+ * and TimedTaskScheduler's constructor taking it are removed in 2.0.  On macOS a thread that has
+ * used setCurrentThreadPriority() is out of QoS, and setCpuPriority() cannot change it (see
+ * priority.h), so move a thread's every call at once.  (The enum carries no
  * deprecation attribute so that declarations mentioning it do not warn; using it with any of those
  * functions does.)
  **/
