@@ -137,28 +137,57 @@ class TimedTask {
 class TimedTaskScheduler {
  public:
   /**
-   * Create a TimedTaskScheduler with specified priority
-   *
-   * @param priority The priority to set.  kNormal (the default) is recommended: the scheduler
-   * thread already runs a little above normal threads where the OS allows that without
-   * privilege.  kHigh and kRealtime are not recommended (see priority.h): on Windows they raise the
-   * priority class of the whole process.  Where the OS refuses kRealtime (it needs privilege on
-   * Linux and an elevated process on Windows), the thread runs at kHigh if it can.
-   * @note Priorities above kNormal should be used sparingly, and only short-running tasks should be
-   * run inline to avoid bad OS responsivity.  When using a ThreadPool Schedulable, tasks can be
-   * long running.
+   * Create a TimedTaskScheduler whose thread runs at normal priority, which is recommended: the
+   * scheduler thread already runs a little above normal threads where the OS allows that without
+   * privilege (highest thread priority on Windows, user-interactive QoS on macOS).
    **/
-  DISPENSO_DLL_ACCESS explicit TimedTaskScheduler(
-      ThreadPriority priority = ThreadPriority::kNormal);
+  DISPENSO_DLL_ACCESS TimedTaskScheduler();
+
+  /**
+   * Create a TimedTaskScheduler whose thread runs at a given CPU priority (see setCpuPriority()).
+   *
+   * @param priority The level, with the same meaning as in setCpuPriority(): CpuPriority::kNormal
+   * is plain normal priority, without the default constructor's raise.  Where the OS refuses the
+   * level (kHigh needs privilege on Linux), the thread runs as it was
+   * created and the failure is reported on stderr.
+   * @note Only short-running tasks should run inline (ImmediateInvoker) on a raised scheduler
+   * thread; with a ThreadPool or TaskSet as the schedulable, tasks run on that pool's threads.
+   **/
+  DISPENSO_DLL_ACCESS explicit TimedTaskScheduler(CpuPriority priority);
+
+  /**
+   * Create a TimedTaskScheduler with a deprecated ThreadPriority.  kHigh and kRealtime raise the
+   * priority class of the whole process on Windows; where the OS refuses kRealtime, the thread
+   * runs at kHigh if it can.  ThreadPriority::kNormal raises the thread as the default
+   * constructor does.
+   * @deprecated For ThreadPriority::kNormal use the default constructor, which keeps its behavior
+   * (TimedTaskScheduler(CpuPriority::kNormal) runs at plain normal priority, a little lower); for
+   * the other levels use TimedTaskScheduler(CpuPriority).  Removed in 2.0.
+   **/
+  DISPENSO_DEPRECATED(
+      "For ThreadPriority::kNormal use the default constructor (CpuPriority::kNormal is a little "
+      "lower); otherwise TimedTaskScheduler(CpuPriority). Removed in 2.0.")
+  DISPENSO_DLL_ACCESS explicit TimedTaskScheduler(ThreadPriority priority);
+
   DISPENSO_DLL_ACCESS ~TimedTaskScheduler();
 
   /**
-   * Set the priority for the backing thread.  See note for constructor.
+   * Set the CPU priority of the backing thread.  The thread applies it before it dispatches another
+   * task (a dispatch already under way may finish at the old priority), and promptly also when it
+   * has nothing to run.  See the constructor taking CpuPriority; there is no way back to the
+   * default constructor's priority.
    **/
-  void setPriority(ThreadPriority priority) {
-    std::lock_guard<std::mutex> lk(queueMutex_);
-    priority_ = priority;
-  }
+  DISPENSO_DLL_ACCESS void setPriority(CpuPriority priority);
+
+  /**
+   * Set a deprecated ThreadPriority for the backing thread.
+   * @deprecated Use setPriority(CpuPriority); removed in 2.0.  ThreadPriority::kNormal raises the
+   * thread as the default constructor does; CpuPriority::kNormal is plain normal priority.
+   **/
+  DISPENSO_DEPRECATED(
+      "Use setPriority(CpuPriority), where kNormal is plain normal priority (ThreadPriority::kNormal "
+      "raised it a little); removed in 2.0.")
+  DISPENSO_DLL_ACCESS void setPriority(ThreadPriority priority);
 
   /**
    * Schedule a task
@@ -328,7 +357,24 @@ class TimedTaskScheduler {
   void* wakeEvent_ = nullptr;
 #endif // _WIN32
   std::thread thread_;
-  ThreadPriority priority_;
+  // The level the thread should run at: a CpuPriority, or (legacy) a deprecated ThreadPriority.
+  struct Priority {
+    // kDefault: the default constructor's (normal, raised a little where the OS allows); kLevel:
+    // a CpuPriority, as setCpuPriority() applies it; kLegacy: a deprecated ThreadPriority.
+    enum Kind { kDefault, kLevel, kLegacy } kind;
+    CpuPriority level;
+    ThreadPriority legacyLevel;
+    bool operator==(const Priority& o) const {
+      return kind == o.kind &&
+          (kind == kLevel ? level == o.level : kind == kLegacy ? legacyLevel == o.legacyLevel : true);
+    }
+    bool operator!=(const Priority& o) const {
+      return !(*this == o);
+    }
+  };
+  Priority priority_{Priority::kDefault, CpuPriority::kNormal, ThreadPriority::kNormal};
+
+  void start();
 };
 
 /**
