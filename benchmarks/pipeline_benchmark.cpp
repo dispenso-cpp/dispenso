@@ -49,7 +49,7 @@ struct Work {
 std::vector<std::unique_ptr<uint8_t[]>> g_serialResults;
 
 Work fillImage(Work work) {
-  std::mt19937 rng(kSeed + work.index);
+  std::mt19937 rng(static_cast<std::mt19937::result_type>(kSeed + work.index));
 
   work.inputImage = std::make_unique<uint16_t[]>(kWidth * kHeight);
   std::uniform_int_distribution<uint16_t> dist;
