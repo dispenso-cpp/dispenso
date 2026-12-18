@@ -43,24 +43,20 @@ inline bool warmWindowChanged(int64_t oldTicks, int64_t newTicks) {
 }
 } // namespace
 
-namespace {
-// The fork-join job whose slot this thread is running, innermost (null and 0 outside any): its
-// job entry and generation. A job opened meanwhile records it as its parent (JobEntry::parent).
-struct RunningJob {
-  const void* slot;
-  uint64_t gen;
-};
-DISPENSO_THREAD_LOCAL RunningJob g_runningJob = {nullptr, 0};
-} // namespace
 
 void ThreadPool::forkJoinRun(
     JobEntry& js,
     detail::JobDescriptor& job,
     size_t slot,
     size_t numSlots) {
-  // The job cannot close while one of its slots runs, so js.gen is the job's generation.
-  const RunningJob outer = g_runningJob;
-  g_runningJob = {&js, js.gen.load(std::memory_order_relaxed)};
+  // The job cannot close while one of its slots runs, so js.gen is the job's generation. The
+  // innermost running job (null and 0 outside any) is what a job opened meanwhile records as its
+  // parent (JobEntry::parent).
+  detail::ThreadState& ts = detail::threadState();
+  const void* outerSlot = ts.runningJobSlot;
+  const uint64_t outerGen = ts.runningJobGen;
+  ts.runningJobSlot = &js;
+  ts.runningJobGen = js.gen.load(std::memory_order_relaxed);
 #if defined(__cpp_exceptions)
   try {
     job.run(job, slot, numSlots);
@@ -72,7 +68,8 @@ void ThreadPool::forkJoinRun(
 #else
   job.run(job, slot, numSlots);
 #endif // __cpp_exceptions
-  g_runningJob = outer;
+  ts.runningJobSlot = outerSlot;
+  ts.runningJobGen = outerGen;
 }
 
 struct ThreadPool::ForkJoinPolicy {
@@ -441,12 +438,13 @@ bool ThreadPool::tryForkJoin(
     js.cascade.store(cascade, std::memory_order_release);
   }
   // The job whose slot this thread is running, if any: this job is part of that slot's work.
-  const auto* parent = static_cast<const JobEntry*>(g_runningJob.slot);
+  const detail::ThreadState& ts = detail::threadState();
+  const auto* parent = static_cast<const JobEntry*>(ts.runningJobSlot);
   if (js.parent.load(std::memory_order_relaxed) != parent) {
     js.parent.store(parent, std::memory_order_release);
   }
-  if (js.parentGen.load(std::memory_order_relaxed) != g_runningJob.gen) {
-    js.parentGen.store(g_runningJob.gen, std::memory_order_release);
+  if (js.parentGen.load(std::memory_order_relaxed) != ts.runningJobGen) {
+    js.parentGen.store(ts.runningJobGen, std::memory_order_release);
   }
   js.startTicks.store(start, std::memory_order_relaxed);
   // Release: a reader that sees the job sees its description and the tree storage.

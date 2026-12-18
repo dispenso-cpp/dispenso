@@ -13,7 +13,13 @@
 // dispenso's slots with initial-exec, this would need static TLS too.
 static thread_local int64_t callsOnThisThread[512];
 
-extern "C" __attribute__((visibility("default"))) int64_t dispensoDlopenModuleRun(int64_t n) {
+#if defined(_WIN32)
+#define DISPENSO_MODULE_EXPORT __declspec(dllexport)
+#else
+#define DISPENSO_MODULE_EXPORT __attribute__((visibility("default")))
+#endif // _WIN32
+
+extern "C" DISPENSO_MODULE_EXPORT int64_t dispensoDlopenModuleRun(int64_t n) {
   std::atomic<int64_t> sum(0);
   dispenso::parallel_for(int64_t{0}, n, [&sum](int64_t i) {
     ++callsOnThisThread[i % 512];

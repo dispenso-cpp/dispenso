@@ -218,31 +218,6 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
 #define DISPENSO_INTERFERENCE_ALIGNED alignas(::dispenso::kDestructiveInterferenceSize)
 
 /**
- * @def DISPENSO_HAS_INITIAL_EXEC_TLS
- * @brief 1 where a thread-local may use the initial-exec TLS model: an offset from the thread
- * pointer instead of a call per access, and the attribute compiles without warnings. 0 elsewhere,
- * where the default model is used.
- *
- * Only code that cannot end up in a shared object qualifies: code not compiled as PIC, or compiled
- * as PIE. One initial-exec access makes the loader place the shared object's whole TLS block, all
- * of its thread-locals, in static TLS, and little is left for objects loaded with dlopen() (about
- * 1.6 KB for all of them with glibc, 128 bytes on FreeBSD): libdispenso.so's block alone is about
- * 25 KB, so dlopen() would fail with "cannot allocate memory in static TLS block".
- *
- * Verified so far: glibc on every architecture CI builds (x86-64, x86, aarch64, armv7, riscv64,
- * riscv32) and FreeBSD. Add a platform once its CI shows it builds without warnings and passes
- * the tests; until then, the default model (correct everywhere) applies.
- **/
-#if !defined(DISPENSO_HAS_INITIAL_EXEC_TLS)
-#if defined(__ELF__) && (defined(__GLIBC__) || defined(__FreeBSD__)) && !defined(__ANDROID__) && \
-    (defined(__GNUC__) || defined(__clang__)) && (!defined(__PIC__) || defined(__PIE__))
-#define DISPENSO_HAS_INITIAL_EXEC_TLS 1
-#else
-#define DISPENSO_HAS_INITIAL_EXEC_TLS 0
-#endif
-#endif // DISPENSO_HAS_INITIAL_EXEC_TLS
-
-/**
  * @def DISPENSO_THREAD_LOCAL
  * @brief A macro that can be used when declaring a lightweight thread-local variable.
  **/
@@ -258,33 +233,73 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
 
 /**
  * @def DISPENSO_MODULE_LOCAL
- * @brief Gives a type one instance per module (executable or shared library) rather than one
- * merged across modules at load time: hidden visibility on ELF and Mach-O; nothing on Windows,
- * where each DLL has its own anyway.
- *
- * @def DISPENSO_MODULE_TLS
- * @brief Declares a thread-local slot of the calling module (see DISPENSO_MODULE_LOCAL), for
- * header code that keeps a pointer to a per-thread record the library owns: it fetches the
- * pointer from the library once per thread and then reads the slot, so a hot path does not call
- * into the library (each call is an indirect branch from a shared library, which mispredicts under
- * indirect-branch mitigations). Where safe (see DISPENSO_HAS_INITIAL_EXEC_TLS) it uses the
- * initial-exec model, an offset from the thread pointer.
+ * @brief Gives a type or variable one instance per module (executable or shared library) rather
+ * than one merged across modules at load time: hidden visibility on ELF and Mach-O; nothing on
+ * Windows, where each DLL has its own anyway.
  **/
 #if defined(_WIN32)
-// Thread-locals are never shared between DLLs, so each module has its own slot.
 #define DISPENSO_MODULE_LOCAL
-#define DISPENSO_MODULE_TLS DISPENSO_THREAD_LOCAL
 #else
-// Hidden: one slot per module (not merged across shared objects at load time), so every access is
-// to the module's own variable. Where it is known to be safe (see DISPENSO_HAS_INITIAL_EXEC_TLS),
-// initial-exec makes each access an offset from the thread pointer rather than a call.
 #define DISPENSO_MODULE_LOCAL __attribute__((visibility("hidden")))
-#if DISPENSO_HAS_INITIAL_EXEC_TLS
-#define DISPENSO_MODULE_TLS __thread __attribute__((tls_model("initial-exec")))
-#else
+#endif
+
+/**
+ * @def DISPENSO_THREAD_SLOT_BLOCK
+ * @brief 1 where the library's per-thread state is on the heap and header code reaches it through
+ * one exported block of slots (see DISPENSO_SLOT_TLS): ELF platforms, where the TLS of objects
+ * loaded with dlopen() must fit a small static reserve. 0 on Windows and Apple, where the state is
+ * a thread-local of the library and each module keeps its own slots (Windows cannot export a
+ * thread-local from a DLL; on macOS each image's thread-locals are allocated per thread on first
+ * use, so their size does not matter, and the exported block measured up to 29% slower on
+ * parallel_invoke trees).
+ **/
+#if defined(_WIN32) || defined(__APPLE__)
+#define DISPENSO_THREAD_SLOT_BLOCK 0
+// A thread-local slot of the calling module, for header code that keeps a pointer to a per-thread
+// record the library owns (see ModuleSlot).
 #define DISPENSO_MODULE_TLS DISPENSO_THREAD_LOCAL
+#else
+#define DISPENSO_THREAD_SLOT_BLOCK 1
 #endif
+
+/**
+ * @def DISPENSO_HAS_INITIAL_EXEC_TLS
+ * @brief 1 where the library's slot block (see DISPENSO_SLOT_TLS) is read with the initial-exec
+ * TLS model, an offset from the thread pointer instead of a call per access; 0 where the default
+ * model is used.
+ *
+ * One initial-exec access makes the loader place the whole TLS block of the object that defines
+ * the variable in static TLS, and little is left for objects loaded with dlopen() (about 1.6 KB
+ * for all of them with glibc, 128 bytes on FreeBSD). The block is defined in libdispenso.so, whose
+ * TLS block is under 100 bytes (the library's per-thread state is on the heap), or, with the
+ * static library, in whatever links it: safe in an executable (not PIC, or PIE), but not in a
+ * shared object, which would then need its own whole TLS block in static TLS. With glibc,
+ * libdispenso.so fits in the surplus, so it and the objects built against it (DISPENSO_SHARED_LIB)
+ * use initial-exec too; FreeBSD's surplus is too small for that, so there only executables do.
+ *
+ * Verified so far: glibc on every architecture CI builds (x86-64, x86, aarch64, armv7, riscv64,
+ * riscv32) and FreeBSD. Add a platform once its CI shows it builds without warnings and passes
+ * the tests; until then, the default model (correct everywhere) applies.
+ **/
+#if !defined(DISPENSO_HAS_INITIAL_EXEC_TLS)
+#if defined(__ELF__) && !defined(__ANDROID__) && (defined(__GNUC__) || defined(__clang__)) && \
+    ((defined(__GLIBC__) && defined(DISPENSO_SHARED_LIB)) ||                                  \
+     ((defined(__GLIBC__) || defined(__FreeBSD__)) && (!defined(__PIC__) || defined(__PIE__))))
+#define DISPENSO_HAS_INITIAL_EXEC_TLS 1
+#else
+#define DISPENSO_HAS_INITIAL_EXEC_TLS 0
 #endif
+#endif // DISPENSO_HAS_INITIAL_EXEC_TLS
+
+// Declares the slot block where DISPENSO_THREAD_SLOT_BLOCK (see ModuleSlot): initial-exec where
+// DISPENSO_HAS_INITIAL_EXEC_TLS, else the default model.
+#if DISPENSO_THREAD_SLOT_BLOCK
+#if DISPENSO_HAS_INITIAL_EXEC_TLS
+#define DISPENSO_SLOT_TLS __thread __attribute__((tls_model("initial-exec")))
+#else
+#define DISPENSO_SLOT_TLS DISPENSO_THREAD_LOCAL
+#endif
+#endif // DISPENSO_THREAD_SLOT_BLOCK
 
 #if (defined(__GNUC__) || defined(__clang__))
 #define DISPENSO_EXPECT(a, b) __builtin_expect(a, b)
