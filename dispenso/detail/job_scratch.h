@@ -39,10 +39,17 @@
 #include <vector>
 
 #include <dispenso/detail/isolated_memory.h>
+#include <dispenso/detail/module_slot.h>
 #include <dispenso/platform.h>
 
 namespace dispenso {
 namespace detail {
+
+class JobScratch;
+#if DISPENSO_THREAD_SLOT_BLOCK
+// The calling thread's scratch, which the library owns (part of its per-thread state).
+DISPENSO_DLL_ACCESS JobScratch& jobScratchImpl();
+#endif // DISPENSO_THREAD_SLOT_BLOCK
 
 class JobScratch {
  public:
@@ -79,8 +86,18 @@ class JobScratch {
 
  private:
   static JobScratch& instance() {
+#if !DISPENSO_THREAD_SLOT_BLOCK
     static thread_local JobScratch scratch;
     return scratch;
+#else
+    // Through the slot (see ModuleSlot): one scratch per thread across all modules, off TLS.
+    JobScratch* s = ModuleSlot<JobScratch>::get();
+    if (DISPENSO_EXPECT(s == nullptr, false)) {
+      s = &jobScratchImpl();
+      ModuleSlot<JobScratch>::get() = s;
+    }
+    return *s;
+#endif // !DISPENSO_THREAD_SLOT_BLOCK
   }
 
   // An isolation block, or kDestructiveInterferenceSize under DISPENSO_NO_REGION_ISOLATION.

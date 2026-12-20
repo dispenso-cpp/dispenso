@@ -6,6 +6,7 @@
  */
 
 #include <dispenso/detail/priority_impl.h>
+#include <dispenso/detail/thread_state.h>
 #include <dispenso/priority.h>
 
 #if (defined(__unix__) || defined(unix)) && !defined(USG)
@@ -40,11 +41,13 @@
 namespace dispenso {
 
 namespace {
-DISPENSO_THREAD_LOCAL ThreadPriority g_threadPriority = ThreadPriority::kNormal;
+ThreadPriority& legacyPriority() {
+  return detail::threadState().legacyPriority;
+}
 } // namespace
 
 ThreadPriority getCurrentThreadPriority() {
-  return g_threadPriority;
+  return legacyPriority();
 }
 
 bool setCurrentThreadPriority(ThreadPriority prio) {
@@ -128,7 +131,7 @@ bool detail::setThreadPriority(ThreadPriority prio) {
     return false;
   }
 
-  g_threadPriority = prio;
+  legacyPriority() = prio;
   return true;
 }
 #elif defined(_WIN32)
@@ -173,7 +176,7 @@ bool detail::setThreadPriority(ThreadPriority prio) {
     return false;
   }
 
-  g_threadPriority = prio;
+  legacyPriority() = prio;
   return true;
 }
 #elif defined(__linux__)
@@ -229,7 +232,7 @@ bool detail::setThreadPriority(ThreadPriority prio) {
       return false;
     }
     // The nice value does not apply under SCHED_FIFO.
-    g_threadPriority = prio;
+    legacyPriority() = prio;
     return true;
   }
 
@@ -254,7 +257,7 @@ bool detail::setThreadPriority(ThreadPriority prio) {
   if (!success) {
     return false;
   }
-  g_threadPriority = prio;
+  legacyPriority() = prio;
   return true;
 }
 #elif defined(__FreeBSD__)
@@ -288,7 +291,7 @@ bool detail::setThreadPriority(ThreadPriority prio) {
       return false;
     }
   }
-  g_threadPriority = prio;
+  legacyPriority() = prio;
   return true;
 }
 #else

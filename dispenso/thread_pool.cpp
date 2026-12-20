@@ -261,6 +261,8 @@ void ThreadPool::threadLoop(PerThreadData& data, int32_t ringIndex) {
 
   bool preferRing = false;
 
+  // Also creates this thread's ThreadState (and faults in its pages, on this thread's node) before
+  // the first task, so no task pays for it.
   detail::PerPoolPerThreadInfo::registerPool(this, &ptoken, ringIndex);
   auto* ws = detail::consumeLoad(wakeState_);
   assert(ws && "wakeState_ null — threads must not outlive their PoolWakeState");
