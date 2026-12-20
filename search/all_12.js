@@ -12,7 +12,7 @@ var searchData=
   ['threadpriority_9',['ThreadPriority',['../priority_8h.html#ad04637f316fbde5fba47d984c3700bb7',1,'dispenso']]],
   ['timed_5ftask_2eh_10',['timed_task.h',['../timed__task_8h.html',1,'']]],
   ['timedtask_11',['TimedTask',['../classdispenso_1_1_timed_task.html',1,'dispenso::TimedTask'],['../classdispenso_1_1_timed_task.html#a5dbcec6915db0ff2080c49022c08ceda',1,'dispenso::TimedTask::TimedTask()']]],
-  ['timedtaskscheduler_12',['TimedTaskScheduler',['../classdispenso_1_1_timed_task_scheduler.html',1,'dispenso::TimedTaskScheduler'],['../classdispenso_1_1_timed_task_scheduler.html#acd3d15aa1ccd2557071a9e95502b4384',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler()']]],
+  ['timedtaskscheduler_12',['TimedTaskScheduler',['../classdispenso_1_1_timed_task_scheduler.html',1,'dispenso::TimedTaskScheduler'],['../classdispenso_1_1_timed_task_scheduler.html#afdc128e3b66ce8233c330198a8c0f911',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler()'],['../classdispenso_1_1_timed_task_scheduler.html#a7db5cb7a5e7b0c8816c4673df56b50ed',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler(CpuPriority priority)'],['../classdispenso_1_1_timed_task_scheduler.html#a0942c3f94f9a1adfc9ae852f7cca67d4',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler(ThreadPriority priority)']]],
   ['timedtasktype_13',['TimedTaskType',['../timed__task_8h.html#ab8abb79aae8d5117f896bc3d8f33726b',1,'dispenso']]],
   ['timing_2eh_14',['timing.h',['../timing_8h.html',1,'']]],
   ['to_20dispenso_15',['to Dispenso',['../md_migrating__from__tbb.html',1,'Migrating from Intel TBB to Dispenso'],['../md_migrating__from__openmp.html',1,'Migrating from OpenMP to Dispenso']]],

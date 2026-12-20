@@ -20,11 +20,12 @@ var searchData=
   ['contains_17',['contains',['../classdispenso_1_1_cpu_set.html#a44fc4462dc2224593bd3c1660ea2b637',1,'dispenso::CpuSet']]],
   ['count_18',['count',['../classdispenso_1_1_cpu_set.html#a4cd045e0712970648279ff2d7f434ed1',1,'dispenso::CpuSet']]],
   ['count_5fdown_19',['count_down',['../classdispenso_1_1_latch.html#a32b1cd1f97ba95656204c9ba90de41fb',1,'dispenso::Latch']]],
-  ['cpuqueryischeap_20',['cpuQueryIsCheap',['../classdispenso_1_1_cpu_set.html#a9b78c53de50b492a87e0144932b79b2e',1,'dispenso::CpuSet']]],
-  ['cpurelax_21',['cpuRelax',['../util_8h.html#ad1e2ca26986584ede0179073a455ab95',1,'dispenso']]],
-  ['cpuset_22',['CpuSet',['../classdispenso_1_1_cpu_set.html#ae527886d8ac25687410f4147217a3ed3',1,'dispenso::CpuSet']]],
-  ['currenthardwarethread_23',['currentHardwareThread',['../classdispenso_1_1_cpu_set.html#ad6a94600b8590b37ad14329cf5e58f5b',1,'dispenso::CpuSet']]],
-  ['currenthardwarethreadapprox_24',['currentHardwareThreadApprox',['../classdispenso_1_1_cpu_set.html#a244394310798d6a21c5fb92ec9f6d268',1,'dispenso::CpuSet']]],
-  ['currentnumanode_25',['currentNumaNode',['../classdispenso_1_1_cpu_set.html#aea59ce8df1c9ac97afe8da74ea1e5361',1,'dispenso::CpuSet']]],
-  ['currenttaskcanceled_26',['currentTaskCanceled',['../task__set_8h.html#a628f16bca60510e40fe98592c1d088dd',1,'dispenso']]]
+  ['cpupriority_20',['cpuPriority',['../priority_8h.html#a43484815a61996126df21628bf140311',1,'dispenso']]],
+  ['cpuqueryischeap_21',['cpuQueryIsCheap',['../classdispenso_1_1_cpu_set.html#a9b78c53de50b492a87e0144932b79b2e',1,'dispenso::CpuSet']]],
+  ['cpurelax_22',['cpuRelax',['../util_8h.html#ad1e2ca26986584ede0179073a455ab95',1,'dispenso']]],
+  ['cpuset_23',['CpuSet',['../classdispenso_1_1_cpu_set.html#ae527886d8ac25687410f4147217a3ed3',1,'dispenso::CpuSet']]],
+  ['currenthardwarethread_24',['currentHardwareThread',['../classdispenso_1_1_cpu_set.html#ad6a94600b8590b37ad14329cf5e58f5b',1,'dispenso::CpuSet']]],
+  ['currenthardwarethreadapprox_25',['currentHardwareThreadApprox',['../classdispenso_1_1_cpu_set.html#a244394310798d6a21c5fb92ec9f6d268',1,'dispenso::CpuSet']]],
+  ['currentnumanode_26',['currentNumaNode',['../classdispenso_1_1_cpu_set.html#aea59ce8df1c9ac97afe8da74ea1e5361',1,'dispenso::CpuSet']]],
+  ['currenttaskcanceled_27',['currentTaskCanceled',['../task__set_8h.html#a628f16bca60510e40fe98592c1d088dd',1,'dispenso']]]
 ];

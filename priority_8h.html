@@ -104,6 +104,7 @@ $(function(){initNavTree('priority_8h.html',''); initResizable(true); });
 
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">priority.h File Reference<div class="ingroups"><a class="el" href="group__group__util.html">Utilities</a></div></div></div>
@@ -113,8 +114,35 @@ $(function(){initNavTree('priority_8h.html',''); initResizable(true); });
 </div>
 <p><a href="priority_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdispenso_1_1_cpu_priority_state.html">dispenso::CpuPriorityState</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdispenso_1_1_cpu_priority_result.html">dispenso::CpuPriorityResult</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdispenso_1_1_io_priority_result.html">dispenso::IoPriorityResult</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
+<tr class="memitem:a1d013c01d6fd941926c69f30139f2baf" id="r_a1d013c01d6fd941926c69f30139f2baf"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d013c01d6fd941926c69f30139f2baf">dispenso::CpuPriority</a> { <a class="el" href="#a1d013c01d6fd941926c69f30139f2bafa7c58afb43537a264dcd68e698a7b8e3b">kBackground</a>
+, <a class="el" href="#a1d013c01d6fd941926c69f30139f2bafacd8fe42741a3bbc973bbf1d404afeff4">kLow</a>
+, <a class="el" href="#a1d013c01d6fd941926c69f30139f2bafa07fa7a19aa722c635a15e94cb7f50416">kNormal</a>
+, <a class="el" href="#a1d013c01d6fd941926c69f30139f2bafaa022f15e910eb36278094efb6e808a07">kHigh</a>
+ }</td></tr>
+<tr class="separator:a1d013c01d6fd941926c69f30139f2baf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a51aa6699cb96cc6a7d966427cd633479" id="r_a51aa6699cb96cc6a7d966427cd633479"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51aa6699cb96cc6a7d966427cd633479">dispenso::IoPriority</a> {  }</td></tr>
+<tr class="separator:a51aa6699cb96cc6a7d966427cd633479"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aec770175ea2759cd0cd460ac158bfb05" id="r_aec770175ea2759cd0cd460ac158bfb05"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec770175ea2759cd0cd460ac158bfb05">dispenso::PriorityStatus</a> { <br />
+&#160;&#160;<a class="el" href="#aec770175ea2759cd0cd460ac158bfb05ae69fa9a656f76dd8a4d89f21992b2d3a">kOk</a>
+, <a class="el" href="#aec770175ea2759cd0cd460ac158bfb05a73a2d55291e80e6f1d24c4e175d6ad0e">kNoPermission</a>
+, <a class="el" href="#aec770175ea2759cd0cd460ac158bfb05a8554ab1ea5f616650e23048f5b7aef43">kUnsupported</a>
+, <a class="el" href="#aec770175ea2759cd0cd460ac158bfb05a357bafb37f0c1684342042246c1839a3">kRealtimePolicy</a>
+, <br />
+&#160;&#160;<a class="el" href="#aec770175ea2759cd0cd460ac158bfb05ab62fa3c9492b6dae76c23d6dfa466611">kFailed</a>
+<br />
+ }</td></tr>
+<tr class="separator:aec770175ea2759cd0cd460ac158bfb05"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad04637f316fbde5fba47d984c3700bb7" id="r_ad04637f316fbde5fba47d984c3700bb7"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad04637f316fbde5fba47d984c3700bb7">dispenso::ThreadPriority</a> { <b>kLow</b>
 , <b>kNormal</b>
 , <b>kHigh</b>
@@ -124,20 +152,143 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:afaef59f33e49220ab52f4462ad8a9fb3" id="r_afaef59f33e49220ab52f4462ad8a9fb3"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS <a class="el" href="structdispenso_1_1_cpu_priority_result.html">CpuPriorityResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afaef59f33e49220ab52f4462ad8a9fb3">dispenso::setCpuPriority</a> (<a class="el" href="#a1d013c01d6fd941926c69f30139f2baf">CpuPriority</a> level)</td></tr>
+<tr class="separator:afaef59f33e49220ab52f4462ad8a9fb3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2d9f4fb0762e3ef50a4a0be4c576842b" id="r_a2d9f4fb0762e3ef50a4a0be4c576842b"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS <a class="el" href="structdispenso_1_1_io_priority_result.html">IoPriorityResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d9f4fb0762e3ef50a4a0be4c576842b">dispenso::setIoPriority</a> (<a class="el" href="#a51aa6699cb96cc6a7d966427cd633479">IoPriority</a> io)</td></tr>
+<tr class="separator:a2d9f4fb0762e3ef50a4a0be4c576842b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a43484815a61996126df21628bf140311" id="r_a43484815a61996126df21628bf140311"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS <a class="el" href="structdispenso_1_1_cpu_priority_state.html">CpuPriorityState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43484815a61996126df21628bf140311">dispenso::cpuPriority</a> ()</td></tr>
+<tr class="separator:a43484815a61996126df21628bf140311"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4a77a651c542ffb0f5ce6d8c3076e8ae" id="r_a4a77a651c542ffb0f5ce6d8c3076e8ae"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS <a class="el" href="#ad04637f316fbde5fba47d984c3700bb7">ThreadPriority</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a77a651c542ffb0f5ce6d8c3076e8ae">dispenso::getCurrentThreadPriority</a> ()</td></tr>
 <tr class="separator:a4a77a651c542ffb0f5ce6d8c3076e8ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a672a1e8106af312301039a4db9e24288" id="r_a672a1e8106af312301039a4db9e24288"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a672a1e8106af312301039a4db9e24288">dispenso::setCurrentThreadPriority</a> (<a class="el" href="#ad04637f316fbde5fba47d984c3700bb7">ThreadPriority</a> prio)</td></tr>
 <tr class="separator:a672a1e8106af312301039a4db9e24288"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Utilities for getting and setting thread priority. This is an attempt to unify concepts for thread priority usefully across multiple platforms. For finer control, use platform specific functionality.</p>
-<dl class="section warning"><dt>Warning</dt><dd>Not recommended for new code. Above kNormal the levels do different, sometimes harmful, things on each platform: on Windows kHigh and kRealtime raise the priority class of the whole process (every thread in it, the thread pool's included) and nothing restores it; on Linux kHigh and kRealtime are refused without privilege, and kRealtime is SCHED_FIFO at the top priority, level with the kernel's own threads; on macOS kRealtime is a fixed 1 ms-per-10 ms time constraint. Until the replacement ships, set a thread's priority with the platform's own API on threads you create: QoS classes on macOS (pthread_set_qos_class_self_np), SetThreadPriority (never SetPriorityClass) or MMCSS on Windows, setpriority() or sched_setscheduler() on Linux. kLow and kNormal are safe to keep using where they are already used, except that on Linux a thread lowered to kLow cannot return to kNormal without privilege.</dd></dl>
-<dl class="section note"><dt>Note</dt><dd>setCurrentThreadPriority() and getCurrentThreadPriority() are deprecated: one four-level scale cannot express what the platforms offer (CPU share, wake-up latency, real-time deadlines), and on Windows kHigh and kRealtime change the whole process. They keep working through 1.x; a replacement that is per-thread on every platform and reports what it applied is planned (see docs/development/proposals/thread_priority.md). ThreadPriority itself, as TimedTaskScheduler takes it, is not deprecated.</dd>
+<div class="textblock"><p>Setting the calling thread's CPU priority (setCpuPriority(), cpuPriority()) and I/O priority (setIoPriority()).</p>
+<p>Each call changes only the calling thread, on every platform, and the result says what the thread has and, when that is not what was asked for, why. Levels are relative to the process's ordinary threads: kNormal is how a thread runs by default; kLow and kBackground give way to other work under contention; kHigh runs ahead of normal threads where the OS allows it. Real-time scheduling (deadlines, periods) is not a level; set it with the platform's own API.</p>
+<p>What each level does, by platform:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Level   </th><th class="markdownTableHeadNone">Linux   </th><th class="markdownTableHeadNone">macOS QoS   </th><th class="markdownTableHeadNone">Windows   </th><th class="markdownTableHeadNone">FreeBSD    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">kBackground   </td><td class="markdownTableBodyNone">SCHED_IDLE   </td><td class="markdownTableBodyNone">background   </td><td class="markdownTableBodyNone">IDLE   </td><td class="markdownTableBodyNone">idle rtprio    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">kLow   </td><td class="markdownTableBodyNone">nice 10   </td><td class="markdownTableBodyNone">utility   </td><td class="markdownTableBodyNone">BELOW_NORMAL   </td><td class="markdownTableBodyNone">not supported    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">kNormal   </td><td class="markdownTableBodyNone">SCHED_OTHER, nice 0   </td><td class="markdownTableBodyNone">default   </td><td class="markdownTableBodyNone">NORMAL   </td><td class="markdownTableBodyNone">normal rtprio    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">kHigh   </td><td class="markdownTableBodyNone">nice -10 (needs privilege)   </td><td class="markdownTableBodyNone">user-interactive   </td><td class="markdownTableBodyNone">HIGHEST   </td><td class="markdownTableBodyNone">not supported   </td></tr>
+</table>
+<p>setIoPriority(IoPriority::kLowest) puts the thread's I/O in the lowest class: the idle I/O class on Linux, and background mode on Windows (which also lowers the thread's CPU and memory priority until setIoPriority(IoPriority::kDefault), so a background-mode thread that holds a lock other threads need stalls them). It is not supported on macOS, where a thread-scoped disk policy takes the thread out of QoS; there the QoS classes carry their own I/O priority (background and utility are throttled). Nor on FreeBSD.</p>
+<dl class="section note"><dt>Note</dt><dd>On Linux a thread without CAP_SYS_NICE (or a raised RLIMIT_NICE) can lower its level but not raise it again: from kLow back to kNormal, or out of kBackground, the call reports PriorityStatus::kNoPermission and the thread keeps the level it had. A thread under a real-time policy is left alone: setCpuPriority() reports PriorityStatus::kRealtimePolicy. FreeBSD sets a nice value only for a whole process, so kLow and kHigh are not supported there; kBackground needs privilege unless the security.bsd.unprivileged_idprio sysctl is set.</dd>
 <dd>
-When using higher-than-normal priority, use caution! Too many threads running at too high priority can have a strong negative impact on the responsivity of the machine. Prefer to use realtime priority only for short running tasks that need to be very responsively run. </dd></dl>
+On macOS kNormal is the default QoS class, which is where threads start; a GUI app's main thread starts at user-interactive and reads as kHigh, so setCpuPriority(CpuPriority::kNormal) lowers it. A thread put under a Mach scheduling policy (the time-constraint policy of real-time audio, or the precedence policy the deprecated setCurrentThreadPriority() sets) leaves QoS for good: under the time-constraint policy setCpuPriority() reports PriorityStatus::kRealtimePolicy, otherwise PriorityStatus::kUnsupported.</dd>
+<dd>
+New threads inherit their creator's level on Linux (nice value, scheduling policy and I/O class alike), but not on macOS or Windows, where they start at kNormal. On Linux, then, threads that dispenso creates lazily (the global thread pool's, the global TimedTaskScheduler's) keep the level of the thread that first used them, and without privilege cannot be raised from kLow or kBackground later. Use them first from a thread at kNormal, or set the level on the threads that need it. </dd></dl>
 
 <p class="definition">Definition in file <a class="el" href="priority_8h_source.html">priority.h</a>.</p>
 </div><h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="a1d013c01d6fd941926c69f30139f2baf" name="a1d013c01d6fd941926c69f30139f2baf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d013c01d6fd941926c69f30139f2baf">&#9670;&#160;</a></span>CpuPriority</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a1d013c01d6fd941926c69f30139f2baf">dispenso::CpuPriority</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>A CPU priority level for the calling thread (see setCpuPriority()). Levels are relative to the process's ordinary threads, in increasing order. Later releases may add levels between these, so do not rely on the enumerators' numeric values. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a1d013c01d6fd941926c69f30139f2bafa7c58afb43537a264dcd68e698a7b8e3b" name="a1d013c01d6fd941926c69f30139f2bafa7c58afb43537a264dcd68e698a7b8e3b"></a>kBackground&#160;</td><td class="fielddoc"><p>Runs only when the CPU would otherwise be idle, where the OS has such a class. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a1d013c01d6fd941926c69f30139f2bafacd8fe42741a3bbc973bbf1d404afeff4" name="a1d013c01d6fd941926c69f30139f2bafacd8fe42741a3bbc973bbf1d404afeff4"></a>kLow&#160;</td><td class="fielddoc"><p>Gives way to normal threads under contention. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a1d013c01d6fd941926c69f30139f2bafa07fa7a19aa722c635a15e94cb7f50416" name="a1d013c01d6fd941926c69f30139f2bafa07fa7a19aa722c635a15e94cb7f50416"></a>kNormal&#160;</td><td class="fielddoc"><p>How a thread runs by default. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a1d013c01d6fd941926c69f30139f2bafaa022f15e910eb36278094efb6e808a07" name="a1d013c01d6fd941926c69f30139f2bafaa022f15e910eb36278094efb6e808a07"></a>kHigh&#160;</td><td class="fielddoc"><p>Runs ahead of normal threads under contention, and is woken sooner where the OS offers it. </p>
+</td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="priority_8h_source.html#l00070">70</a> of file <a class="el" href="priority_8h_source.html">priority.h</a>.</p>
+
+</div>
+</div>
+<a id="a51aa6699cb96cc6a7d966427cd633479" name="a51aa6699cb96cc6a7d966427cd633479"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a51aa6699cb96cc6a7d966427cd633479">&#9670;&#160;</a></span>IoPriority</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a51aa6699cb96cc6a7d966427cd633479">dispenso::IoPriority</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The calling thread's I/O priority (see setIoPriority()). </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a51aa6699cb96cc6a7d966427cd633479a334c684494b7f19d765cf062ae94a314" name="a51aa6699cb96cc6a7d966427cd633479a334c684494b7f19d765cf062ae94a314"></a>kLowest&#160;</td><td class="fielddoc"><p>I/O in the lowest class too (see <a class="el" href="priority_8h.html">priority.h</a> for what that means on each platform). </p>
+</td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="priority_8h_source.html#l00084">84</a> of file <a class="el" href="priority_8h_source.html">priority.h</a>.</p>
+
+</div>
+</div>
+<a id="aec770175ea2759cd0cd460ac158bfb05" name="aec770175ea2759cd0cd460ac158bfb05"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec770175ea2759cd0cd460ac158bfb05">&#9670;&#160;</a></span>PriorityStatus</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#aec770175ea2759cd0cd460ac158bfb05">dispenso::PriorityStatus</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Whether a priority change was applied and, if not, why. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="aec770175ea2759cd0cd460ac158bfb05ae69fa9a656f76dd8a4d89f21992b2d3a" name="aec770175ea2759cd0cd460ac158bfb05ae69fa9a656f76dd8a4d89f21992b2d3a"></a>kOk&#160;</td><td class="fielddoc"><p>The priority asked for was applied. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aec770175ea2759cd0cd460ac158bfb05a73a2d55291e80e6f1d24c4e175d6ad0e" name="aec770175ea2759cd0cd460ac158bfb05a73a2d55291e80e6f1d24c4e175d6ad0e"></a>kNoPermission&#160;</td><td class="fielddoc"><p>The OS refused: the change needs a privilege the thread does not have. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aec770175ea2759cd0cd460ac158bfb05a8554ab1ea5f616650e23048f5b7aef43" name="aec770175ea2759cd0cd460ac158bfb05a8554ab1ea5f616650e23048f5b7aef43"></a>kUnsupported&#160;</td><td class="fielddoc"><p>This platform has no per-thread way to apply the priority, or (macOS) the thread is under a Mach scheduling policy, which takes it out of QoS for good (see <a class="el" href="priority_8h.html">priority.h</a>). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aec770175ea2759cd0cd460ac158bfb05a357bafb37f0c1684342042246c1839a3" name="aec770175ea2759cd0cd460ac158bfb05a357bafb37f0c1684342042246c1839a3"></a>kRealtimePolicy&#160;</td><td class="fielddoc"><p>The thread is under a real-time policy, which <a class="el" href="#afaef59f33e49220ab52f4462ad8a9fb3">setCpuPriority()</a> does not replace; leave it with the platform's API first. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aec770175ea2759cd0cd460ac158bfb05ab62fa3c9492b6dae76c23d6dfa466611" name="aec770175ea2759cd0cd460ac158bfb05ab62fa3c9492b6dae76c23d6dfa466611"></a>kFailed&#160;</td><td class="fielddoc"><p>The OS refused for another reason; the result's osError says which. </p>
+</td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="priority_8h_source.html#l00094">94</a> of file <a class="el" href="priority_8h_source.html">priority.h</a>.</p>
+
+</div>
+</div>
 <a id="ad04637f316fbde5fba47d984c3700bb7" name="ad04637f316fbde5fba47d984c3700bb7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad04637f316fbde5fba47d984c3700bb7">&#9670;&#160;</a></span>ThreadPriority</h2>
 
@@ -162,14 +313,34 @@ When using higher-than-normal priority, use caution! Too many threads running at
 <li>Linux: kLow is nice 10, kNormal nice 0, kHigh nice -20 with CAP_SYS_NICE (otherwise as low as RLIMIT_NICE allows, and false where it allows nothing below 0, the default), kRealtime SCHED_FIFO at priority 99 (needs CAP_SYS_NICE or RLIMIT_RTPRIO). The nice value is the thread's own. Lowering it back needs the same permission as kHigh, so without it a thread set to kLow cannot return to kNormal.</li>
 <li>macOS: Mach thread precedence (importance 20, 37, 63); kRealtime adds a time-constraint policy of 1 ms of computation per 10 ms, under which a thread that computes longer is demoted.</li>
 <li>Windows: kLow and kNormal set the thread's priority (lowest, normal). kHigh and kRealtime set it to highest and also change the priority class of the whole process, every thread in it included, to high or to realtime (realtime only in an elevated process).</li>
-<li>FreeBSD: kLow, kNormal and kHigh behave alike; kRealtime is an rtprio real-time priority. </li>
+<li><p class="startli">FreeBSD: kLow, kNormal and kHigh behave alike; kRealtime is an rtprio real-time priority.</p>
+<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000003">Deprecated</a></b></dt><dd>Use CpuPriority with setCpuPriority(). ThreadPriority, the functions that take it and TimedTaskScheduler's constructor taking it are removed in 2.0. On macOS a thread that has used setCurrentThreadPriority() is out of QoS, and setCpuPriority() cannot change it (see <a class="el" href="priority_8h.html">priority.h</a>), so move a thread's every call at once. (The enum carries no deprecation attribute so that declarations mentioning it do not warn; using it with any of those functions does.) </dd></dl>
+</li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="priority_8h_source.html#l00061">61</a> of file <a class="el" href="priority_8h_source.html">priority.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="priority_8h_source.html#l00227">227</a> of file <a class="el" href="priority_8h_source.html">priority.h</a>.</p>
 
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
+<a id="a43484815a61996126df21628bf140311" name="a43484815a61996126df21628bf140311"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43484815a61996126df21628bf140311">&#9670;&#160;</a></span>cpuPriority()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DISPENSO_DLL_ACCESS CpuPriorityState dispenso::cpuPriority </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Read the calling thread's CPU priority from the OS. </p>
+
+</div>
+</div>
 <a id="a4a77a651c542ffb0f5ce6d8c3076e8ae" name="a4a77a651c542ffb0f5ce6d8c3076e8ae"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4a77a651c542ffb0f5ce6d8c3076e8ae">&#9670;&#160;</a></span>getCurrentThreadPriority()</h2>
 
@@ -187,6 +358,32 @@ When using higher-than-normal priority, use caution! Too many threads running at
 <p>Access the current thread priority as set by setCurrentThreadPriority.</p>
 <dl class="section return"><dt>Returns</dt><dd>The priority of the current thread</dd></dl>
 <dl class="section note"><dt>Note</dt><dd>If the current thread priority has been set via a platform-specific mechanism, this may return an incorrect value. </dd></dl>
+
+</div>
+</div>
+<a id="afaef59f33e49220ab52f4462ad8a9fb3" name="afaef59f33e49220ab52f4462ad8a9fb3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afaef59f33e49220ab52f4462ad8a9fb3">&#9670;&#160;</a></span>setCpuPriority()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DISPENSO_DLL_ACCESS CpuPriorityResult dispenso::setCpuPriority </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a1d013c01d6fd941926c69f30139f2baf">CpuPriority</a></td>          <td class="paramname"><span class="paramname"><em>level</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Set the calling thread's CPU priority. Changes only the calling thread, and not its I/O priority (see setIoPriority()). On failure the thread keeps the level it had.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">level</td><td>The CPU priority level. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>What was applied, and why not when the request was refused.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>This is a system call (a few microseconds). A task on a pool thread that calls it changes that pool thread for every later task too. </dd></dl>
 
 </div>
 </div>
@@ -212,6 +409,31 @@ When using higher-than-normal priority, use caution! Too many threads running at
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if the priority was applied, false otherwise. On failure the thread keeps the priority it had, except on Linux, where a thread leaving kRealtime returns to normal scheduling even if its nice value then cannot be set. </dd></dl>
+
+</div>
+</div>
+<a id="a2d9f4fb0762e3ef50a4a0be4c576842b" name="a2d9f4fb0762e3ef50a4a0be4c576842b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d9f4fb0762e3ef50a4a0be4c576842b">&#9670;&#160;</a></span>setIoPriority()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DISPENSO_DLL_ACCESS IoPriorityResult dispenso::setIoPriority </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a51aa6699cb96cc6a7d966427cd633479">IoPriority</a></td>          <td class="paramname"><span class="paramname"><em>io</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Set the calling thread's I/O priority. Changes only the calling thread, and not its CPU priority (except on Windows, see <a class="el" href="priority_8h.html">priority.h</a>). On failure the thread keeps the I/O priority it had.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">io</td><td>IoPriority::kLowest for the lowest I/O class; IoPriority::kDefault to return to the priority the OS derives. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>What was applied, and why not when the request was refused. </dd></dl>
 
 </div>
 </div>

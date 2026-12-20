@@ -9,5 +9,7 @@ var searchData=
   ['concurrenttaskset_6',['ConcurrentTaskSet',['../classdispenso_1_1_concurrent_task_set.html',1,'dispenso']]],
   ['concurrenttasksetexecutor_7',['ConcurrentTaskSetExecutor',['../classdispenso_1_1_concurrent_task_set_executor.html',1,'dispenso']]],
   ['concurrentvector_8',['ConcurrentVector',['../classdispenso_1_1_concurrent_vector.html',1,'dispenso']]],
-  ['cpuset_9',['CpuSet',['../classdispenso_1_1_cpu_set.html',1,'dispenso']]]
+  ['cpupriorityresult_9',['CpuPriorityResult',['../structdispenso_1_1_cpu_priority_result.html',1,'dispenso']]],
+  ['cpuprioritystate_10',['CpuPriorityState',['../structdispenso_1_1_cpu_priority_state.html',1,'dispenso']]],
+  ['cpuset_11',['CpuSet',['../classdispenso_1_1_cpu_set.html',1,'dispenso']]]
 ];

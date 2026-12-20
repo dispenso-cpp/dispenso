@@ -4,7 +4,7 @@ var searchData=
   ['threadid_1',['threadId',['../thread__id_8h.html#a56e5109c9414c72fbb1b1b6eb042e0d1',1,'dispenso']]],
   ['threadpool_2',['ThreadPool',['../classdispenso_1_1_thread_pool.html#aff84991b150f3e27711d277bcbc9f6f3',1,'dispenso::ThreadPool']]],
   ['timedtask_3',['TimedTask',['../classdispenso_1_1_timed_task.html#a5dbcec6915db0ff2080c49022c08ceda',1,'dispenso::TimedTask']]],
-  ['timedtaskscheduler_4',['TimedTaskScheduler',['../classdispenso_1_1_timed_task_scheduler.html#acd3d15aa1ccd2557071a9e95502b4384',1,'dispenso::TimedTaskScheduler']]],
+  ['timedtaskscheduler_4',['TimedTaskScheduler',['../classdispenso_1_1_timed_task_scheduler.html#afdc128e3b66ce8233c330198a8c0f911',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler()'],['../classdispenso_1_1_timed_task_scheduler.html#a7db5cb7a5e7b0c8816c4673df56b50ed',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler(CpuPriority priority)'],['../classdispenso_1_1_timed_task_scheduler.html#a0942c3f94f9a1adfc9ae852f7cca67d4',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler(ThreadPriority priority)']]],
   ['totalchunkcapacity_5',['totalChunkCapacity',['../classdispenso_1_1_pool_allocator_t.html#a811782e39e4b441b960bc35757af59c1',1,'dispenso::PoolAllocatorT']]],
   ['totalnumanodes_6',['totalNumaNodes',['../classdispenso_1_1_cpu_set.html#aa2f598c01a9e637ed014aea5a2ad6183',1,'dispenso::CpuSet']]],
   ['try_5femplace_7',['try_emplace',['../classdispenso_1_1_mpmc_ring_buffer.html#a175b1bd11b6707ad5ff8fedb693b6192',1,'dispenso::MpmcRingBuffer::try_emplace()'],['../classdispenso_1_1_s_p_s_c_ring_buffer.html#aa66db857adebaa5dd9a9461e7515b3cd',1,'dispenso::SPSCRingBuffer::try_emplace()']]],

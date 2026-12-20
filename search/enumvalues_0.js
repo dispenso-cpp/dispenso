@@ -1,7 +1,19 @@
 var searchData=
 [
-  ['knormal_0',['kNormal',['../timed__task_8h.html#ab8abb79aae8d5117f896bc3d8f33726ba07fa7a19aa722c635a15e94cb7f50416',1,'dispenso']]],
-  ['ksleep_1',['kSleep',['../thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdfa9416220534323f0dd222cfbf5864d849',1,'dispenso']]],
-  ['kspin_2',['kSpin',['../thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdfac12330cbca68f4443aecc01f6b967145',1,'dispenso']]],
-  ['ksteady_3',['kSteady',['../timed__task_8h.html#ab8abb79aae8d5117f896bc3d8f33726bab615633f29e9cead30eaad8a8c5306a8',1,'dispenso']]]
+  ['kbackground_0',['kBackground',['../priority_8h.html#a1d013c01d6fd941926c69f30139f2bafa7c58afb43537a264dcd68e698a7b8e3b',1,'dispenso']]],
+  ['kexact_1',['kExact',['../structdispenso_1_1_cpu_priority_state.html#a99581d8c725d8e2a2ffd070532b8e32ea97ce73964245406dcb46e1c872efefaf',1,'dispenso::CpuPriorityState']]],
+  ['kfailed_2',['kFailed',['../priority_8h.html#aec770175ea2759cd0cd460ac158bfb05ab62fa3c9492b6dae76c23d6dfa466611',1,'dispenso']]],
+  ['khigh_3',['kHigh',['../priority_8h.html#a1d013c01d6fd941926c69f30139f2bafaa022f15e910eb36278094efb6e808a07',1,'dispenso']]],
+  ['klow_4',['kLow',['../priority_8h.html#a1d013c01d6fd941926c69f30139f2bafacd8fe42741a3bbc973bbf1d404afeff4',1,'dispenso']]],
+  ['klowest_5',['kLowest',['../priority_8h.html#a51aa6699cb96cc6a7d966427cd633479a334c684494b7f19d765cf062ae94a314',1,'dispenso']]],
+  ['knearest_6',['kNearest',['../structdispenso_1_1_cpu_priority_state.html#a99581d8c725d8e2a2ffd070532b8e32eaba5f6315cf904b7f41227f82c4779170',1,'dispenso::CpuPriorityState']]],
+  ['knopermission_7',['kNoPermission',['../priority_8h.html#aec770175ea2759cd0cd460ac158bfb05a73a2d55291e80e6f1d24c4e175d6ad0e',1,'dispenso']]],
+  ['knormal_8',['kNormal',['../priority_8h.html#a1d013c01d6fd941926c69f30139f2bafa07fa7a19aa722c635a15e94cb7f50416',1,'kNormaldispenso'],['../timed__task_8h.html#ab8abb79aae8d5117f896bc3d8f33726ba07fa7a19aa722c635a15e94cb7f50416',1,'kNormaldispenso']]],
+  ['kok_9',['kOk',['../priority_8h.html#aec770175ea2759cd0cd460ac158bfb05ae69fa9a656f76dd8a4d89f21992b2d3a',1,'dispenso']]],
+  ['krealtimepolicy_10',['kRealtimePolicy',['../priority_8h.html#aec770175ea2759cd0cd460ac158bfb05a357bafb37f0c1684342042246c1839a3',1,'dispenso']]],
+  ['ksleep_11',['kSleep',['../thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdfa9416220534323f0dd222cfbf5864d849',1,'dispenso']]],
+  ['kspin_12',['kSpin',['../thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdfac12330cbca68f4443aecc01f6b967145',1,'dispenso']]],
+  ['ksteady_13',['kSteady',['../timed__task_8h.html#ab8abb79aae8d5117f896bc3d8f33726bab615633f29e9cead30eaad8a8c5306a8',1,'dispenso']]],
+  ['kunknown_14',['kUnknown',['../structdispenso_1_1_cpu_priority_state.html#a99581d8c725d8e2a2ffd070532b8e32eaefa93861fbe7e47d854a8906ef713c18',1,'dispenso::CpuPriorityState']]],
+  ['kunsupported_15',['kUnsupported',['../priority_8h.html#aec770175ea2759cd0cd460ac158bfb05a8554ab1ea5f616650e23048f5b7aef43',1,'dispenso']]]
 ];

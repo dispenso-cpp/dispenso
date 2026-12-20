@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['wait_0',['wait',['../structdispenso_1_1_for_each_options.html#acb75ca2a2707c9b78df5fc5584e58c6c',1,'dispenso::ForEachOptions::wait'],['../structdispenso_1_1_par_for_options.html#ad7d5a8b0ab699da6818e85e63332eb7f',1,'dispenso::ParForOptions::wait']]]
+  ['oserror_0',['osError',['../structdispenso_1_1_cpu_priority_result.html#af6234281d5116ae34c737fb9e2338af6',1,'dispenso::CpuPriorityResult::osError'],['../structdispenso_1_1_io_priority_result.html#a9a9774f3c021e7a532b0eac7b19af50a',1,'dispenso::IoPriorityResult::osError']]]
 ];
