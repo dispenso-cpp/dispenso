@@ -52,9 +52,49 @@ bool applySchedulerPriority(ThreadPriority prio, bool inherited) {
   }
   return true;
 }
+
+// The default constructor's priority: normal (set only once the thread has had another), raised a
+// little where the OS allows it without privilege.
+bool applyDefaultSchedulerPriority(bool inherited) {
+  if (!inherited && !setCpuPriority(CpuPriority::kNormal)) {
+    return false;
+  }
+  detail::raiseTimerThreadPriority();
+  return true;
+}
 } // namespace
 
-TimedTaskScheduler::TimedTaskScheduler(ThreadPriority prio) : priority_(prio) {
+TimedTaskScheduler::TimedTaskScheduler() {
+  start();
+}
+
+TimedTaskScheduler::TimedTaskScheduler(CpuPriority priority)
+    : priority_{Priority::kLevel, priority, ThreadPriority::kNormal} {
+  start();
+}
+
+TimedTaskScheduler::TimedTaskScheduler(ThreadPriority priority)
+    : priority_{Priority::kLegacy, CpuPriority::kNormal, priority} {
+  start();
+}
+
+void TimedTaskScheduler::setPriority(CpuPriority priority) {
+  {
+    std::lock_guard<std::mutex> lk(queueMutex_);
+    priority_ = Priority{Priority::kLevel, priority, ThreadPriority::kNormal};
+  }
+  wake();
+}
+
+void TimedTaskScheduler::setPriority(ThreadPriority priority) {
+  {
+    std::lock_guard<std::mutex> lk(queueMutex_);
+    priority_ = Priority{Priority::kLegacy, CpuPriority::kNormal, priority};
+  }
+  wake();
+}
+
+void TimedTaskScheduler::start() {
 #if defined(_WIN32)
   // High resolution (Windows 10 1803 and later) wakes close to the deadline instead of on the next
   // timer tick. Without it the run loop sleeps on the epoch with millisecond timeouts, as before.
@@ -68,7 +108,7 @@ TimedTaskScheduler::TimedTaskScheduler(ThreadPriority prio) : priority_(prio) {
     }
   }
 #endif // _WIN32
-  // The run loop applies priority_ (prio, until setPriority() changes it).
+  // The run loop applies priority_ (as constructed, until setPriority() changes it).
   thread_ = std::thread([this]() {
     detail::registerFineSchedulerQuanta();
     timeQueueRunLoop();
@@ -166,7 +206,7 @@ void TimedTaskScheduler::timeQueueRunLoop() {
   // The priority last asked of the OS, applied once per change: a priority the OS refuses is not
   // retried on every pass.
   bool priorityApplied = false;
-  ThreadPriority appliedPriority = ThreadPriority::kNormal;
+  Priority appliedPriority{Priority::kDefault, CpuPriority::kNormal, ThreadPriority::kNormal};
   // Whether the thread still has the priority it was created with (nothing but kNormal applied).
   bool inherited = true;
 
@@ -176,10 +216,26 @@ void TimedTaskScheduler::timeQueueRunLoop() {
       if (!priorityApplied || priority_ != appliedPriority) {
         priorityApplied = true;
         appliedPriority = priority_;
-        if (!applySchedulerPriority(appliedPriority, inherited)) {
+        bool applied;
+        switch (appliedPriority.kind) {
+          case Priority::kDefault:
+            applied = applyDefaultSchedulerPriority(inherited);
+            break;
+          case Priority::kLevel:
+            applied = static_cast<bool>(setCpuPriority(appliedPriority.level));
+            break;
+          case Priority::kLegacy:
+          default:
+            applied = applySchedulerPriority(appliedPriority.legacyLevel, inherited);
+            break;
+        }
+        if (!applied) {
           std::cerr << "Couldn't set thread priority" << std::endl;
         }
-        inherited = inherited && appliedPriority == ThreadPriority::kNormal;
+        inherited = inherited &&
+            (appliedPriority.kind == Priority::kDefault ||
+             (appliedPriority.kind == Priority::kLegacy &&
+              appliedPriority.legacyLevel == ThreadPriority::kNormal));
       }
 
       if (!running_) {
@@ -194,6 +250,10 @@ void TimedTaskScheduler::timeQueueRunLoop() {
     double curTime = getTime();
     double timeRemaining;
     std::unique_lock<std::mutex> lk(queueMutex_);
+    if (priority_ != appliedPriority || !running_ || tasks_.empty()) {
+      // Changed since the check above (setPriority() between the two locks): apply it first.
+      continue;
+    }
     timeRemaining = tasks_.top()->nextAbsTime - curTime;
     if (timeRemaining < kSmallTimeBuffer) {
       auto next = tasks_.top();
