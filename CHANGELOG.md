@@ -1,4 +1,6 @@
-Unreleased
+1.8.0 (December 20, 2026)
+
+dispenso 1.8 is a tidy-up release, the first from the [dispenso-cpp](https://github.com/dispenso-cpp) organization and the last 1.x: 2.0 requires C++17, so 1.8 is the last release that builds as C++14. It deprecates what 2.0 removes, shrinks task sets so nested waits need less stack, fixes work that failed to start after part of it was published, and makes libraries that use dispenso loadable with `dlopen()` again.
 
 ### Compatibility
 * Five undocumented macros are gone, and defining them now has no effect:
@@ -10,13 +12,15 @@ Unreleased
 
   The first three were experiment leftovers. The last two had one value that suits every platform. `docs/building.md` lists the macros that are supported, and the tuning knobs that may change in any release.
 
+* Code compiled against 1.7 must be rebuilt: public types change layout, among them `TaskSet` (640 to 128 bytes on Linux x86-64; its counters moved to a 256-byte small buffer) and `ConcurrentTaskSet` (512 to 128).
+### Performance improvements
+* Nested waits need less stack: each waiting task set on a caller's stack is 128 bytes. 20 nested waiting `TaskSet`s fit in 40 KB thread stacks (1.7 needed 48 KB). The hot fields pool threads read stay packed in the first line, as in 1.7.
+* Bulk schedules (`parallel_for` and friends) compile the ring and placed scheduling paths once instead of once per loop body, so programs with many distinct loops are smaller. Each task still holds its concrete callable, so loop bodies inline as before.
+
 ### New features
 * `dispenso::currentTaskCanceled()` and `dispenso::cancelCurrentTaskSet()` (`task_set.h`): from inside a task, whether the task set it runs in has been canceled, and cancel that set. They are the cooperative-cancellation uses of `parentTaskSet()` without its `TaskSetBase*` (TBB: `tbb::is_current_task_group_canceling()` and `task_group::cancel()`).
 * `ThreadPool::setIdleMode(IdleMode)` chooses what a pool's threads do when they run out of work: `IdleMode::kSleep` (the default: spin briefly, then sleep until woken) or `IdleMode::kSpin` (never sleep), for latency-critical work on dedicated cores. It takes effect at once, from any thread, without restarting the pool's threads; `idleMode()` reads it. A new benchmark, `beam_chase_benchmark`, renders each band of a frame just before a simulated display scans it out: on 28 cores of a Xeon, at 60 Hz the default mode missed 6-22% of frames and `kSpin` at most 0.2%, and at 240 Hz with 8 or more threads 13-22% against at most 0.1%, with `kSpin` using every core all the time (at 120 Hz the two were level).
 * Thread priority, per thread on every platform (`priority.h`): `setCpuPriority(CpuPriority)` sets the calling thread to `kBackground`, `kLow`, `kNormal` or `kHigh` and returns a `CpuPriorityResult` that says what the thread got and, if that is not what it asked for, why (no permission, unsupported, a real-time policy it leaves alone, or the OS error). `setIoPriority(IoPriority::kLowest)` puts the thread's I/O in the lowest class, separately (Linux and Windows; on macOS the QoS levels carry their own I/O priority). `cpuPriority()` reads the level back from the OS and says whether it is exact, the nearest, or unknown. Unlike `setCurrentThreadPriority()`, no level touches the process: on Windows `kHigh` is the thread's highest priority, not the high priority class. On macOS the levels are QoS classes. Linux `kHigh` needs `CAP_SYS_NICE` or a raised `RLIMIT_NICE`, and FreeBSD supports only `kBackground` and `kNormal` (its nice value is per process). `TimedTaskScheduler` takes a `CpuPriority` (`TimedTaskScheduler(CpuPriority)`, `setPriority(CpuPriority)`), with the same meaning as `setCpuPriority()`; its default constructor behaves as before. Real-time scheduling is not a level: set it with the platform's own API. See `docs/development/proposals/thread_priority.md`.
-
-### Bug fixes
-* Since 1.7.0, `dlopen()` of `libdispenso.so`, or of any shared object using dispenso's headers (a plugin, a Python extension), failed on glibc with "cannot allocate memory in static TLS block" (#264). One initial-exec access to a thread-local makes the loader put the whole TLS block of the object defining it in static TLS, and `libdispenso.so`'s was about 25 KB, against about 1.6 KB that glibc keeps for everything loaded with `dlopen()`. Fixed in two steps: initial-exec only where code cannot be in a shared object (#265), then the library's per-thread state moved off TLS onto one heap block per thread, so that its TLS block is 80 bytes (one block of six slot pointers, which every module reads with initial-exec again, plus a few counters). Code in a shared object reaches dispenso's per-thread state as fast as in 1.7.0 (#265 alone made such code up to 1.3x slower), and `dlopen()` works.
 
 ### Deprecations
 * `parentTaskSet()` is deprecated: use `currentTaskCanceled()` and `cancelCurrentTaskSet()`, or pass the set to the task. It returns `TaskSetBase`, an implementation type, and becomes internal in 2.0.
@@ -24,9 +28,31 @@ Unreleased
 * Copying a `ConcurrentObjectArena` (copy construction and assignment) is deprecated and removed in 2.0. Moving and `swap()` stay. Copying has no internal users, compiles only for trivially copyable `T`, and is not safe while another thread grows the source arena.
 * `setCurrentThreadPriority()` and `getCurrentThreadPriority()` (deprecated since 1.7) are removed in 2.0, together with `ThreadPriority` and `TimedTaskScheduler`'s constructor and `setPriority()` taking it, which are deprecated now. Use `setCpuPriority()`, `cpuPriority()` and `CpuPriority`. `ThreadPriority::kRealtime` has no replacement level. For `TimedTaskScheduler(ThreadPriority::kNormal)`, use the default constructor, which keeps its slightly raised priority (`CpuPriority::kNormal` is plain normal). On macOS a thread that has called `setCurrentThreadPriority()` is out of QoS for good, and `setCpuPriority()` reports it cannot change that thread, so move each thread's calls together.
 
+### Bug fixes
+* Since 1.7.0, `dlopen()` of `libdispenso.so`, or of any shared object using dispenso's headers (a plugin, a Python extension), failed on glibc with "cannot allocate memory in static TLS block" (#264, reported by [@jeongseok-meta](https://github.com/jeongseok-meta)). One initial-exec access to a thread-local makes the loader put the whole TLS block of the object defining it in static TLS, and `libdispenso.so`'s was about 25 KB, against about 1.6 KB that glibc keeps for everything loaded with `dlopen()`. Fixed in two steps: initial-exec only where code cannot be in a shared object (#265, by [@jeongseok-meta](https://github.com/jeongseok-meta)), then the library's per-thread state moved off TLS onto one heap block per thread, so that its TLS block is 80 bytes (one block of six slot pointers, which every module reads with initial-exec again, plus a few counters). Code in a shared object reaches dispenso's per-thread state as fast as in 1.7.0 (#265 alone made such code up to 1.3x slower), and `dlopen()` works. FreeBSD keeps only 128 bytes for `dlopen()`, so there shared objects use the default TLS model. A new test `dlopen()`s a module that uses dispenso, on Windows through `LoadLibrary`.
+* A pipeline whose start failed to allocate partway (scheduling its participants) returned the exception while the participants already queued still used the pipeline on the caller's stack. The failure now stops the run, and `wait()` waits for the participants and rethrows it. Single-stage pipelines had the same problem.
+* `Future::then` on a task set: if registering the continuation failed to allocate, the set's count of it stayed, so the set's `wait()` never returned. The count is now undone and the continuation freed.
+* `ChaseLevDeque`: the owner's compare-exchange on the last element acquires on failure too, as the C++ memory model requires for reusing the slot after a thief took the element. Every compiler dispenso supports already emitted an acquiring load there.
+* `when_any` keeps the winner in its completion event's status rather than in a separate atomic, and the 1 ms timed wait for a started input waits for a change of that status on every platform.
+
 ### Documentation
 * `ThreadPool::resize()` says what happens to work scheduled while a pool is resized to zero threads. Work in a task set runs by the time the set's `wait()` returns. Work scheduled directly on the pool may wait for the pool's next resize, the next schedule on it, or its destruction. Today it runs sooner. The weaker promise leaves 2.0 room to simplify resizing.
 * `OnceFunction` and the FAQ say when a functor is stored inline: only if it fits and is trivially copyable or its move constructor is `noexcept`. Since 1.7 (#108, a fix for functors that point into themselves), a functor whose move constructor may throw is stored in a separate allocation, the same rule `std::move_only_function` follows; that costs an allocation and a free per function and is most of the gap to 1.6.2 in `once_function_benchmark`'s small-functor rows. Lambdas whose captures move without throwing are unaffected; declare a hand-written functor's move constructor `noexcept`. `once_function_benchmark` gains a lambda case.
+
+* The blocking page says what nesting waits costs in stack, and where it matters (musl's 128 KB thread stacks, shrunken stacks). CI reruns two nested-wait tests on 64 KB stacks.
+* The FAQ says dispenso is not for audio callbacks or other real-time threads.
+
+### Build system
+* CI builds and tests with `-fno-exceptions`; the tests that throw or catch are skipped in that mode. The FAQ says that without exceptions an allocation failure ends the process.
+
+### Benchmarks
+* `scripts/run_benchmarks.py --tier release|all`: the release run is short enough to do on every platform (a time budget per suite, reported with the slowest cases when exceeded) and publishes one dispenso form per workload. The other forms end in `_reference` and run only in A/B comparisons; the diagnostic suites (`once_function`, `pool_allocator`, `small_buffer`) run with `--tier all`.
+* `beam_chase_benchmark`: a beam-chasing renderer, in which every band of a frame starts with idle workers and must finish within its slot. It reports missed bands and frames for each `IdleMode`, the case full spin exists for.
+* `pipeline_benchmark` passes light items through three stages, with and without `noexcept` moves.
+
+### Project
+* dispenso moved to [github.com/dispenso-cpp/dispenso](https://github.com/dispenso-cpp/dispenso). Contributions are signed off under the [Developer Certificate of Origin](https://developercertificate.org/) instead of Meta's CLA.
+* A Code of Conduct (Contributor Covenant 2.1); reports go to the maintainers' group.
 
 1.7.0 (December 8, 2026)
 
