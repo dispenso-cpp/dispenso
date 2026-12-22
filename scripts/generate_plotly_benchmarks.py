@@ -829,6 +829,12 @@ def build_graph_charts(benchmarks, suite):
     ]
 
 
+def _write_frequency(period):
+    """rw_lock's write period N: each thread writes once every N + 1 operations."""
+    n = int(period) + 1
+    return f"1 write in {n} ({100.0 / n:.2g}%)"
+
+
 _RW_MUTEXES = [
     "NopMutex",
     "std::shared_mutex",
@@ -896,7 +902,7 @@ def _build_rw_lock_parallel_charts(data, suite, mutexes):
         chart = _build_grouped_bar_chart(
             f"rw_lock_parallel_{cont}",
             suite,
-            f"RW Lock - Parallel (write period {cont})",
+            f"RW Lock - Parallel, write frequency {_write_frequency(cont)}",
             threads,
             mutexes,
             data,
@@ -928,14 +934,14 @@ def build_rw_lock_charts(benchmarks, suite):
         chart = _build_grouped_bar_chart(
             "rw_lock_serial",
             suite,
-            "RW Lock - Serial Operations",
+            "RW Lock - Serial, by write frequency",
             serial_conts,
             mutexes_serial,
             data,
             lambda mutex, c: ("serial", mutex, None, c),
         )
         if chart:
-            chart["categories"] = [f"write period {c}" for c in serial_conts]
+            chart["categories"] = [_write_frequency(c) for c in serial_conts]
             charts.append(chart)
 
     charts.extend(_build_rw_lock_parallel_charts(data, suite, mutexes_parallel))
@@ -1722,11 +1728,8 @@ def build_beam_chase_charts(benchmarks, suite):
     return charts
 
 
-_TIME_UNIT_NS = {"ns": 1.0, "us": 1e3, "ms": 1e6, "s": 1e9}
-
-
 def _time_ns(bm):
-    return bm["real_time"] * _TIME_UNIT_NS[bm.get("time_unit", "ns")]
+    return bm["real_time"] * _NS_PER_UNIT[bm.get("time_unit", "ns")]
 
 
 def _named_args(name):
@@ -2536,7 +2539,10 @@ def load_platform(json_path):
     # cpu_cores; backfill so the label and the info card agree across platforms.
     if not machine.get("cpu_cores"):
         machine["cpu_cores"] = machine.get("cpu_count")
+    os_name = {"Darwin": "macOS"}.get(machine.get("platform"), machine.get("platform"))
     label = f"{machine['cpu_model']} ({machine.get('cpu_cores') or '?'} cores)"
+    if os_name:
+        label = f"{os_name}: {label}"
 
     charts = []
     for result in data["results"]:
