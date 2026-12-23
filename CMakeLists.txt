@@ -72,6 +72,13 @@ option(THREAD_SANITIZER "Use Thread Sanitizer, incompatible with ADDRESS_SANITIZ
 if (ADDRESS_SANITIZER)
   add_compile_options(-fsanitize=address -fsanitize=undefined)
   add_link_options(-fsanitize=address -fsanitize=undefined)
+  if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    # Clang's UBSan object-size check, combined with the other UBSan checks,
+    # makes optimized builds of the parallel_for tests take over an hour per
+    # file (clang 19, -O2: greedy_for_test 182 s without it). AddressSanitizer
+    # already catches the out-of-bounds accesses it looks for.
+    add_compile_options(-fno-sanitize=object-size)
+  endif()
 elseif (THREAD_SANITIZER)
   add_compile_options(-fsanitize=thread)
   add_link_options(-fsanitize=thread)
