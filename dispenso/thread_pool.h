@@ -437,17 +437,6 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // stops as soon as a woken thread finds nothing.
   void chainWake();
 
- public:
-  // If we are not yet C++17, we provide aligned new/delete to avoid false sharing.
-#if DISPENSO_CPLUSPLUS < 201703L
-  static void* operator new(size_t sz) {
-    return detail::alignedMallocOrThrow(sz);
-  }
-  static void operator delete(void* ptr) {
-    return detail::alignedFree(ptr);
-  }
-#endif // DISPENSO_CPLUSPLUS
-
  private:
   // Per-thread ring buffer type for fork-join scheduling.
   // 16 slots matches ChunkedRange::calcChunkSize's default maxDynFactor (at most 16 chunks per
@@ -562,8 +551,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   static constexpr int32_t kSpinnerWakeThreshold = 2;
 
   mutable std::mutex threadsMutex_;
-  // PerThreadData is cache-line aligned; before C++17 std::allocator would misalign it.
-  std::deque<PerThreadData, detail::AlignedAllocator<PerThreadData>> threads_;
+  std::deque<PerThreadData> threads_;
   size_t poolLoadMultiplier_;
   // Set by the constructor taking ThreadPoolOptions; read only by threads starting and stopping.
   // Out of line, to keep the pool's layout as it was.
@@ -767,7 +755,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // reclamation") for the planned asymmetric-fence / hazard-pointer
   // scheme to bound this without taxing the schedule() hot path.
   std::atomic<detail::PoolWakeState*> wakeState_{nullptr};
-  std::vector<decltype(detail::makeAligned<detail::PoolWakeState>(0))> wakeStateGraveyard_;
+  std::vector<std::unique_ptr<detail::PoolWakeState>> wakeStateGraveyard_;
 
   // Per-thread rings for fork-join scheduling. ConcurrentObjectArena provides
   // stable pointers (grow-only, never freed), eliminating the need for a resize

@@ -24,8 +24,8 @@ PoolWakeState::PoolWakeState(int32_t numThreads, int32_t branchFactor)
   assert(branchFactor > 0);
 
   if (numThreads > 0) {
-    waiterBlocks_ = detail::makeAlignedArray<WaiterBlock>(static_cast<size_t>(numGroups_));
-    groupStates_ = detail::makeAlignedArray<GroupWakeState>(static_cast<size_t>(numGroups_));
+    waiterBlocks_ = std::make_unique<WaiterBlock[]>(static_cast<size_t>(numGroups_));
+    groupStates_ = std::make_unique<GroupWakeState[]>(static_cast<size_t>(numGroups_));
     // One node holding every group until setGroupNodes says otherwise.
     std::vector<int32_t> oneNode(static_cast<size_t>(numGroups_), 0);
     setGroupNodes(oneNode);

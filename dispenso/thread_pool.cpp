@@ -138,7 +138,7 @@ ThreadPool::ThreadPool(size_t n, ThreadPoolOptions options)
   // Set up per-thread ring counts and wake state.
   if (adjustedN > 0) {
     numRings_.store(adjustedN, std::memory_order_release);
-    auto ws = detail::makeAligned<detail::PoolWakeState>(static_cast<int32_t>(adjustedN));
+    auto ws = std::make_unique<detail::PoolWakeState>(static_cast<int32_t>(adjustedN));
     setWakeNodes(*ws, *processNodeSets(), adjustedN);
     auto* rawWs = ws.get();
     wakeStateGraveyard_.push_back(std::move(ws));

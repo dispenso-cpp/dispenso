@@ -132,7 +132,7 @@ class DistributedRWLockImpl {
   // Heap-allocated to avoid bloating sizeof(DistributedRWLockImpl).
   // With N=128 and kCacheLineSize=64, the array is 8KB — too large for
   // objects that may live on the stack (e.g. ThreadPool in benchmarks).
-  decltype(detail::makeAlignedArray<Slot>(0)) slots_{detail::makeAlignedArray<Slot>(N)};
+  std::unique_ptr<Slot[]> slots_{std::make_unique<Slot[]>(N)};
 };
 
 } // namespace detail

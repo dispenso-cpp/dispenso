@@ -311,8 +311,8 @@ class PoolWakeState {
   std::vector<int32_t> nodeEnd_;
   std::vector<int32_t> nodeIndex_;
 
-  decltype(detail::makeAlignedArray<WaiterBlock>(0)) waiterBlocks_;
-  decltype(detail::makeAlignedArray<GroupWakeState>(0)) groupStates_;
+  std::unique_ptr<WaiterBlock[]> waiterBlocks_;
+  std::unique_ptr<GroupWakeState[]> groupStates_;
 
   // Total sleeping threads. Incremented in enterSleep, decremented in
   // exitSleep (always by the sleeping thread itself — never by claimers).

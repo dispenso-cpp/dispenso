@@ -139,8 +139,7 @@ constexpr size_t kMaxCache = 8;
 // TODO(bbudge): Make these caching values macro configurable for lightweight platforms.
 constexpr size_t kMaxChunkCapacity = 1 << 16;
 
-using AlignedNodePoolPtr =
-    std::unique_ptr<NoLockPoolAllocator, detail::AlignedFreeDeleter<NoLockPoolAllocator>>;
+using AlignedNodePoolPtr = std::unique_ptr<NoLockPoolAllocator>;
 
 std::vector<AlignedNodePoolPtr> g_sgcache[2];
 std::mutex g_sgcacheMtx;
@@ -159,11 +158,8 @@ typename SubgraphT<N>::PoolPtr SubgraphT<N>::getAllocator() {
   {
     std::lock_guard<std::mutex> lk(g_sgcacheMtx);
     if (cache.empty()) {
-      void* alloc =
-          detail::alignedMallocOrThrow(sizeof(NoLockPoolAllocator), alignof(NoLockPoolAllocator));
-      auto* pool = new (alloc)
-          NoLockPoolAllocator(sizeof(NodeType), 128 * sizeof(NodeType), ::malloc, ::free);
-      ptr.reset(pool);
+      ptr.reset(
+          new NoLockPoolAllocator(sizeof(NodeType), 128 * sizeof(NodeType), ::malloc, ::free));
     } else {
       ptr = std::move(cache.back());
       ptr->clear();
@@ -188,7 +184,7 @@ void SubgraphT<N>::releaseAllocator(NoLockPoolAllocator* ptr) {
       }
     }
   }
-  detail::AlignedFreeDeleter<NoLockPoolAllocator>()(ptr);
+  delete ptr;
 }
 
 template <class N>
