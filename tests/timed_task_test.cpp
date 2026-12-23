@@ -5,10 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#if defined(_WIN32) && !defined(_CRT_SECURE_NO_WARNINGS)
-#define _CRT_SECURE_NO_WARNINGS // We don't want warnings regarding the getenv use in this test.
-#endif
-
 #include <dispenso/completion_event.h>
 #include <dispenso/schedulable.h>
 #include <dispenso/task_set.h>
@@ -32,49 +28,8 @@ constexpr double kp50Epsilon = 0.5e-3;
 constexpr double kp90Epsilon = 1.0e-3;
 constexpr double kp95Epsilon = 2.0e-3;
 
-bool g_isRealtime = false;
-
-// Adjust basic epsilons via multipliers based on real-time status and platform.
-double errAdjust(double eps) {
-  if (g_isRealtime) {
-#if defined(__APPLE__)
-    return eps * 0.5;
-#elif defined(_WIN32)
-    return 2.0 * eps;
-#else
-    return eps * 0.33;
-#endif // platform
-  } else {
-    return eps;
-  }
-}
-
 dispenso::TimedTaskScheduler& testScheduler() {
-  static const bool rtEnv = getenv("TEST_WITH_REALTIME") != nullptr;
-  if (rtEnv) {
-    // Real-time is not a CpuPriority (it needs a period and budget); until 2.0 this run uses the
-    // deprecated ThreadPriority::kRealtime.
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma warning(push)
-#pragma warning(disable : 4996)
-#endif
-    static dispenso::TimedTaskScheduler sched(dispenso::ThreadPriority::kRealtime);
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop)
-#endif
-    if (!g_isRealtime) {
-      std::cerr << "Running with real-time priority" << std::endl;
-    }
-    g_isRealtime = true;
-    return sched;
-  } else {
-    return dispenso::globalTimedTaskScheduler();
-  }
+  return dispenso::globalTimedTaskScheduler();
 }
 
 TEST(TimedTaskTest, RunLikelyZeroTimes) {
@@ -99,8 +54,8 @@ TEST(TimedTaskTest, RunLikelyZeroTimes) {
   }
 
   if (calledAtAll) {
-    EXPECT_GT(calledTime - start, kWaitLen - errAdjust(kp95Epsilon));
-    EXPECT_LT(calledTime - start, kWaitLen + errAdjust(kp95Epsilon));
+    EXPECT_GT(calledTime - start, kWaitLen - kp95Epsilon);
+    EXPECT_LT(calledTime - start, kWaitLen + kp95Epsilon);
   }
 }
 
@@ -128,8 +83,8 @@ TEST(TimedTaskTest, MoveAndRunLikelyZeroTimes) {
   }
 
   if (calledAtAll) {
-    EXPECT_GT(calledTime - start, kWaitLen - errAdjust(kp95Epsilon));
-    EXPECT_LT(calledTime - start, kWaitLen + errAdjust(kp95Epsilon));
+    EXPECT_GT(calledTime - start, kWaitLen - kp95Epsilon);
+    EXPECT_LT(calledTime - start, kWaitLen + kp95Epsilon);
   }
 }
 
@@ -156,8 +111,8 @@ TEST(TimedTaskTest, RunOnce) {
     fin.wait();
   }
 
-  EXPECT_GT(calledTime - start, kWaitLen - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime - start, kWaitLen + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime - start, kWaitLen - kp95Epsilon);
+  EXPECT_LT(calledTime - start, kWaitLen + kp95Epsilon);
 }
 
 constexpr size_t k100Times = 100;
@@ -200,9 +155,9 @@ TEST(TimedTaskTest, RunPeriodic) {
 
   std::sort(calledTimes.begin(), calledTimes.end());
 
-  EXPECT_LE(calledTimes[50], errAdjust(kp50Epsilon));
-  EXPECT_LE(calledTimes[90], errAdjust(kp90Epsilon));
-  EXPECT_LE(calledTimes[95], errAdjust(kp95Epsilon));
+  EXPECT_LE(calledTimes[50], kp50Epsilon);
+  EXPECT_LE(calledTimes[90], kp90Epsilon);
+  EXPECT_LE(calledTimes[95], kp95Epsilon);
 }
 
 TEST(TimedTaskTest, RunPeriodicSteady) {
@@ -245,9 +200,9 @@ TEST(TimedTaskTest, RunPeriodicSteady) {
 
   std::sort(calledTimes.begin(), calledTimes.end());
 
-  EXPECT_LE(calledTimes[50], errAdjust(kp50Epsilon));
-  EXPECT_LE(calledTimes[90], errAdjust(kp90Epsilon));
-  EXPECT_LE(calledTimes[95], errAdjust(kp95Epsilon));
+  EXPECT_LE(calledTimes[50], kp50Epsilon);
+  EXPECT_LE(calledTimes[90], kp90Epsilon);
+  EXPECT_LE(calledTimes[95], kp95Epsilon);
 }
 
 TEST(TimedTaskTest, RunPeriodicDontWait) {
@@ -292,9 +247,9 @@ TEST(TimedTaskTest, RunPeriodicDontWait) {
 
   std::sort(calledTimes.begin(), calledTimes.end());
 
-  EXPECT_LE(calledTimes[50], errAdjust(kp50Epsilon));
-  EXPECT_LE(calledTimes[90], errAdjust(kp90Epsilon));
-  EXPECT_LE(calledTimes[95], errAdjust(kp95Epsilon));
+  EXPECT_LE(calledTimes[50], kp50Epsilon);
+  EXPECT_LE(calledTimes[90], kp90Epsilon);
+  EXPECT_LE(calledTimes[95], kp95Epsilon);
 }
 
 TEST(TimedTaskTest, RunPeriodicSteadyUnderLoad) {
@@ -351,25 +306,23 @@ TEST(TimedTaskTest, RunPeriodicSteadyUnderLoad) {
   std::sort(calledTimes.begin(), calledTimes.end());
 
 #if !DISPENSO_HAS_TSAN
-  double kMultiplier = g_isRealtime ? 1.0 : 5.0;
+  double kMultiplier = 5.0;
 #else
   double kMultiplier = 15.0;
 #endif // TSAN
 
-  double p90Bound = kMultiplier * errAdjust(kp90Epsilon);
-  double p95Bound = kMultiplier * errAdjust(kp95Epsilon);
+  double p90Bound = kMultiplier * kp90Epsilon;
+  double p95Bound = kMultiplier * kp95Epsilon;
 #if defined(_WIN32) && !DISPENSO_HAS_TSAN
-  if (!g_isRealtime) {
-    // Under load a Windows VM (GCP e2-standard-8, Server 2022) misses p90/p95 by about one
-    // 15.6 ms timer tick: p90 12.7 ms, p95 16.5 ms. Allow one 60 Hz frame there. Worth digging
-    // into on VMs: a real-time priority class may well bring it back under the general bound.
-    constexpr double kWindowsUnderLoadBound = 16.7e-3;
-    p90Bound = std::max(p90Bound, kWindowsUnderLoadBound);
-    p95Bound = std::max(p95Bound, kWindowsUnderLoadBound);
-  }
+  // Under load a Windows VM (GCP e2-standard-8, Server 2022) misses p90/p95 by about one 15.6 ms
+  // timer tick: p90 12.7 ms, p95 16.5 ms. Allow one 60 Hz frame there. Worth digging into on VMs:
+  // a real-time priority class may well bring it back under the general bound.
+  constexpr double kWindowsUnderLoadBound = 16.7e-3;
+  p90Bound = std::max(p90Bound, kWindowsUnderLoadBound);
+  p95Bound = std::max(p95Bound, kWindowsUnderLoadBound);
 #endif // _WIN32
 
-  EXPECT_LE(calledTimes[50], kMultiplier * errAdjust(kp50Epsilon));
+  EXPECT_LE(calledTimes[50], kMultiplier * kp50Epsilon);
   EXPECT_LE(calledTimes[90], p90Bound);
   EXPECT_LE(calledTimes[95], p95Bound);
 }
@@ -425,8 +378,8 @@ TEST(TimedTaskTest, RunDetach) {
 
   std::sort(calledTimes.begin(), calledTimes.end());
 
-  EXPECT_LE(calledTimes[5], errAdjust(kp50Epsilon));
-  EXPECT_LE(calledTimes[9], errAdjust(kp90Epsilon));
+  EXPECT_LE(calledTimes[5], kp50Epsilon);
+  EXPECT_LE(calledTimes[9], kp90Epsilon);
 }
 
 TEST(TimedTaskTest, RunChronoDelayByDuration) {
@@ -453,8 +406,8 @@ TEST(TimedTaskTest, RunChronoDelayByDuration) {
     fin.wait();
   }
 
-  EXPECT_GT(calledTime - start, kWaitLen - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime - start, kWaitLen + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime - start, kWaitLen - kp95Epsilon);
+  EXPECT_LT(calledTime - start, kWaitLen + kp95Epsilon);
 }
 
 TEST(TimedTaskTest, RunChronoDelayToTimePoint) {
@@ -481,8 +434,8 @@ TEST(TimedTaskTest, RunChronoDelayToTimePoint) {
     fin.wait();
   }
 
-  EXPECT_GT(calledTime - start, kWaitLen - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime - start, kWaitLen + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime - start, kWaitLen - kp95Epsilon);
+  EXPECT_LT(calledTime - start, kWaitLen + kp95Epsilon);
 }
 
 TEST(TimedTaskTest, RunChronoDelayByDurationWithPeriod) {
@@ -518,11 +471,11 @@ TEST(TimedTaskTest, RunChronoDelayByDurationWithPeriod) {
     fin.wait();
   }
 
-  EXPECT_GT(calledTime[0] - start, kWaitLen - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime[0] - start, kWaitLen + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime[0] - start, kWaitLen - kp95Epsilon);
+  EXPECT_LT(calledTime[0] - start, kWaitLen + kp95Epsilon);
 
-  EXPECT_GT(calledTime[1] - calledTime[0], kPeriod - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime[1] - calledTime[0], kPeriod + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime[1] - calledTime[0], kPeriod - kp95Epsilon);
+  EXPECT_LT(calledTime[1] - calledTime[0], kPeriod + kp95Epsilon);
 }
 
 TEST(TimedTaskTest, RunChronoDelayByDurationWithPeriodSteady) {
@@ -558,11 +511,11 @@ TEST(TimedTaskTest, RunChronoDelayByDurationWithPeriodSteady) {
     fin.wait();
   }
 
-  EXPECT_GT(calledTime[0] - start, kWaitLen - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime[0] - start, kWaitLen + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime[0] - start, kWaitLen - kp95Epsilon);
+  EXPECT_LT(calledTime[0] - start, kWaitLen + kp95Epsilon);
 
-  EXPECT_GT(calledTime[1] - start, (kWaitLen + kPeriod) - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime[1] - start, (kWaitLen + kPeriod) + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime[1] - start, (kWaitLen + kPeriod) - kp95Epsilon);
+  EXPECT_LT(calledTime[1] - start, (kWaitLen + kPeriod) + kp95Epsilon);
 }
 
 TEST(TimedTaskTest, RunChronoDelayToTimepointWithPeriod) {
@@ -598,11 +551,11 @@ TEST(TimedTaskTest, RunChronoDelayToTimepointWithPeriod) {
     fin.wait();
   }
 
-  EXPECT_GT(calledTime[0] - start, kWaitLen - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime[0] - start, kWaitLen + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime[0] - start, kWaitLen - kp95Epsilon);
+  EXPECT_LT(calledTime[0] - start, kWaitLen + kp95Epsilon);
 
-  EXPECT_GT(calledTime[1] - calledTime[0], kPeriod - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime[1] - calledTime[0], kPeriod + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime[1] - calledTime[0], kPeriod - kp95Epsilon);
+  EXPECT_LT(calledTime[1] - calledTime[0], kPeriod + kp95Epsilon);
 }
 
 TEST(TimedTaskTest, RunChronoDelayToTimepointWithPeriodSteady) {
@@ -638,11 +591,11 @@ TEST(TimedTaskTest, RunChronoDelayToTimepointWithPeriodSteady) {
     fin.wait();
   }
 
-  EXPECT_GT(calledTime[0] - start, kWaitLen - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime[0] - start, kWaitLen + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime[0] - start, kWaitLen - kp95Epsilon);
+  EXPECT_LT(calledTime[0] - start, kWaitLen + kp95Epsilon);
 
-  EXPECT_GT(calledTime[1] - start, (kWaitLen + kPeriod) - errAdjust(kp95Epsilon));
-  EXPECT_LT(calledTime[1] - start, (kWaitLen + kPeriod) + errAdjust(kp95Epsilon));
+  EXPECT_GT(calledTime[1] - start, (kWaitLen + kPeriod) - kp95Epsilon);
+  EXPECT_LT(calledTime[1] - start, (kWaitLen + kPeriod) + kp95Epsilon);
 }
 
 constexpr size_t kRunForever = std::numeric_limits<size_t>::max();
@@ -672,8 +625,8 @@ TEST(TimedTaskTest, RunOnceImmediatelyLongPeriod) {
     fin.wait();
   }
 
-  EXPECT_GT(calledTime - start, kWaitLen - errAdjust(kp50Epsilon));
-  EXPECT_LT(calledTime - start, kWaitLen + errAdjust(kp50Epsilon));
+  EXPECT_GT(calledTime - start, kWaitLen - kp50Epsilon);
+  EXPECT_LT(calledTime - start, kWaitLen + kp50Epsilon);
 }
 
 constexpr int kTerminateCount = 7;

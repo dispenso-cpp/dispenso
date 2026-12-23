@@ -312,9 +312,6 @@
  * @endcode
  *
  * ### Thread priority
- * The thread priority functions in priority.h (setCurrentThreadPriority(),
- * getCurrentThreadPriority()) are deprecated and not recommended for new code: above kNormal they
- * change the whole process on Windows, are refused without privilege on Linux, and mean different
- * things on each platform.  See priority.h for what to use instead until their replacement
- * (docs/development/proposals/thread_priority.md) ships.
+ * setCpuPriority() and setIoPriority() in priority.h change the calling thread's priority, and
+ * cpuPriority() reads it back; see priority.h for what each level means on each platform.
  */

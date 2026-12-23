@@ -36,7 +36,7 @@ TEST(CpuPriority, WindowsLevelsAreThreadOnly) {
     ASSERT_TRUE(dispenso::setCpuPriority(CpuPriority::kNormal));
     EXPECT_EQ(GetThreadPriority(GetCurrentThread()), THREAD_PRIORITY_NORMAL);
   });
-  // The process's priority class never moves (the deprecated kHigh changed it).
+  // The process's priority class never moves (1.x's ThreadPriority::kHigh changed it).
   EXPECT_EQ(GetPriorityClass(GetCurrentProcess()), processClass);
 }
 #endif // _WIN32
