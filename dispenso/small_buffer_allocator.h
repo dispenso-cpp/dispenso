@@ -20,6 +20,11 @@
 #include <dispenso/detail/module_slot.h>
 #include <dispenso/platform.h>
 
+#if defined(DISPENSO_NO_SMALL_BUFFER_ALLOCATOR)
+#error \
+    "DISPENSO_NO_SMALL_BUFFER_ALLOCATOR was removed in dispenso 2.0: build the dispenso library with DISPENSO_SMALL_BUFFER_SLAB_BYTES=0 instead (see Memory budgets in docs/building.md)"
+#endif
+
 namespace dispenso {
 
 /**
@@ -40,7 +45,8 @@ constexpr size_t kNumSmallBufferOrdinals = 7; // block sizes 4, 8, ..., 256
 // arrays). Header code pops and pushes here without calling into the library; the library refills
 // and flushes. `limit` stays 0 until the library has registered the thread's cleanup for that size
 // (so that buffers cached here return to the central store when the thread exits), which sends the
-// first dealloc of each size on a thread through the library.
+// first dealloc of each size on a thread through the library. In a library built without pooling
+// (DISPENSO_SMALL_BUFFER_SLAB_BYTES=0) it stays 0, so every alloc and dealloc goes to the library.
 struct SmallBufferThreadCache {
   char** buffers;
   size_t* count;
@@ -86,9 +92,6 @@ constexpr bool kIsValidSmallBufferSize = kBlockSize > 0 &&
 
 template <size_t kBlockSize>
 inline std::enable_if_t<(kBlockSize <= kMaxSmallBufferSize), char*> allocSmallOrLarge() {
-#if defined(DISPENSO_NO_SMALL_BUFFER_ALLOCATOR)
-  return reinterpret_cast<char*>(alignedMallocOrThrow(kBlockSize, kBlockSize));
-#else
   constexpr size_t kOrdinal = getOrdinal(kBlockSize);
   SmallBufferThreadCache& cache = smallBufferThreadCaches()->bySize[kOrdinal];
   size_t n = *cache.count;
@@ -97,7 +100,6 @@ inline std::enable_if_t<(kBlockSize <= kMaxSmallBufferSize), char*> allocSmallOr
     return cache.buffers[n - 1];
   }
   return allocSmallBufferImpl(kOrdinal);
-#endif // DISPENSO_NO_SMALL_BUFFER_ALLOCATOR
 }
 
 template <size_t kBlockSize>
@@ -107,9 +109,6 @@ inline std::enable_if_t<(kBlockSize > kMaxSmallBufferSize), char*> allocSmallOrL
 
 template <size_t kBlockSize>
 inline std::enable_if_t<(kBlockSize <= kMaxSmallBufferSize), void> deallocSmallOrLarge(void* buf) {
-#if defined(DISPENSO_NO_SMALL_BUFFER_ALLOCATOR)
-  alignedFree(buf);
-#else
   constexpr size_t kOrdinal = getOrdinal(kBlockSize);
   SmallBufferThreadCache& cache = smallBufferThreadCaches()->bySize[kOrdinal];
   size_t n = *cache.count;
@@ -120,7 +119,6 @@ inline std::enable_if_t<(kBlockSize <= kMaxSmallBufferSize), void> deallocSmallO
     return;
   }
   deallocSmallBufferImpl(kOrdinal, buf);
-#endif // DISPENSO_NO_SMALL_BUFFER_ALLOCATOR
 }
 
 template <size_t kBlockSize>
@@ -140,9 +138,9 @@ inline std::enable_if_t<(kBlockSize > kMaxSmallBufferSize), void> deallocSmallOr
  *a block of detail::nextPow2(sizeof(T)) bytes, whatever alignof(T): sizeof(T) is a multiple of
  * alignof(T).
  * @note: The returned buffer must be returned to the pool via deallocSmallBuffer templatized on the
- * same block size.  If kBlockSize > kMaxSmallBufferSize, this function falls back on alignedMalloc.
- * If DISPENSO_NO_SMALL_BUFFER_ALLOCATOR is defined, we will always fall back on
- * alignedMalloc/alignedFree.
+ * same block size.  If kBlockSize > kMaxSmallBufferSize, this function falls back on alignedMalloc,
+ * as does every size in a library built with DISPENSO_SMALL_BUFFER_SLAB_BYTES=0 (see Memory budgets
+ * in docs/building.md).
  **/
 template <size_t kBlockSize>
 inline char* allocSmallBuffer() {

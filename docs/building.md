@@ -150,7 +150,7 @@ hand-rolled builds do.
 | `DISPENSO_ASYMMETRIC_FENCE` | ON | Let a pool's threads go to sleep and be woken without a full fence on every schedule: the rare side of that handshake asks the kernel to fence every CPU running the process instead (Linux and FreeBSD 14.1+ `membarrier`, Windows `FlushProcessWriteBuffers`), and the frequent side costs nothing. A process with many small pools that go idle often issues many of those process-wide fences; dispenso shares concurrent ones, but such a process may still do better with this OFF, which makes both sides plain fences. The cost of OFF falls on a thread handing many small tasks to a pool that keeps up with it: on a 2-socket Xeon, a 2-thread pool running 10,000 tiny tasks took 3-4x as long; other workloads measured the same either way. |
 | `DISPENSO_PORTABLE_NOTIFIERS` | OFF | Use the portable waits and wakes (a mutex and condition variable) instead of the platform's own (Linux and FreeBSD futexes, macOS `os_sync`/`ulock`, Windows `WaitOnAddress`). Dispenso uses the portable ones only on platforms with none of those, so CI builds this to test them; it is slower. |
 | `DISPENSO_NO_REGION_ISOLATION` | OFF | Keep the scheduler state that every pool thread polls (a `ConcurrentTaskSet`'s counts, fork-join job descriptors and scratch; a pool's fork-join job entries excepted) in ordinary memory, apart only by the 128-byte interference size, instead of in 4 KB isolation blocks of its own. The hardware prefetchers move lines in groups within an aligned 4 KB block, so state that shares a block with lines other threads write hard is pulled away from the threads polling it: `ConcurrentTaskSet` trees ran 11-20% slower with the counts beside the set. With the isolation, each `ConcurrentTaskSet` takes a block from a small per-thread cache, and jobs a few blocks each. Turn this on for memory-constrained (e.g. embedded) builds. It changes type layouts in the headers, so it is a public definition: code using dispenso without its CMake target must define `DISPENSO_NO_REGION_ISOLATION` too. The blocks are 4 KB. |
-| `DISPENSO_ISOLATION_CACHE_BYTES` | (1 MiB) | Bytes of free isolation blocks the library keeps for reuse, per run length (1 to 16 blocks). `0` returns every run to the system when freed, for memory-constrained builds. |
+| `DISPENSO_ISOLATION_CACHE_BYTES`, `DISPENSO_BUFFER_CACHE_BYTES`, `DISPENSO_SMALL_BUFFER_SLAB_BYTES`, `DISPENSO_SMALL_BUFFER_THREAD_CACHE_BYTES` | (empty) | Memory budgets; see Memory budgets below. |
 | `DISPENSO_JCC_MITIGATION` | ON | On x86, pad dispenso's code so that no jump crosses or ends on a 32-byte boundary (`-Wa,-mbranches-within-32B-boundaries` with GCC, `-mbranches-within-32B-boundaries` with Clang, `/QIntel-jcc-erratum` with MSVC; skipped if the toolchain does not accept it). On Intel cores with the JCC erratum microcode (Skylake through Comet Lake and Cascade Lake), such a jump cannot run from the decoded-uop cache, so where a tight loop happens to land decides its speed: 1-thread bulk scheduling on a Skylake-SP Xeon varied 1.3-1.4x between builds that differed only in code placement. The padding costs a few percent of code size. It applies only to targets in dispenso's own directories (the library, tests, benchmarks and examples), not to a parent project; most of dispenso is inline in headers, so code you compile against it follows your own flags. |
 | `ADDRESS_SANITIZER` | OFF | Build everything with `-fsanitize=address -fsanitize=undefined` (GCC and Clang) |
 | `THREAD_SANITIZER` | OFF | Build everything with `-fsanitize=thread` (GCC and Clang). Use Clang: GCC's ThreadSanitizer does not model `std::atomic_thread_fence` and reports false races in the lock-free queues. |
@@ -170,14 +170,28 @@ These macros can also be defined directly. The CMake options above define some o
 | Macro | Effect |
 | --- | --- |
 | `DISPENSO_SHARED_LIB` | Use dispenso as a shared library (see Linkage above) |
-| `DISPENSO_NO_REGION_ISOLATION`, `DISPENSO_ISOLATION_CACHE_BYTES` | See the options above. The first changes type layouts, so define it the same way everywhere. |
+| `DISPENSO_NO_REGION_ISOLATION` | See the options above. It changes type layouts, so define it the same way everywhere. |
 | `DISPENSO_PORTABLE_NOTIFIERS` | See the options above |
-| `DISPENSO_NO_SMALL_BUFFER_ALLOCATOR` | Allocate small task buffers with aligned `malloc` instead of dispenso's per-thread pools (for memory checkers, or allocators that do their own pooling) |
 | `DISPENSO_NO_DEPRECATION_WARNINGS` | Silence warnings for deprecated dispenso APIs |
 | `DISPENSO_POOL_NUMA_SPREAD=0` | Leave the placement of pool threads on multi-node Linux machines to the OS |
-| `DISPENSO_BUFFER_CACHE_BYTES` | Library build only: bytes per NUMA node that `ConcurrentVector`'s large-bucket cache may keep (default: a share of available memory; `0` turns it off) |
+| The memory budgets | See Memory budgets below |
 
 Other `DISPENSO_*` macros are internal: platform detection, export attributes, and test switches. Don't set them.
+
+### Memory budgets
+
+Dispenso keeps some freed memory for reuse, so that the next allocation is quick. These budgets
+bound it. Each is read only when the dispenso library itself is compiled, so set it for that build
+(as a CMake option of the same name, or a definition on the library's compile); code using
+dispenso need not agree with it. The defaults suit desktops and servers; memory-constrained (e.g.
+embedded) builds can turn the caches down or off.
+
+| Budget | Default | Effect |
+| --- | --- | --- |
+| `DISPENSO_ISOLATION_CACHE_BYTES` | 1 MiB | Bytes of free isolation blocks (see `DISPENSO_NO_REGION_ISOLATION`) kept for reuse, per run length (1 to 16 blocks). `0` returns every run to the system when freed. |
+| `DISPENSO_BUFFER_CACHE_BYTES` | a share of available memory | Bytes per NUMA node that `ConcurrentVector`'s large-bucket cache may keep. `0` turns the cache off. |
+| `DISPENSO_SMALL_BUFFER_SLAB_BYTES` | 4096 | The small buffer allocator (task closures and other blocks of up to 256 bytes, in 7 size classes from 4 to 256 bytes) takes memory from the heap in slabs of this many bytes times log2 of the block size: 8 KB for 4-byte blocks up to 32 KB for 256-byte blocks, about 140 KB once all seven are in use. It does not return slabs to the heap. `0` turns pooling off: each small buffer is allocated and freed on its own, for memory checkers or allocators that do their own pooling (slower). |
+| `DISPENSO_SMALL_BUFFER_THREAD_CACHE_BYTES` | 2048 | Each thread caches up to this many bytes times log2 of the block size of free small buffers per size class (half a slab with the defaults), so most allocations and frees touch no shared state. Smaller saves memory on machines with many threads; each thread keeps at least two blocks per size class it uses. |
 
 The environment variable `DISPENSO_MAX_THREADS_PER_POOL` caps every pool's thread count at run time.
 

@@ -49,6 +49,13 @@ if(NOT DISPENSO_ISOLATION_CACHE_BYTES STREQUAL "")
     DISPENSO_ISOLATION_CACHE_BYTES=${DISPENSO_ISOLATION_CACHE_BYTES})
 endif()
 
+# Only the library's buffer cache and small buffer allocator read these.
+foreach(budget DISPENSO_BUFFER_CACHE_BYTES DISPENSO_SMALL_BUFFER_SLAB_BYTES DISPENSO_SMALL_BUFFER_THREAD_CACHE_BYTES)
+  if(NOT ${budget} STREQUAL "")
+    target_compile_definitions(dispenso PRIVATE ${budget}=${${budget}})
+  endif()
+endforeach()
+
 if(NOT DISPENSO_ASYMMETRIC_FENCE)
   # Only the library's own sources test it (asymmetric_fence.cpp); headers ask the library.
   target_compile_definitions(dispenso PRIVATE DISPENSO_NO_ASYMMETRIC_FENCE)
