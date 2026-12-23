@@ -57,8 +57,7 @@ namespace dispenso {
  *</pre>
  *
  * Elements are default-constructed by grow_by() and destroyed when the arena is
- * destroyed or assigned over. Copying an arena requires <code>T</code> to be
- * trivially copyable.
+ * destroyed or assigned over. An arena can be moved and swapped, not copied.
  *
  * If an element's constructor throws, grow_by() destroys the elements it had
  * already built and rethrows. The slots it reserved stay inside size() (which
@@ -103,15 +102,7 @@ struct ConcurrentObjectArena {
 #endif // __cpp_exceptions
   }
 
-  /**
-   * Copy constructor. Not safe while another thread calls grow_by() on <code>other</code>.
-   *
-   * @deprecated Copying is removed in 2.0: it has no internal users and compiles only for
-   * trivially copyable T. Moving and swap() stay.
-   **/
-  DISPENSO_DEPRECATED("ConcurrentObjectArena copying is removed in 2.0; move or swap instead.")
-  ConcurrentObjectArena(const ConcurrentObjectArena<T, Index, alignment>& other)
-      : ConcurrentObjectArena(CopyTag{}, other) {}
+  ConcurrentObjectArena(const ConcurrentObjectArena<T, Index, alignment>& other) = delete;
 
   /**
    * Move constructor
@@ -132,47 +123,9 @@ struct ConcurrentObjectArena {
     release();
   }
 
-  /**
-   * Copy assignment operator.  This is not concurrency safe.
-   *
-   * @deprecated Copying is removed in 2.0; see the copy constructor.
-   **/
-  DISPENSO_DEPRECATED("ConcurrentObjectArena copying is removed in 2.0; move or swap instead.")
   ConcurrentObjectArena<T, Index, alignment>& operator=(
-      ConcurrentObjectArena<T, Index, alignment> const& other) {
-    ConcurrentObjectArena<T, Index, alignment> copy(CopyTag{}, other);
-    swap(*this, copy);
-    return *this;
-  }
+      ConcurrentObjectArena<T, Index, alignment> const& other) = delete;
 
- private:
-  struct CopyTag {};
-
-  ConcurrentObjectArena(CopyTag, const ConcurrentObjectArena<T, Index, alignment>& other)
-      : kLog2BuffSize(other.kLog2BuffSize),
-        kBufferSize(other.kBufferSize),
-        kMask(other.kMask),
-        pos_(other.pos_.load(std::memory_order_relaxed)),
-        allocatedSize_(other.allocatedSize_.load(std::memory_order_relaxed)),
-        buffersSize_(other.buffersSize_),
-        buffersPos_(other.buffersPos_),
-        gaps_(other.gaps_) {
-    static_assert(
-        std::is_trivially_copyable<T>::value,
-        "ConcurrentObjectArena copy constructor uses memcpy; T must be trivially copyable.");
-    T** otherBuffers = other.buffers_.load(std::memory_order_acquire);
-    T** newBuffers = new T*[buffersSize_];
-    // Only the first buffersPos_ slots of the pointer table hold buffers; the rest are
-    // uninitialized spare capacity, filled in by allocateBuffer() as the arena grows.
-    for (Index i = 0; i < buffersPos_; ++i) {
-      void* ptr = detail::alignedMallocOrThrow(kBufferSize * sizeof(T), alignment);
-      std::memcpy(ptr, otherBuffers[i], kBufferSize * sizeof(T));
-      newBuffers[i] = static_cast<T*>(ptr);
-    }
-    buffers_.store(newBuffers, std::memory_order_release);
-  }
-
- public:
   /**
    * Move assignment operator.  This is not concurrency safe.
    **/
