@@ -24,6 +24,18 @@
 
 using dispenso::ssize_t;
 
+// DISPENSO_VERSION is one number, usable in #if, that orders versions as the parts do.
+#if !(DISPENSO_VERSION > 0)
+#error "DISPENSO_VERSION must be usable in #if"
+#endif
+static_assert(
+    DISPENSO_VERSION ==
+        DISPENSO_MAJOR_VERSION * 10000 + DISPENSO_MINOR_VERSION * 100 + DISPENSO_PATCH_VERSION,
+    "DISPENSO_VERSION is MAJOR * 10000 + MINOR * 100 + PATCH");
+static_assert(
+    DISPENSO_MINOR_VERSION < 100 && DISPENSO_PATCH_VERSION < 100,
+    "DISPENSO_VERSION needs MINOR and PATCH below 100");
+
 // Global test helpers for reference counting tests
 int RefCountedCount = 0;
 struct RefCounted {

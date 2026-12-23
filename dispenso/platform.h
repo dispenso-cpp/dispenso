@@ -32,6 +32,14 @@
 #define DISPENSO_PATCH_VERSION 0
 
 /**
+ * @def DISPENSO_VERSION
+ * @brief The version as one number, MAJOR * 10000 + MINOR * 100 + PATCH (2.0.0 is 20000), for
+ * code that supports several dispenso versions: <code>#if DISPENSO_VERSION >= 20000</code>.
+ **/
+#define DISPENSO_VERSION \
+  (DISPENSO_MAJOR_VERSION * 10000 + DISPENSO_MINOR_VERSION * 100 + DISPENSO_PATCH_VERSION)
+
+/**
  * @def DISPENSO_CPLUSPLUS
  * @brief The C++ language standard in effect, with the same values as <code>__cplusplus</code>.
  *
