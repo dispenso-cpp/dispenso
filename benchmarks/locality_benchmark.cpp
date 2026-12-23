@@ -10,7 +10,7 @@
  *
  * Tests a repeated stencil pattern over large arrays (exceeding L3 cache)
  * where deterministic thread-to-memory mapping (kStatic) may outperform
- * dynamic chunking (kAuto) due to cache locality and NUMA effects.
+ * dynamic chunking (kAdaptive) due to cache locality and NUMA effects.
  *
  * The work per element is intentionally trivial (memory-bound) so that
  * memory access patterns dominate performance, not compute.

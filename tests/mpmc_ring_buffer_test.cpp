@@ -995,7 +995,7 @@ TEST(MpmcRingBuffer, TargetedSchedulingPattern) {
 }
 
 TEST(MpmcRingBuffer, BulkSchedulingWithOverflow) {
-  // Simulate kAuto scheduling: bulk push to a ring, handle overflow
+  // Simulate bulk scheduling: bulk push to a ring, handle overflow
   MpmcRingBuffer<int, 4> ring;
   static constexpr int kChunks = 10;
 

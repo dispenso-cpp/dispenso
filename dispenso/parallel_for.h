@@ -78,14 +78,10 @@ concept ParallelForStateIndexFunc = std::invocable<F, StateRef, IntegerT>;
  * own stripe is exhausted, it claims chunks from peers' stripes the same way, preferring same-L3
  * cache-group victims first to keep stolen data warm in the shared L3 (CCD on AMD, tile/SNC on
  * Intel). Chunk size is fixed per call (auto-derived from range size / worker count).
- *
- * kAuto is a deprecated alias for kAdaptive, to be removed in 2.0; use kAdaptive.
  **/
 enum class ParForChunking {
   kStatic,
   kAdaptive,
-  kAuto DISPENSO_DEPRECATED_ENUMERATOR(
-      "Use ParForChunking::kAdaptive (kAuto will be removed in 2.0).") = kAdaptive,
 };
 
 /**

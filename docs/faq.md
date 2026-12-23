@@ -43,7 +43,6 @@ memory ends the process instead of throwing `std::bad_alloc` (a failing `operato
 |----------|----------|--------------|
 | `kStatic` (default) | Uniform per-element work | Divides range into equal chunks up front. Lowest overhead. |
 | `kAdaptive` | Non-uniform work (e.g., Mandelbrot) | Stripe-based with work stealing. Prefers same-L3 cache victims. |
-| `kAuto` (deprecated) | — | Alias for `kAdaptive`, kept for source compatibility. Use `kAdaptive`. |
 
 Use `ParForOptions::minItemsPerChunk` to set a lower bound on chunk size,
 preventing over-parallelization for cheap per-element work.

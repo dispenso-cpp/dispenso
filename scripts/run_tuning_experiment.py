@@ -54,7 +54,7 @@ BENCHMARK_SUITE = [
     (
         "simple_for_benchmark",
         "BM_dispenso/(4|8|16|64|128)/1000000/",
-        "simple_for (kAuto, 1M)",
+        "simple_for (kStatic, 1M)",
     ),
     ("tree_benchmark", "BM_dispenso.*(kSmallSize|kMediumSize)>", "tree building"),
     (
