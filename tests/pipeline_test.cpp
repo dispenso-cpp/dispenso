@@ -16,13 +16,8 @@
 
 #include <gtest/gtest.h>
 
-#if DISPENSO_CPLUSPLUS >= 201703L
 template <typename T>
 using TestOptional = std::optional<T>;
-#else
-template <typename T>
-using TestOptional = dispenso::OpResult<T>;
-#endif // C++17
 
 TEST(Pipeline, SingleStageSerial) {
   int counter = 0;
@@ -122,9 +117,8 @@ TEST(Pipeline, MultiStageSerial) {
   EXPECT_EQ(sum.load(std::memory_order_acquire), actualSum);
 }
 
-#if DISPENSO_CPLUSPLUS >= 201703L
-// This test is nearly identical to the one above, but ensures that we always are testing
-// dispenso::OpResult, because the rest of the tests use std::optional if we are in C++17 mode.
+// This test is nearly identical to the one above, but spells the stages' results
+// dispenso::OpResult, the name code written for dispenso 1.x uses (now std::optional).
 TEST(Pipeline, MultiStageSerialOpResult) {
   std::vector<int> inputs(10);
   std::iota(inputs.begin(), inputs.end(), 0);
@@ -154,7 +148,6 @@ TEST(Pipeline, MultiStageSerialOpResult) {
 
   EXPECT_EQ(sum.load(std::memory_order_acquire), actualSum);
 }
-#endif // C++17
 
 TEST(Pipeline, SingleStageParallel) {
   std::atomic<int> counter(0);

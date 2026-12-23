@@ -153,12 +153,13 @@
  * ### Example: Pipeline Processing
  * @code
  * #include <dispenso/pipeline.h>
+ * #include <optional>
  *
  * int itemIndex = 0;
  *
  * dispenso::pipeline(
  *     // Generator stage: produces items
- *     [&]() -> dispenso::OpResult<int> {
+ *     [&]() -> std::optional<int> {
  *         if (itemIndex < 100) return itemIndex++;
  *         return {};  // Empty result signals completion
  *     },

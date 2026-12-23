@@ -16,11 +16,7 @@
 
 #include <dispenso/platform.h>
 
-#if DISPENSO_CPLUSPLUS >= 201703L
 #include <optional>
-#else
-#include <dispenso/detail/op_result.h>
-#endif // C++17
 
 namespace dispenso {
 
@@ -38,12 +34,8 @@ namespace dispenso {
 template <typename T>
 class AsyncRequest {
  public:
-  // A lightweight std::optional-like type with a subset of functionality.
-#if DISPENSO_CPLUSPLUS >= 201703L
+  // The result of getUpdate().
   using OpResult = std::optional<T>;
-#else
-  using OpResult = detail::OpResult<T>;
-#endif // C++17
 
   /**
    * The consumer can call this to request an update to the underlying data.  If request has already

@@ -18,8 +18,9 @@
 #pragma once
 
 #include <dispenso/detail/math.h>
-#include <dispenso/detail/op_result.h>
 #include <dispenso/platform.h>
+
+#include <optional>
 
 namespace dispenso {
 
@@ -230,29 +231,17 @@ template <typename T>
 using AlignedAtomic = detail::AlignedAtomic<T>;
 
 /**
- * @brief Optional-like storage with in-place construction (C++14 compatible).
+ * @brief std::optional, under the name dispenso used before it required C++17.
  *
- * Provides similar functionality to std::optional but works in C++14 codebases.
- * Stores the value in-place and tracks whether a value is present.
+ * Kept so that code written against dispenso 1.x builds unchanged; new code can use
+ * std::optional directly. One difference from 1.x's own type: std::optional converts to bool only
+ * explicitly, so <code>bool ok = result;</code> (or returning it as bool) needs
+ * <code>result.has_value()</code>; <code>if (result)</code> is unchanged.
  *
  * @tparam T The type to store
- *
- * @note For small types, this has ~2x the size overhead of std::optional (pointer vs bool flag).
- *       For larger types, the overhead is similar. Prefer std::optional in C++17 and later.
- *
- * Example:
- * @code
- * dispenso::OpResult<int> result;
- * if (success) {
- *   result.emplace(42);
- * }
- * if (result) {
- *   use(result.value());
- * }
- * @endcode
  */
 template <typename T>
-using OpResult = detail::OpResult<T>;
+using OpResult = std::optional<T>;
 
 /**
  * @brief Information for statically chunking a range across threads.

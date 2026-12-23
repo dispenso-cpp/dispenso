@@ -30,6 +30,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <new>
+#include <optional>
 #include <type_traits>
 #include <utility>
 
@@ -362,7 +363,7 @@ class MpmcRingBuffer {
     // head+1) and its element leaked, since the destructor only walks [head,
     // tail). Require nothrow move-assignment so the slot-release path can never
     // be derailed. Types that are only nothrow-move-constructible can still use
-    // try_pop() (OpResult) or try_pop_into(), which move-construct.
+    // try_pop() (std::optional) or try_pop_into(), which move-construct.
     static_assert(
         std::is_nothrow_move_assignable<T>::value,
         "MpmcRingBuffer::try_pop(T&) requires a nothrow-move-assignable T; "
@@ -392,10 +393,10 @@ class MpmcRingBuffer {
   /**
    * @brief Attempts to pop an element from the buffer, returning an optional.
    *
-   * If the buffer has elements, moves the front element into an OpResult
-   * and returns it. If the buffer is empty, returns an empty OpResult.
+   * If the buffer has elements, moves the front element into a std::optional
+   * and returns it. If the buffer is empty, returns an empty std::optional.
    *
-   * @return An OpResult containing the popped element, or an empty OpResult
+   * @return A std::optional containing the popped element, or an empty one
    *         if the buffer was empty or contended.
    *
    * @note This operation is lock-free and fail-fast (no retry loop).
@@ -410,7 +411,7 @@ class MpmcRingBuffer {
    * }
    * @endcode
    */
-  OpResult<T> try_pop() {
+  std::optional<T> try_pop() {
     Counter head = head_.load(std::memory_order_relaxed);
     if (head == tail_.load(std::memory_order_relaxed)) {
       return {};
@@ -421,7 +422,7 @@ class MpmcRingBuffer {
     if (diff == 0) {
       if (head_.compare_exchange_strong(head, head + 1, std::memory_order_relaxed)) {
         T* elem = dataPtr(slot);
-        OpResult<T> result(std::move(*elem));
+        std::optional<T> result(std::move(*elem));
         elem->~T();
         slot.seq.store(head + kBufferSize, std::memory_order_release);
         return result;

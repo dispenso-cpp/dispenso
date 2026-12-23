@@ -371,12 +371,14 @@ For streaming data through stages, use pipelines:
 ```cpp
 #include <dispenso/pipeline.h>
 
+#include <optional>
+
 std::vector<int> results;
 int counter = 0;
 
 dispenso::pipeline(
     // Stage 1: Generator - produces values
-    [&counter]() -> dispenso::OpResult<int> {
+    [&counter]() -> std::optional<int> {
       if (counter >= 10) {
         return {}; // Empty result signals end of input
       }
@@ -391,7 +393,7 @@ dispenso::pipeline(
 Complete program: [examples/pipeline_example.cpp](https://github.com/dispenso-cpp/dispenso/blob/main/examples/pipeline_example.cpp).
 
 Key points:
-- Generator stage produces values (returns `OpResult<T>` or `std::optional<T>`)
+- Generator stage produces values (returns `std::optional<T>`; `dispenso::OpResult<T>` is the same type)
 - Transform stages process values (can filter by returning empty result)
 - Sink stage consumes final values
 - Use `stage()` with a limit for parallel stages
