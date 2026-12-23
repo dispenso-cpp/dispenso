@@ -872,18 +872,23 @@ struct ForkJoinAccess {
       size_t count,
       Generator&& gen,
       float poolRecursiveLoadFactor) {
-    scheduleBulkLoop(
-        taskSet,
-        count,
-        std::forward<Generator>(gen),
-        poolRecursiveLoadFactor,
-        std::integral_constant<bool, isTaskSet<TaskSetT>()>());
+    if constexpr (isTaskSet<TaskSetT>()) {
+      taskSet.scheduleBulkLoop(count, std::forward<Generator>(gen), poolRecursiveLoadFactor);
+    } else {
+      (void)poolRecursiveLoadFactor;
+      taskSet.scheduleBulk(count, std::forward<Generator>(gen));
+    }
   }
   // See TaskSetBase::runAsTask. Reached only from fork-join jobs, which run only for dispenso's
   // task sets (see isTaskSet); for other types it only has to compile.
   template <typename TaskSetT, typename F>
   static void runAsTask(TaskSetT& taskSet, F&& f) {
-    runAsTask(taskSet, std::forward<F>(f), std::integral_constant<bool, isTaskSet<TaskSetT>()>());
+    if constexpr (isTaskSet<TaskSetT>()) {
+      taskSet.runAsTask(std::forward<F>(f));
+    } else {
+      (void)taskSet;
+      std::forward<F>(f)();
+    }
   }
 
 #if defined(__cpp_exceptions)
@@ -895,30 +900,6 @@ struct ForkJoinAccess {
     taskSet.trySetCurrentException(std::move(e));
   }
 #endif // __cpp_exceptions
-
- private:
-  template <typename TaskSetT, typename Generator>
-  static void scheduleBulkLoop(
-      TaskSetT& taskSet,
-      size_t count,
-      Generator&& gen,
-      float poolRecursiveLoadFactor,
-      std::true_type) {
-    taskSet.scheduleBulkLoop(count, std::forward<Generator>(gen), poolRecursiveLoadFactor);
-  }
-  template <typename TaskSetT, typename Generator>
-  static void
-  scheduleBulkLoop(TaskSetT& taskSet, size_t count, Generator&& gen, float, std::false_type) {
-    taskSet.scheduleBulk(count, std::forward<Generator>(gen));
-  }
-  template <typename TaskSetT, typename F>
-  static void runAsTask(TaskSetT& taskSet, F&& f, std::true_type) {
-    taskSet.runAsTask(std::forward<F>(f));
-  }
-  template <typename TaskSetT, typename F>
-  static void runAsTask(TaskSetT&, F&& f, std::false_type) {
-    std::forward<F>(f)();
-  }
 };
 } // namespace detail
 

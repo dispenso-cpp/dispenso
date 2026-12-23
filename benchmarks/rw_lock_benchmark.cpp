@@ -7,9 +7,6 @@
 
 #include <dispenso/platform.h>
 
-// This benchmark relies on shared_lock from C++17
-#if DISPENSO_CPLUSPLUS >= 201703L
-
 #include <dispenso/distributed_rw_lock.h>
 #include <dispenso/rw_lock.h>
 
@@ -220,5 +217,3 @@ BENCHMARK_TEMPLATE(BM_parallel, dispenso::RWLock)->Apply(CustomArgumentsRWLock)-
 BENCHMARK_TEMPLATE(BM_parallel, dispenso::DistributedRWLock<16>)
     ->Apply(CustomArgumentsScalable)
     ->UseRealTime();
-
-#endif // C++17

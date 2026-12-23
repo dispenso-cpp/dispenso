@@ -836,21 +836,20 @@ struct StageNode<In, S, S2, Rest...> {
   // Runs the stage on x (tagged tag). Returns whether it produced an item for the next stage (in
   // out), and its tag in outTag.
   bool runStage(PipelineRun& run, In&& x, int32_t tag, std::optional<Out>& out, int32_t& outTag) {
-    bool have = runStageImpl(run, std::move(x), out, std::integral_constant<bool, kFilters>());
+    (void)run;
+    bool have = true;
+    if constexpr (kFilters) {
+      auto r = stage(std::move(x));
+      if (r) {
+        out.emplace(std::move(*r));
+      } else {
+        have = false;
+      }
+    } else {
+      out.emplace(stage(std::move(x)));
+    }
     outTag = gate.serial ? tag : ItemTag::now();
     return have;
-  }
-  bool runStageImpl(PipelineRun& /*run*/, In&& x, std::optional<Out>& out, std::true_type) {
-    auto r = stage(std::move(x));
-    if (!r) {
-      return false;
-    }
-    out.emplace(std::move(r.value()));
-    return true;
-  }
-  bool runStageImpl(PipelineRun& /*run*/, In&& x, std::optional<Out>& out, std::false_type) {
-    out.emplace(stage(std::move(x)));
-    return true;
   }
 
   // Runs x holding a permit. While items wait at a limited stage, keeps the permit and takes the

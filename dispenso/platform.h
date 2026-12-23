@@ -64,7 +64,7 @@ namespace dispenso {
  * @brief Macro for conditionally applying C++20 concept constraints.
  *
  * On C++20 with concepts support, this expands to a requires clause.
- * On C++14/17, this expands to nothing, maintaining backward compatibility.
+ * On C++17, this expands to nothing.
  *
  * Example usage:
  * @code
@@ -81,12 +81,11 @@ namespace dispenso {
 
 /**
  * @def DISPENSO_DEPRECATED
- * @brief Marks a function, type or variable as deprecated, with a message. It is the standard
- * <code>[[deprecated]]</code>, which every supported standard (C++14 on) has.
+ * @brief Marks a function, type, variable or enumerator as deprecated, with a message. It is the
+ * standard <code>[[deprecated]]</code>, which DISPENSO_NO_DEPRECATION_WARNINGS turns off.
  *
  * @def DISPENSO_DEPRECATED_ENUMERATOR
- * @brief Marks an enumerator as deprecated. Standard attributes on enumerators arrived in C++17;
- * under C++14, GCC and Clang get their own attribute instead, and other compilers no warning.
+ * @brief The same as DISPENSO_DEPRECATED (enumerators needed their own spelling before C++17).
  *
  * Define DISPENSO_NO_DEPRECATION_WARNINGS before including dispenso (or on the command line) to
  * turn both off, e.g. for a build that treats warnings as errors and cannot migrate yet.
@@ -98,13 +97,7 @@ namespace dispenso {
 #define DISPENSO_DEPRECATED_ENUMERATOR(msg)
 #else
 #define DISPENSO_DEPRECATED(msg) [[deprecated(msg)]]
-#if DISPENSO_CPLUSPLUS >= 201703L
 #define DISPENSO_DEPRECATED_ENUMERATOR(msg) [[deprecated(msg)]]
-#elif defined(__GNUC__) || defined(__clang__)
-#define DISPENSO_DEPRECATED_ENUMERATOR(msg) __attribute__((deprecated(msg)))
-#else
-#define DISPENSO_DEPRECATED_ENUMERATOR(msg)
-#endif
 #endif // DISPENSO_NO_DEPRECATION_WARNINGS
 
 #if defined(DISPENSO_SHARED_LIB)

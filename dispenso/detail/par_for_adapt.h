@@ -273,9 +273,8 @@ struct AdaptJob {
   }
 };
 
-// A kAdaptive job's descriptor. AdaptJob stays an aggregate (C++14 aggregates have no bases), so
-// the descriptor holds it as a member, built in place; a slot runs its stripe and then steals from
-// the others (see AdaptJob::runSlot).
+// A kAdaptive job's descriptor. It holds AdaptJob as a member, built in place; a slot runs its
+// stripe and then steals from the others (see AdaptJob::runSlot).
 template <typename Job>
 struct AdaptDesc : JobDescriptor {
   template <typename... Args>

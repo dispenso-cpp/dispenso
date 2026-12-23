@@ -40,9 +40,7 @@ namespace {
 // belongs to no pool thread (its owner index is past the pool's one thread), so it is free at
 // once, while W spends kNestedSlotTime in that job's slot 0. Only C, waiting on the outer job, can
 // run slot 1 meanwhile: it must, since the outer job cannot finish before the nested one (the
-// waiter rule: it helps jobs its own job depends on). How long the last nested job's slots run (a
-// namespace-scope constant: sleep_for takes it by reference, which C++14 does not allow for a
-// static member without a definition).
+// waiter rule: it helps jobs its own job depends on). How long the last nested job's slots run.
 constexpr std::chrono::milliseconds kNestedSlotTime(50);
 
 struct NestedHelp {
