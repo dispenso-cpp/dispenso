@@ -110,13 +110,6 @@ ThreadTaskStack& threadTaskStackImpl() {
 }
 } // namespace detail
 
-TaskSetBase* parentTaskSet() {
-  // Past kMaxSize the innermost set is not recorded. Report no parent rather than an older entry:
-  // the stack records what this thread is running, which past a wait need not be an ancestor, so
-  // an older entry could cascade cancellation from an unrelated set.
-  return detail::threadState().taskStack.top();
-}
-
 void TaskSetBase::trySetCurrentException(std::exception_ptr e) {
 #if defined(__cpp_exceptions)
   // `e` is captured by the caller, at its own catch site, rather than by
