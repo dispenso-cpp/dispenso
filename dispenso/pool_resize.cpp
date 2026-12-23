@@ -8,6 +8,7 @@
 #include <dispenso/detail/private/thread_pool_internal.h>
 #include <dispenso/detail/thread_state.h>
 #include <dispenso/detail/ws_job.h>
+#include <dispenso/latch.h>
 
 #include <algorithm>
 #include <thread>
@@ -104,14 +105,19 @@ void ThreadPool::resizeLocked(ssize_t sn) {
   // Start new threads (after counter setup so a thread that immediately finds
   // work can safely decrement numNotWorking_ without being overwritten).
   const std::shared_ptr<const NodeSets> nodeSets = processNodeSets();
+  const std::unique_ptr<Latch> started = makeStartLatch(n);
+  Latch* const latch = started.get();
   for (size_t i = 0; i < n; ++i) {
     threads_.emplace_back();
     int32_t ringIdx = static_cast<int32_t>(i);
     threads_.back().setThread(
-        std::thread([this, &back = threads_.back(), ringIdx, nodeSets, numThreads = n]() {
+        std::thread([this, &back = threads_.back(), ringIdx, nodeSets, numThreads = n, latch]() {
           bindToNode(*nodeSets, static_cast<size_t>(ringIdx), numThreads);
-          threadLoop(back, ringIdx);
+          threadMain(back, ringIdx, latch);
         }));
+  }
+  if (started) {
+    started->wait();
   }
 
   if (!sn) {

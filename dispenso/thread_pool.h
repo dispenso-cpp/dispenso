@@ -20,8 +20,11 @@
 #include <cstdlib>
 #include <deque>
 #include <exception>
+#include <functional>
 #include <iterator>
+#include <memory>
 #include <mutex>
+#include <optional>
 #include <thread>
 #include <vector>
 
@@ -39,6 +42,7 @@
 #include <dispenso/mpmc_ring_buffer.h>
 #include <dispenso/once_function.h>
 #include <dispenso/platform.h>
+#include <dispenso/priority.h>
 #include <dispenso/tsan_annotations.h>
 
 namespace dispenso {
@@ -60,6 +64,7 @@ T* consumeLoad(std::atomic<T*>& ptr) {
 } // namespace detail
 
 class TaskSetBase;
+class Latch;
 
 namespace detail {
 struct ForkJoinAccess;
@@ -101,6 +106,52 @@ enum class IdleMode {
 };
 
 /**
+ * How a ThreadPool sets up its threads (see the ThreadPool constructor taking it). The defaults
+ * leave the threads as the plain constructor does. Each member applies to every thread the pool
+ * starts: at construction, and the new threads after a resize().
+ *
+ * Example (C++20 designated initializers; in C++17 set the members by name):
+ * @code
+ * dispenso::ThreadPool background(
+ *     4,
+ *     {.cpuPriority = dispenso::CpuPriority::kLow,
+ *      .onThreadStart = [](size_t index) { nameThisThread("background", index); }});
+ * @endcode
+ **/
+struct ThreadPoolOptions {
+  /**
+   * The CPU priority each pool thread sets for itself (setCpuPriority()) when it starts, before
+   * onThreadStart and before it runs any work. A level the OS refuses leaves the thread at the
+   * level it had; the thread still runs. Unset (the default): threads keep the level they are
+   * created with, and nothing is called.
+   *
+   * It is the level of the pool's threads, not of the pool's work: a caller that waits, or that
+   * schedule() runs a task inline, runs the pool's work at its own level. To learn why a level was
+   * refused, leave this unset and call setCpuPriority() in onThreadStart, which returns the result.
+   **/
+  std::optional<CpuPriority> cpuPriority{};
+  /**
+   * Called on each pool thread when it starts, after cpuPriority is applied and before the thread
+   * runs any of the pool's work, with the thread's index in the pool (0 to numThreads() - 1).
+   * For what dispenso does not do itself: naming threads, registering them with the OS (a
+   * workgroup, a performance hint session, a cgroup), other scheduling settings, thread-local
+   * setup.
+   **/
+  std::function<void(size_t threadIndex)> onThreadStart{};
+  /**
+   * Called on each pool thread after it has run its last work, before it exits (at a resize() or
+   * the pool's destruction), with the index onThreadStart was given.
+   **/
+  std::function<void(size_t threadIndex)> onThreadStop{};
+  /**
+   * How overloaded the pool may get before a thread that schedules work runs it itself instead of
+   * queuing it: once the pool's queued work exceeds numThreads() times this, schedule() runs new
+   * work inline.
+   **/
+  size_t poolLoadMultiplier = 32;
+};
+
+/**
  * A simple tag specifier that can be fed to TaskSets and
  * ThreadPools to denote that the current thread should never immediately execute a functor, but
  * rather, the functor should always be placed in the ThreadPool's queue.
@@ -133,13 +184,27 @@ static_assert(
 class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
  public:
   /**
-   * Construct a thread pool.
+   * Construct a thread pool with default options.
    *
    * @param n The number of threads to spawn at construction.
-   * @param poolLoadMultiplier A parameter that specifies how overloaded the pool should be before
-   * allowing the current thread to self-steal work.
    **/
-  DISPENSO_DLL_ACCESS ThreadPool(size_t n, size_t poolLoadMultiplier = 32);
+  DISPENSO_DLL_ACCESS explicit ThreadPool(size_t n);
+
+  /**
+   * Construct a thread pool whose threads are set up as options says (see ThreadPoolOptions).
+   * The constructor, and resize(), return once every new thread has applied the options and
+   * returned from onThreadStart. resize() and the destructor return once every thread they stop
+   * has returned from onThreadStop. (resize() replaces all of the pool's threads.)
+   *
+   * The hooks run on the pool's threads, several at once, so they must be safe to call
+   * concurrently. They must not call into this pool (schedule work, wait for it, resize or destroy
+   * it): the pool may still be under construction, or resizing, when they run. An exception that
+   * leaves a hook terminates the program, as for any exception leaving a thread's function.
+   *
+   * @param n The number of threads to spawn at construction.
+   * @param options How each of the pool's threads is set up when it starts and before it exits.
+   **/
+  DISPENSO_DLL_ACCESS ThreadPool(size_t n, ThreadPoolOptions options);
 
   /**
    * Set what the pool's threads do when they run out of work (see IdleMode). Takes effect at
@@ -251,6 +316,14 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   void executeNext(OnceFunction work);
 
   void threadLoop(PerThreadData& threadData, int32_t ringIndex);
+
+  // A pool thread's life after it is placed: ThreadPoolOptions' setup (then a count down of
+  // started, when there are options), threadLoop, then the stop hook.
+  void threadMain(PerThreadData& threadData, int32_t ringIndex, Latch* started);
+
+  // With options: the latch the constructor and resize() wait on for every new thread's setup;
+  // otherwise null (nothing to wait for).
+  std::unique_ptr<Latch> makeStartLatch(size_t numThreads) const;
 
   void markWorkDone(bool& isWorking);
   // Count the thread as working before it runs a task it found. Wake decisions read
@@ -492,6 +565,9 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // PerThreadData is cache-line aligned; before C++17 std::allocator would misalign it.
   std::deque<PerThreadData, detail::AlignedAllocator<PerThreadData>> threads_;
   size_t poolLoadMultiplier_;
+  // Set by the constructor taking ThreadPoolOptions; read only by threads starting and stopping.
+  // Out of line, to keep the pool's layout as it was.
+  std::unique_ptr<const ThreadPoolOptions> options_;
 
   // These atomics are read frequently in the hot schedule() path, so they need
   // cache-line alignment to avoid false sharing with the mutex/deque above.
