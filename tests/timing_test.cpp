@@ -18,7 +18,7 @@
 // sensitive to instrumentation overhead and thread scheduling, making them flaky
 // in sanitizer builds.
 
-#if !DISPENSO_HAS_TSAN
+#if !DISPENSO_DETAIL_HAS_TSAN
 
 TEST(Timing, GetTimeReturnsNonNegative) {
   double t = dispenso::getTime();
@@ -138,4 +138,4 @@ TEST(Timing, RapidCalls) {
   EXPECT_LT(totalElapsed, 1.0) << "10000 getTime() calls took " << totalElapsed << " seconds";
 }
 
-#endif // !DISPENSO_HAS_TSAN
+#endif // !DISPENSO_DETAIL_HAS_TSAN

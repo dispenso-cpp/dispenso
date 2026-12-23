@@ -27,7 +27,7 @@
 
 namespace dispenso {
 
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
 /**
  * @concept ParallelForRangeFunc
  * @brief A callable suitable for chunked parallel_for with (begin, end) signature.
@@ -63,7 +63,7 @@ concept ParallelForStateRangeFunc = std::invocable<F, StateRef, IntegerT, Intege
  **/
 template <typename F, typename StateRef, typename IntegerT>
 concept ParallelForStateIndexFunc = std::invocable<F, StateRef, IntegerT>;
-#endif // DISPENSO_HAS_CONCEPTS
+#endif // DISPENSO_DETAIL_HAS_CONCEPTS
 
 /**
  * Chunking strategy.  Typically if the cost of each loop iteration is roughly constant, kStatic
@@ -326,7 +326,8 @@ void scheduleLoopTasks(TaskSetT& taskSet, size_t count, Generator&& gen) {
 // For a loop nested in another parallel_for on the same pool: whether it runs inline rather than
 // fanning out (see ParForOptions::nestedFanOut). Out of line, so the common, non-nested path
 // through parallel_for stays small.
-DISPENSO_NOINLINE inline bool nestedLoopRunsInline(bool fanOut, uint32_t minItems, uint64_t size) {
+DISPENSO_DETAIL_NOINLINE inline bool
+nestedLoopRunsInline(bool fanOut, uint32_t minItems, uint64_t size) {
   return !fanOut || size < minItems;
 }
 
@@ -338,7 +339,7 @@ struct NoOpIter {
   using iterator_category = std::random_access_iterator_tag;
 
   int& operator*() const {
-    static DISPENSO_THREAD_LOCAL int dummy = 0;
+    static DISPENSO_DETAIL_THREAD_LOCAL int dummy = 0;
     return dummy;
   }
   NoOpIter& operator++() {
@@ -378,7 +379,7 @@ struct NoOpIter {
     return false;
   }
   int& operator[](difference_type) const {
-    static DISPENSO_THREAD_LOCAL int dummy = 0;
+    static DISPENSO_DETAIL_THREAD_LOCAL int dummy = 0;
     return dummy;
   }
 };
@@ -732,7 +733,7 @@ void parallel_for(
     // Every participant writes the index on every claim, so it gets a destructive-interference
     // span of its own: with only a cache line (64 bytes on x86), a hot neighbour in the other half
     // of the prefetcher's 128-byte pair made claims several times slower in some builds.
-    struct DISPENSO_INTERFERENCE_ALIGNED ChunkIndex {
+    struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED ChunkIndex {
       std::atomic<decltype(numChunks)> value{0};
     } chunkIndex;
     auto& index = chunkIndex.value;
@@ -774,7 +775,7 @@ void parallel_for(
  * @param options See ParForOptions for details.
  **/
 template <typename TaskSetT, typename IntegerT, typename F>
-DISPENSO_REQUIRES(ParallelForRangeFunc<F, IntegerT>)
+DISPENSO_DETAIL_REQUIRES(ParallelForRangeFunc<F, IntegerT>)
 void parallel_for(
     TaskSetT& taskSet,
     const ChunkedRange<IntegerT>& range,
@@ -800,7 +801,7 @@ void parallel_for(
  *to true.
  **/
 template <typename IntegerT, typename F>
-DISPENSO_REQUIRES(ParallelForRangeFunc<F, IntegerT>)
+DISPENSO_DETAIL_REQUIRES(ParallelForRangeFunc<F, IntegerT>)
 void parallel_for(const ChunkedRange<IntegerT>& range, F&& f, ParForOptions options = {}) {
   TaskSet taskSet(globalThreadPool());
   options.wait = true;
@@ -847,7 +848,7 @@ void parallel_for(
  * <code>void(size_t index)</code> or <code>void(size_t begin, size_t end)</code>.
  * @param options See ParForOptions for details.
  **/
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
 template <typename TaskSetT, std::integral IntegerA, std::integral IntegerB, typename F>
   requires std::invocable<F, IntegerA>
 #else
@@ -881,7 +882,7 @@ void parallel_for(
 }
 
 /** @overload */
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
 template <typename TaskSetT, std::integral IntegerA, std::integral IntegerB, typename F>
   requires std::invocable<F, IntegerA, IntegerB>
 #else
@@ -914,7 +915,7 @@ void parallel_for(
  * @param options See ParForOptions for details.  <code>options.wait</code> will always be reset
  *to true.
  **/
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
 template <std::integral IntegerA, std::integral IntegerB, typename F>
 #else
 template <
@@ -949,7 +950,7 @@ void parallel_for(IntegerA start, IntegerB end, F&& f, ParForOptions options = {
  * <code>void(State &s, size_t begin, size_t end)</code>.
  * @param options See ParForOptions for details.
  **/
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
 template <
     typename TaskSetT,
     std::integral IntegerA,
@@ -996,7 +997,7 @@ void parallel_for(
 }
 
 /** @overload */
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
 template <
     typename TaskSetT,
     std::integral IntegerA,
@@ -1050,7 +1051,7 @@ void parallel_for(
  * @param options See ParForOptions for details.  <code>options.wait</code> will always be reset
  *to true.
  **/
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
 template <
     std::integral IntegerA,
     std::integral IntegerB,

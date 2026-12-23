@@ -913,7 +913,7 @@ EXCLUDE_SYMBOLS        = dispenso::detail::* \
                          numIncompletePredecessors_ \
                          numPredecessors_ \
                          dependsOnOneNode \
-                         DISPENSO_DO_PRAGMA \
+                         DISPENSO_DETAIL_DO_PRAGMA \
                          dispenso::cv::* \
                          *cv::* \
                          alloc \
@@ -2117,7 +2117,7 @@ INCLUDE_FILE_PATTERNS  =
 
 PREDEFINED             = __GNUC__ \
                          DISPENSO_HAS_COROUTINES=1 \
-                         "DISPENSO_DEPRECATED(msg)="
+                         "DISPENSO_DETAIL_DEPRECATED(msg)="
 
 # If the MACRO_EXPANSION and EXPAND_ONLY_PREDEF tags are set to YES then this
 # tag can be used to specify a list of macro names that should be expanded. The

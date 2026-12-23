@@ -43,7 +43,7 @@ class ImmediateInvoker {
    * std::function or similarly type-erased objects will also work.
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedule(F&& f) const {
     f();
   }
@@ -54,7 +54,7 @@ class ImmediateInvoker {
    *
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedule(F&& f, ForceQueuingTag) const {
     f();
   }
@@ -65,7 +65,7 @@ constexpr ImmediateInvoker kImmediateInvoker;
 namespace detail {
 // Drains every outstanding NewThreadInvoker thread. Idempotent; defined in
 // schedulable.cpp.
-DISPENSO_DLL_ACCESS void drainNewThreadInvokerThreads();
+DISPENSO_DETAIL_DLL_ACCESS void drainNewThreadInvokerThreads();
 
 // Runs the drain from the destructor of a static living in *the caller's*
 // module, which is the whole point of it being in a header.
@@ -112,7 +112,7 @@ class NewThreadInvoker {
    * libraries has no drain that beats process teardown.
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedule(F&& f) const {
     schedule(std::forward<F>(f), ForceQueuingTag());
   }
@@ -124,7 +124,7 @@ class NewThreadInvoker {
    * std::function or similarly type-erased objects will also work.
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedule(F&& f, ForceQueuingTag) const {
     // The thread is retained (not detached) and joined at process exit; see
     // ThreadTracker for why detaching is unsafe on Windows. `done` is set by the
@@ -173,7 +173,7 @@ class NewThreadInvoker {
     std::vector<Entry> entries_;
 
     void add(std::thread&& t, std::shared_ptr<std::atomic<bool>> done)
-        DISPENSO_NO_THREAD_SAFETY_ANALYSIS {
+        DISPENSO_DETAIL_NO_THREAD_SAFETY_ANALYSIS {
       // Opportunistically reap already-finished threads so entries_ does not grow
       // unbounded over the lifetime of a long-running process. The joins happen
       // after mtx_ is released: `done` only means the functor returned, and the
@@ -202,10 +202,10 @@ class NewThreadInvoker {
     // Returns how many were still mid-functor, which is the count that says
     // nothing had synchronized on them. Threads that had finished but were not
     // yet reaped do not count.
-    size_t joinAll() DISPENSO_NO_THREAD_SAFETY_ANALYSIS;
+    size_t joinAll() DISPENSO_DETAIL_NO_THREAD_SAFETY_ANALYSIS;
   };
 
-  DISPENSO_DLL_ACCESS static ThreadTracker* getTracker();
+  DISPENSO_DETAIL_DLL_ACCESS static ThreadTracker* getTracker();
 
   friend void detail::drainNewThreadInvokerThreads();
   /// @endcond

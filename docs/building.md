@@ -29,8 +29,8 @@ Dispenso requires C++17 or newer, and the build defaults to
 `-DCMAKE_CXX_STANDARD=17`; configuring a standalone build with an older
 standard fails. dispenso 1.8 is the last release that supports C++14.
 
-Building at C++20 enables `DISPENSO_HAS_CONCEPTS`, which turns the
-`DISPENSO_REQUIRES` constraints into real `requires` clauses. Misused callables
+Building at C++20 enables `DISPENSO_DETAIL_HAS_CONCEPTS`, which turns the
+`DISPENSO_DETAIL_REQUIRES` constraints into real `requires` clauses. Misused callables
 then fail at the call site with a named unsatisfied constraint instead of an
 error inside a template instantiation.
 
@@ -176,7 +176,7 @@ These macros can also be defined directly. The CMake options above define some o
 | `DISPENSO_POOL_NUMA_SPREAD=0` | Leave the placement of pool threads on multi-node Linux machines to the OS |
 | The memory budgets | See Memory budgets below |
 
-Other `DISPENSO_*` macros are internal: platform detection, export attributes, and test switches. Don't set them.
+Every other macro dispenso defines or reads is internal and named `DISPENSO_DETAIL_*` (platform detection, export attributes, helpers, test switches, tuning overrides). Don't set or rely on them; they may change in any release.
 
 ### Memory budgets
 

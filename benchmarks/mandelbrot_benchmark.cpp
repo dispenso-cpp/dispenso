@@ -34,7 +34,7 @@
 #include "mandelbrot_common.h"
 #include "thread_benchmark_common.h"
 
-struct DISPENSO_CACHELINE_ALIGNED AlignedSum {
+struct DISPENSO_DETAIL_CACHELINE_ALIGNED AlignedSum {
   uint64_t value{0};
 };
 

@@ -7,24 +7,24 @@
 
 #include <dispenso/detail/thread_state.h>
 
-#if DISPENSO_THREAD_SLOT_BLOCK
+#if DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 #include <pthread.h>
 
 #include <cassert>
 #include <new>
-#endif // DISPENSO_THREAD_SLOT_BLOCK
+#endif // DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 
 namespace dispenso {
 namespace detail {
 
-#if !DISPENSO_THREAD_SLOT_BLOCK
-DISPENSO_THREAD_LOCAL ThreadState g_threadState;
+#if !DISPENSO_DETAIL_THREAD_SLOT_BLOCK
+DISPENSO_DETAIL_THREAD_LOCAL ThreadState g_threadState;
 #else
 #if defined(DISPENSO_SHARED_LIB)
-DISPENSO_SLOT_TLS ThreadSlots g_threadSlots = {};
+DISPENSO_DETAIL_SLOT_TLS ThreadSlots g_threadSlots = {};
 #else
 // Hidden in the static library (see the declaration).
-DISPENSO_MODULE_LOCAL DISPENSO_SLOT_TLS ThreadSlots g_threadSlots = {};
+DISPENSO_DETAIL_MODULE_LOCAL DISPENSO_DETAIL_SLOT_TLS ThreadSlots g_threadSlots = {};
 #endif // DISPENSO_SHARED_LIB
 
 namespace {
@@ -73,7 +73,7 @@ ThreadState* createThreadState() {
   g_threadSlots.state = s;
   return s;
 }
-#endif // !DISPENSO_THREAD_SLOT_BLOCK
+#endif // !DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 
 PerThreadInfo& PerPoolPerThreadInfo::infoImpl() {
   return threadState().info;
@@ -83,11 +83,11 @@ RegionContext& regionContextImpl() {
   return threadState().region;
 }
 
-#if DISPENSO_THREAD_SLOT_BLOCK
+#if DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 JobScratch& jobScratchImpl() {
   return threadState().jobScratch;
 }
-#endif // DISPENSO_THREAD_SLOT_BLOCK
+#endif // DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 
 } // namespace detail
 } // namespace dispenso

@@ -51,19 +51,19 @@ struct SmallBufferGlobals {
 };
 
 template <size_t kChunkSize>
-DISPENSO_DLL_ACCESS SmallBufferGlobals& getSmallBufferGlobals();
+DISPENSO_DETAIL_DLL_ACCESS SmallBufferGlobals& getSmallBufferGlobals();
 
 // The calling thread's header-visible cache entry for a block size (see smallBufferThreadCaches).
 SmallBufferThreadCache& smallBufferThreadCacheEntry(size_t ordinal);
 
-#if DISPENSO_THREAD_SLOT_BLOCK
+#if DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 // The calling thread's cached buffers (room for `capacity`) and count for a block size, kept off
-// TLS (see DISPENSO_SLOT_TLS) and allocated on first use.
+// TLS (see DISPENSO_DETAIL_SLOT_TLS) and allocated on first use.
 std::tuple<char**, size_t&> threadSmallBuffers(size_t ordinal, size_t capacity);
 // The calling thread's queuing data for a block size, null until set; `destroy` runs at thread
 // exit.
 void*& threadSmallBufferQueuing(size_t ordinal, void (*destroy)(void*));
-#endif // DISPENSO_THREAD_SLOT_BLOCK
+#endif // DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 
 /**
  * A class for allocating small chunks of memory quickly.  The class is built on concepts of
@@ -171,24 +171,24 @@ class SmallBufferAllocator {
         : cstore_(cstore),
           buffers_(std::get<0>(buffersAndCount)),
           count_(std::get<1>(buffersAndCount)) {
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
       new (ptokenBuf_) moodycamel::ProducerToken(cstore);
       new (ctokenBuf_) moodycamel::ConsumerToken(cstore);
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
     }
 
     ~PerThreadQueuingData();
 
     void enqueue_bulk(char** buffers, size_t count) {
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
       cstore_.enqueue_bulk(ptoken(), buffers, count);
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
     }
 
     size_t try_dequeue_bulk(char** buffers, size_t count) {
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
       size_t actual = cstore_.try_dequeue_bulk(ctoken(), buffers, count);
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
       return actual;
     }
 
@@ -286,13 +286,13 @@ class SmallBufferAllocator {
   }
 
  private:
-#if !DISPENSO_THREAD_SLOT_BLOCK
-  DISPENSO_DLL_ACCESS static std::tuple<char**, size_t&> buffersAndCount() {
-    static DISPENSO_THREAD_LOCAL char* tlBuffers[kMaxNumTLBuffers];
-    static DISPENSO_THREAD_LOCAL size_t tlCount = 0;
+#if !DISPENSO_DETAIL_THREAD_SLOT_BLOCK
+  DISPENSO_DETAIL_DLL_ACCESS static std::tuple<char**, size_t&> buffersAndCount() {
+    static DISPENSO_DETAIL_THREAD_LOCAL char* tlBuffers[kMaxNumTLBuffers];
+    static DISPENSO_DETAIL_THREAD_LOCAL size_t tlCount = 0;
     return {tlBuffers, tlCount};
   };
-  DISPENSO_DLL_ACCESS static PerThreadQueuingData& getThreadQueuingData() {
+  DISPENSO_DETAIL_DLL_ACCESS static PerThreadQueuingData& getThreadQueuingData() {
     static thread_local PerThreadQueuingData data(
         getSmallBufferGlobals<kChunkSize>().centralStore, buffersAndCount());
     return data;
@@ -306,12 +306,12 @@ class SmallBufferAllocator {
   }
   static PerThreadQueuingData& getThreadQueuingData() {
     void*& p = threadSmallBufferQueuing(getOrdinal(kChunkSize), &destroyThreadQueuingData);
-    if (DISPENSO_EXPECT(p == nullptr, false)) {
+    if (DISPENSO_DETAIL_EXPECT(p == nullptr, false)) {
       p = new PerThreadQueuingData(getSmallBufferGlobals<kChunkSize>().centralStore, buffersAndCount());
     }
     return *static_cast<PerThreadQueuingData*>(p);
   }
-#endif // !DISPENSO_THREAD_SLOT_BLOCK
+#endif // !DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 };
 
 } // namespace detail

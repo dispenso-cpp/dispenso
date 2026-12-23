@@ -117,14 +117,14 @@ struct ItemTag {
 };
 
 inline int32_t& tlItemTag() {
-  static DISPENSO_THREAD_LOCAL int32_t t = -1;
+  static DISPENSO_DETAIL_THREAD_LOCAL int32_t t = -1;
   return t;
 }
 
 // How far a participant looks for queued items beyond its own lane: 0 own lane, 1 lanes sharing
 // its L3, 2 its NUMA node, 3 everywhere. Set by participants from how long they have found nothing.
 inline int& tlStealLevel() {
-  static DISPENSO_THREAD_LOCAL int s = 0;
+  static DISPENSO_DETAIL_THREAD_LOCAL int s = 0;
   return s;
 }
 
@@ -379,7 +379,7 @@ class LaneRing {
 
  private:
   static constexpr uint64_t kMask = kCapacity - 1;
-  struct DISPENSO_CACHELINE_ALIGNED Slot {
+  struct DISPENSO_DETAIL_CACHELINE_ALIGNED Slot {
     LaneItem<In> item;
     std::atomic<uint64_t> seq;
   };
@@ -430,7 +430,7 @@ struct StageGate {
   using Ring = LaneRing<In, kLaneCapacity>;
   // A lane's ring is made on its first item: most lanes of a pipeline never see one (a gate has a
   // lane per leaf, and carried items skip the queues).
-  struct DISPENSO_INTERFERENCE_ALIGNED Lane {
+  struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED Lane {
     std::atomic<ssize_t> queued{0};
     std::atomic<Ring*> ring{nullptr};
     ~Lane() {
@@ -449,7 +449,7 @@ struct StageGate {
       return *q;
     }
   };
-  struct DISPENSO_INTERFERENCE_ALIGNED NodeCount {
+  struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED NodeCount {
     std::atomic<ssize_t> queued{0};
   };
 
@@ -906,7 +906,7 @@ struct StageNode<In, S, S2, Rest...> {
   // average of what carrying costs (gate.downNs), which tells a holder whether to carry or hand
   // off.
   void carryTimed(PipelineRun& run, std::optional<Out>& out) {
-    static DISPENSO_THREAD_LOCAL uint32_t sample = 0;
+    static DISPENSO_DETAIL_THREAD_LOCAL uint32_t sample = 0;
     if ((++sample & 7) != 0) {
       next.push(run, std::move(out.value()));
       return;
@@ -1037,7 +1037,7 @@ class PipelineJob {
             run_.tasks,
             static_cast<size_t>(participants - 1),
             [this](size_t i) {
-              DISPENSO_FAULT_POINT("pipeline_start", i);
+              DISPENSO_DETAIL_FAULT_POINT("pipeline_start", i);
               return [this]() { participate(false); };
             },
             kDefaultPoolRecursiveLoadFactor);

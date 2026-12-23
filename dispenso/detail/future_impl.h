@@ -202,12 +202,12 @@ class FutureImplBase : private FutureImplResultMember<Result> {
   }
 
   void decRefCountMaybeDestroy() {
-    DISPENSO_TSAN_ANNOTATE_HAPPENS_BEFORE(&refCount_);
+    DISPENSO_DETAIL_TSAN_ANNOTATE_HAPPENS_BEFORE(&refCount_);
     if (refCount_.fetch_sub(1, std::memory_order_release) == 1) {
       // Every other owner's writes (each released its reference above) must be visible before the
       // state is destroyed: the release decrements pair with this fence, as in shared_ptr.
       std::atomic_thread_fence(std::memory_order_acquire);
-      DISPENSO_TSAN_ANNOTATE_HAPPENS_AFTER(&refCount_);
+      DISPENSO_DETAIL_TSAN_ANNOTATE_HAPPENS_AFTER(&refCount_);
       dealloc();
     }
   }
@@ -336,7 +336,7 @@ class FutureImplBase : private FutureImplResultMember<Result> {
 #if defined(__cpp_exceptions)
       try {
 #endif // __cpp_exceptions
-        DISPENSO_FAULT_POINT("then_schedule", size_t{0});
+        DISPENSO_DETAIL_FAULT_POINT("then_schedule", size_t{0});
         if ((asyncPolicy & std::launch::async) == std::launch::async) {
           sched.schedule(impl->makeOnceFunction(), ForceQueuingTag());
         } else {
@@ -357,7 +357,7 @@ class FutureImplBase : private FutureImplResultMember<Result> {
 #if defined(__cpp_exceptions)
     try {
 #endif // __cpp_exceptions
-      DISPENSO_FAULT_POINT("then_link", size_t{0});
+      DISPENSO_DETAIL_FAULT_POINT("then_link", size_t{0});
       buffer = allocSmallBuffer<kImplSize>();
 #if defined(__cpp_exceptions)
     } catch (...) {

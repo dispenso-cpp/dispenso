@@ -122,9 +122,9 @@ class TaskSet : public TaskSetBase {
    * in <code>wait</code>.
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedule(F&& f) {
-    if (DISPENSO_EXPECT(canceled(), false)) {
+    if (DISPENSO_DETAIL_EXPECT(canceled(), false)) {
       return;
     }
     if (outstandingOver(taskSetLoadFactor_)) {
@@ -153,7 +153,7 @@ class TaskSet : public TaskSetBase {
    * from the set is rethrown in <code>wait</code>.
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedule(F&& f, ForceQueuingTag fq) {
     publishTask<true>(
         std::forward<F>(f), [&](auto&& task) { pool_.schedule(token(), std::move(task), fq); });
@@ -229,7 +229,7 @@ class TaskSet : public TaskSetBase {
    * returning, and <code>false</code> otherwise.  This includes returning false if the TaskSet was
    * canceled.
    **/
-  DISPENSO_DLL_ACCESS bool tryWait(size_t maxToExecute);
+  DISPENSO_DETAIL_DLL_ACCESS bool tryWait(size_t maxToExecute);
 
   /**
    * Set the TaskSet to canceled state.  No unexecuted tasks will execute once this is set.
@@ -267,10 +267,10 @@ class TaskSet : public TaskSetBase {
   }
 
  private:
-  DISPENSO_DLL_ACCESS moodycamel::ProducerToken makeToken(
+  DISPENSO_DETAIL_DLL_ACCESS moodycamel::ProducerToken makeToken(
       moodycamel::ConcurrentQueue<OnceFunction>& pool);
 
-  DISPENSO_DLL_ACCESS bool waitSlow();
+  DISPENSO_DETAIL_DLL_ACCESS bool waitSlow();
 
   // On a pool thread, pushes f onto the thread's deque in the pool's shared work-stealing job (or
   // runs it inline once 16 of the thread's pushes are still waiting there), instead of the pool's
@@ -374,7 +374,7 @@ class TaskSet : public TaskSetBase {
   // fork-join job (a blocking static parallel_for) never queues anything.
   moodycamel::ProducerToken& token() {
     detail::TaskSetOwnerState& own = owner();
-    if (DISPENSO_EXPECT(!own.hasToken, false)) {
+    if (DISPENSO_DETAIL_EXPECT(!own.hasToken, false)) {
       new (own.tokenStorage) moodycamel::ProducerToken(makeToken(pool_.work_));
       own.hasToken = true;
     }
@@ -466,7 +466,7 @@ class ConcurrentTaskSet : public TaskSetBase {
    * in <code>wait</code>.
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedule(
       F&& f,
       bool skipRecheck = false,
@@ -497,7 +497,7 @@ class ConcurrentTaskSet : public TaskSetBase {
     // 3. Pool global: non-recursive callers inline at the loose poolLoadFactor_
     // After this check, use ForceQueuingTag to skip the redundant check
     // in ThreadPool::schedule.
-    if (outstandingOver(taskSetLoadFactor_) && DISPENSO_EXPECT(!canceled(), true) &&
+    if (outstandingOver(taskSetLoadFactor_) && DISPENSO_DETAIL_EXPECT(!canceled(), true) &&
         detail::PerPoolPerThreadInfo::canInlineSchedule()) {
       detail::InlineDepthGuard depthGuard;
       f();
@@ -539,7 +539,7 @@ class ConcurrentTaskSet : public TaskSetBase {
    * from the set is rethrown in <code>wait</code>.
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedule(F&& f, ForceQueuingTag fq) {
     if (cost_ == TaskCost::kHeavy) {
       publishQueued(
@@ -626,7 +626,7 @@ class ConcurrentTaskSet : public TaskSetBase {
    * @return <code>true</code> if all currently scheduled functors have been completed prior to
    * returning, and <code>false</code> otherwise (including canceled cases).
    **/
-  DISPENSO_DLL_ACCESS bool tryWait(size_t maxToExecute);
+  DISPENSO_DETAIL_DLL_ACCESS bool tryWait(size_t maxToExecute);
 
   /**
    * Set the ConcurrentTaskSet to canceled state.  No unexecuted tasks will execute once this is
@@ -663,7 +663,7 @@ class ConcurrentTaskSet : public TaskSetBase {
   }
 
  private:
-  DISPENSO_DLL_ACCESS bool waitSlow();
+  DISPENSO_DETAIL_DLL_ACCESS bool waitSlow();
 
   bool tryExecuteNext() {
     return pool_.tryExecuteNext();
@@ -688,7 +688,7 @@ class ConcurrentTaskSet : public TaskSetBase {
   template <typename F>
   bool spawnLocal(F& f) {
     const int32_t ring = detail::PerPoolPerThreadInfo::ringIndex(&pool_);
-    if (ring < 0 || DISPENSO_EXPECT(canceled(), false)) {
+    if (ring < 0 || DISPENSO_DETAIL_EXPECT(canceled(), false)) {
       return false;
     }
     detail::WsJob* ws = wsJob();
@@ -802,7 +802,7 @@ class ConcurrentTaskSet : public TaskSetBase {
   // Runs what this thread pushed to the set's deque, newest first. Inline, so the per-task indirect
   // call is made from the module the tasks are compiled in: from inside a shared library each one
   // mispredicted (twice the branch misses of a static build).
-  DISPENSO_INLINE void drainOwn() {
+  DISPENSO_DETAIL_INLINE void drainOwn() {
     detail::PerThreadInfo& info = detail::PerPoolPerThreadInfo::current();
     // A task run from the drain drains nothing more of the same set; the outer loop does.
     if (info.drainingSet == this) {
@@ -820,20 +820,20 @@ class ConcurrentTaskSet : public TaskSetBase {
     }
     info.drainingSet = saved;
   }
-  DISPENSO_DLL_ACCESS void armToken(detail::WsJob* ws);
-  DISPENSO_DLL_ACCESS void runToken(detail::WsJob* ws);
+  DISPENSO_DETAIL_DLL_ACCESS void armToken(detail::WsJob* ws);
+  DISPENSO_DETAIL_DLL_ACCESS void runToken(detail::WsJob* ws);
   // Runs tasks from the deques (own first) until none is found; for waiters. Other threads' deques
   // holding fewer than minSize tasks are left to their owners.
-  DISPENSO_DLL_ACCESS bool helpFromDeques(size_t minSize = 1);
+  DISPENSO_DETAIL_DLL_ACCESS bool helpFromDeques(size_t minSize = 1);
 
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedulePlaced(
       F&& f,
       bool skipRecheck = false,
       float poolRecursiveLoadFactor = kDefaultPoolRecursiveLoadFactor) {
     ssize_t placedThreshold = std::max(pool_.numThreads() + 1, taskSetLoadFactor_ / 2);
-    if (outstandingOver(placedThreshold) && DISPENSO_EXPECT(!canceled(), true) &&
+    if (outstandingOver(placedThreshold) && DISPENSO_DETAIL_EXPECT(!canceled(), true) &&
         detail::PerPoolPerThreadInfo::canInlineSchedule()) {
       detail::InlineDepthGuard depthGuard;
       f();
@@ -862,7 +862,7 @@ class ConcurrentTaskSet : public TaskSetBase {
   }
 
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedulePlaced(F&& f, ForceQueuingTag) {
     publishQueued(std::forward<F>(f), [&](auto&& task) {
       pool_.schedulePlaced(std::move(task), ForceQueuingTag());

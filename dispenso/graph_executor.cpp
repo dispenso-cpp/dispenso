@@ -242,43 +242,46 @@ void ForwardPropagator::propagateIncompleteStateBidirectionally<BiPropNode>() {
   }
 }
 
-template DISPENSO_DLL_ACCESS void SingleThreadExecutor::operator()<Graph>(const Graph&);
-template DISPENSO_DLL_ACCESS void SingleThreadExecutor::operator()<BiPropGraph>(const BiPropGraph&);
+template DISPENSO_DETAIL_DLL_ACCESS void SingleThreadExecutor::operator()<Graph>(const Graph&);
+template DISPENSO_DETAIL_DLL_ACCESS void SingleThreadExecutor::operator()<BiPropGraph>(
+    const BiPropGraph&);
 
-template DISPENSO_DLL_ACCESS void ParallelForExecutor::operator()<TaskSet, Graph>(
+template DISPENSO_DETAIL_DLL_ACCESS void ParallelForExecutor::operator()<TaskSet, Graph>(
     TaskSet&,
     const Graph&);
-template DISPENSO_DLL_ACCESS void ParallelForExecutor::operator()<TaskSet, BiPropGraph>(
+template DISPENSO_DETAIL_DLL_ACCESS void ParallelForExecutor::operator()<TaskSet, BiPropGraph>(
     TaskSet&,
     const BiPropGraph&);
-template DISPENSO_DLL_ACCESS void ParallelForExecutor::operator()<ConcurrentTaskSet, Graph>(
+template DISPENSO_DETAIL_DLL_ACCESS void ParallelForExecutor::operator()<ConcurrentTaskSet, Graph>(
     ConcurrentTaskSet& tasks,
     const Graph& graph);
-template DISPENSO_DLL_ACCESS void ParallelForExecutor::operator()<ConcurrentTaskSet, BiPropGraph>(
+template DISPENSO_DETAIL_DLL_ACCESS void
+ParallelForExecutor::operator()<ConcurrentTaskSet, BiPropGraph>(
     ConcurrentTaskSet& tasks,
     const BiPropGraph& graph);
 
-template DISPENSO_DLL_ACCESS void ConcurrentTaskSetExecutor::operator()<Graph>(
+template DISPENSO_DETAIL_DLL_ACCESS void ConcurrentTaskSetExecutor::operator()<Graph>(
     dispenso::ConcurrentTaskSet& tasks,
     const Graph& graph,
     bool wait,
     float poolRecursiveLoadFactor);
-template DISPENSO_DLL_ACCESS void ConcurrentTaskSetExecutor::operator()<BiPropGraph>(
+template DISPENSO_DETAIL_DLL_ACCESS void ConcurrentTaskSetExecutor::operator()<BiPropGraph>(
     dispenso::ConcurrentTaskSet& tasks,
     const BiPropGraph& graph,
     bool wait,
     float poolRecursiveLoadFactor);
 
-template DISPENSO_DLL_ACCESS void JobRegionExecutor::operator()<Graph>(
+template DISPENSO_DETAIL_DLL_ACCESS void JobRegionExecutor::operator()<Graph>(
     ThreadPool& pool,
     const Graph& graph);
-template DISPENSO_DLL_ACCESS void JobRegionExecutor::operator()<BiPropGraph>(
+template DISPENSO_DETAIL_DLL_ACCESS void JobRegionExecutor::operator()<BiPropGraph>(
     ThreadPool& pool,
     const BiPropGraph& graph);
 
-template DISPENSO_DLL_ACCESS void setAllNodesIncomplete<Graph>(const Graph&);
-template DISPENSO_DLL_ACCESS void setAllNodesIncomplete<BiPropGraph>(const BiPropGraph&);
-template DISPENSO_DLL_ACCESS void ForwardPropagator::operator()<Graph>(const Graph&);
-template DISPENSO_DLL_ACCESS void ForwardPropagator::operator()<BiPropGraph>(const BiPropGraph&);
+template DISPENSO_DETAIL_DLL_ACCESS void setAllNodesIncomplete<Graph>(const Graph&);
+template DISPENSO_DETAIL_DLL_ACCESS void setAllNodesIncomplete<BiPropGraph>(const BiPropGraph&);
+template DISPENSO_DETAIL_DLL_ACCESS void ForwardPropagator::operator()<Graph>(const Graph&);
+template DISPENSO_DETAIL_DLL_ACCESS void ForwardPropagator::operator()<BiPropGraph>(
+    const BiPropGraph&);
 
 } // namespace dispenso

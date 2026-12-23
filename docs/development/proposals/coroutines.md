@@ -13,7 +13,7 @@ coroutine machinery to C++14/C++17.
 
 ```cpp
 #if defined(__cpp_impl_coroutine) && __cpp_impl_coroutine >= 201902L
-#define DISPENSO_HAS_COROUTINES 1
+#define DISPENSO_DETAIL_HAS_COROUTINES 1
 #include <coroutine>
 #endif
 ```

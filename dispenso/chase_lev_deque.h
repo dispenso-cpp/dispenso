@@ -96,13 +96,13 @@ namespace dispenso {
  * @endcode
  */
 template <typename T, size_t Capacity = 32>
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
   requires std::is_trivially_copyable_v<T>
 #endif
 class ChaseLevDeque {
   static_assert(Capacity >= 1, "ChaseLevDeque capacity must be at least 1");
   static_assert((Capacity & (Capacity - 1)) == 0, "ChaseLevDeque capacity must be a power of two");
-#if !DISPENSO_HAS_CONCEPTS
+#if !DISPENSO_DETAIL_HAS_CONCEPTS
   static_assert(
       std::is_trivially_copyable<T>::value,
       "ChaseLevDeque requires a trivially copyable element type. "

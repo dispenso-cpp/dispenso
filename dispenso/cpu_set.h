@@ -33,10 +33,10 @@
 #include <dispenso/platform.h>
 
 #if defined(__linux__) || defined(__FreeBSD__)
-#define DISPENSO_CPUSET_LINUXY
+#define DISPENSO_DETAIL_CPUSET_LINUXY
 #endif // linuxy
 
-#if defined(DISPENSO_CPUSET_LINUXY)
+#if defined(DISPENSO_DETAIL_CPUSET_LINUXY)
 #include <pthread.h>
 #include <sched.h>
 #if defined(__FreeBSD__)
@@ -45,7 +45,7 @@
 #include <sys/param.h>
 #endif
 #elif defined(_WIN32)
-#define DISPENSO_CPUSET_WINDOWS
+#define DISPENSO_DETAIL_CPUSET_WINDOWS
 #endif // supported os
 
 // Note: Windows uses SetThreadGroupAffinity for binding and
@@ -62,7 +62,7 @@
 namespace dispenso {
 
 namespace detail {
-#if defined(DISPENSO_CPUSET_LINUXY)
+#if defined(DISPENSO_DETAIL_CPUSET_LINUXY)
 // The native affinity-set type: cpu_set_t on Linux, cpuset_t on FreeBSD. Aliased
 // in detail rather than as a global `typedef cpuset_t cpu_set_t` so that
 // including this header does not inject a cpu_set_t name into every translation
@@ -72,7 +72,7 @@ using CpuSetNative = ::cpuset_t;
 #else
 using CpuSetNative = ::cpu_set_t;
 #endif
-#endif // DISPENSO_CPUSET_LINUXY
+#endif // DISPENSO_DETAIL_CPUSET_LINUXY
 } // namespace detail
 
 /**
@@ -153,50 +153,50 @@ class CpuSet {
   /**
    * @brief Constructs an empty CPU set.
    */
-  DISPENSO_DLL_ACCESS CpuSet();
+  DISPENSO_DETAIL_DLL_ACCESS CpuSet();
 
   /**
    * @brief Removes all CPUs from the set.
    */
-  DISPENSO_DLL_ACCESS void clear();
+  DISPENSO_DETAIL_DLL_ACCESS void clear();
 
   /**
    * @brief Adds a single CPU to the set.
    * @param hardwareThread The CPU ID to add.
    */
-  DISPENSO_DLL_ACCESS void add(int32_t hardwareThread);
+  DISPENSO_DETAIL_DLL_ACCESS void add(int32_t hardwareThread);
 
   /**
    * @brief Adds a range of CPUs to the set.
    * @param start First CPU ID (inclusive).
    * @param end One past the last CPU ID (exclusive).
    */
-  DISPENSO_DLL_ACCESS void addRange(int32_t start, int32_t end);
+  DISPENSO_DETAIL_DLL_ACCESS void addRange(int32_t start, int32_t end);
 
   /**
    * @brief Removes a single CPU from the set.
    * @param hardwareThread The CPU ID to remove.
    */
-  DISPENSO_DLL_ACCESS void remove(int32_t hardwareThread);
+  DISPENSO_DETAIL_DLL_ACCESS void remove(int32_t hardwareThread);
 
   /**
    * @brief Removes a range of CPUs from the set.
    * @param start First CPU ID (inclusive).
    * @param end One past the last CPU ID (exclusive).
    */
-  DISPENSO_DLL_ACCESS void removeRange(int32_t start, int32_t end);
+  DISPENSO_DETAIL_DLL_ACCESS void removeRange(int32_t start, int32_t end);
 
   /**
    * @brief Tests whether a CPU is in the set.
    * @param hardwareThread The CPU ID to test.
    * @return true if the CPU is in the set.
    */
-  DISPENSO_DLL_ACCESS bool contains(int32_t hardwareThread) const;
+  DISPENSO_DETAIL_DLL_ACCESS bool contains(int32_t hardwareThread) const;
 
   /**
    * @brief Returns the number of CPUs in the set.
    */
-  DISPENSO_DLL_ACCESS int32_t count() const;
+  DISPENSO_DETAIL_DLL_ACCESS int32_t count() const;
 
   /**
    * @brief Binds the calling thread to the CPUs in this set.
@@ -210,7 +210,7 @@ class CpuSet {
    *
    * @return true if binding succeeded, false on failure or unsupported platform.
    */
-  DISPENSO_DLL_ACCESS bool bindCurrentThread() const;
+  DISPENSO_DETAIL_DLL_ACCESS bool bindCurrentThread() const;
 
   /**
    * @brief Returns the total number of NUMA nodes detected.
@@ -218,7 +218,7 @@ class CpuSet {
    * Always returns at least 1 (single-node fallback when detection fails
    * or the platform has no NUMA).
    */
-  DISPENSO_DLL_ACCESS static int32_t totalNumaNodes();
+  DISPENSO_DETAIL_DLL_ACCESS static int32_t totalNumaNodes();
 
   /**
    * @brief Returns the CPU ID of the calling thread's current core.
@@ -232,7 +232,7 @@ class CpuSet {
    *       (the OS may migrate the thread). Useful as a hint for scheduling
    *       decisions, not as a hard guarantee.
    */
-  DISPENSO_DLL_ACCESS static int32_t currentHardwareThread();
+  DISPENSO_DETAIL_DLL_ACCESS static int32_t currentHardwareThread();
 
   /**
    * @brief Approximate CPU ID for the calling thread, refreshed periodically.
@@ -265,7 +265,7 @@ class CpuSet {
    * it is a syscall or unavailable (e.g. FreeBSD, Linux without rseq), where callers should use
    * the cached currentHardwareThreadApprox() and refresh it with proactiveTryCacheCpuId().
    */
-  DISPENSO_DLL_ACCESS static bool cpuQueryIsCheap();
+  DISPENSO_DETAIL_DLL_ACCESS static bool cpuQueryIsCheap();
 
   /**
    * @brief Refreshes the cached CPU ID behind currentHardwareThreadApprox() where querying it is
@@ -289,29 +289,29 @@ class CpuSet {
    * On Linux with rseq (kernel 6.3+), a plain read of the kernel-maintained node ID; otherwise
    * numaNodeOf(currentHardwareThreadApprox()). Returns 0 when the CPU is unknown.
    */
-  DISPENSO_DLL_ACCESS static int32_t currentNumaNode();
+  DISPENSO_DETAIL_DLL_ACCESS static int32_t currentNumaNode();
 
   /**
    * @brief Returns the index (into node()) of the NUMA node containing `cpu`, or -1.
    */
-  DISPENSO_DLL_ACCESS static int32_t numaNodeOf(int32_t cpu);
+  DISPENSO_DETAIL_DLL_ACCESS static int32_t numaNodeOf(int32_t cpu);
 
   /**
    * @brief Returns the index into l2CacheGroups() of the group containing `cpu`, or -1.
    */
-  DISPENSO_DLL_ACCESS static int32_t l2GroupOf(int32_t cpu);
+  DISPENSO_DETAIL_DLL_ACCESS static int32_t l2GroupOf(int32_t cpu);
 
   /**
    * @brief Returns the index into l3CacheGroups() of the group containing `cpu`, or -1.
    */
-  DISPENSO_DLL_ACCESS static int32_t l3GroupOf(int32_t cpu);
+  DISPENSO_DETAIL_DLL_ACCESS static int32_t l3GroupOf(int32_t cpu);
 
   /**
    * @brief Returns the CPU set for a specific NUMA node.
    * @param numaNode The NUMA node index (0 to totalNumaNodes()-1).
    * @return A reference to the cached CpuSet for that node.
    */
-  DISPENSO_DLL_ACCESS static const CpuSet& node(int32_t numaNode);
+  DISPENSO_DETAIL_DLL_ACCESS static const CpuSet& node(int32_t numaNode);
 
   /**
    * @brief Returns a CPU set containing all online CPUs.
@@ -320,7 +320,7 @@ class CpuSet {
    * handles non-contiguous CPU ID ranges). Falls back to
    * [0, hardware_concurrency()) on unsupported platforms.
    */
-  DISPENSO_DLL_ACCESS static const CpuSet& all();
+  DISPENSO_DETAIL_DLL_ACCESS static const CpuSet& all();
 
   /**
    * @brief Returns the number of hardware threads available to this process.
@@ -333,7 +333,7 @@ class CpuSet {
    * reflect process-level restrictions).
    * On other platforms, falls back to std::thread::hardware_concurrency().
    */
-  DISPENSO_DLL_ACCESS static int32_t availableCount();
+  DISPENSO_DETAIL_DLL_ACCESS static int32_t availableCount();
 
   /**
    * @brief Returns the L2 cache sharing groups.
@@ -347,7 +347,7 @@ class CpuSet {
    * @return A reference to the cached vector of L2 groups. Empty if
    *         detection is not supported on the current platform.
    */
-  DISPENSO_DLL_ACCESS static const std::vector<CacheGroup>& l2CacheGroups();
+  DISPENSO_DETAIL_DLL_ACCESS static const std::vector<CacheGroup>& l2CacheGroups();
 
   /**
    * @brief Returns the L3 cache sharing groups.
@@ -361,7 +361,7 @@ class CpuSet {
    * @return A reference to the cached vector of L3 groups. Empty if
    *         detection is not supported on the current platform.
    */
-  DISPENSO_DLL_ACCESS static const std::vector<CacheGroup>& l3CacheGroups();
+  DISPENSO_DETAIL_DLL_ACCESS static const std::vector<CacheGroup>& l3CacheGroups();
 
   /**
    * @brief Returns the sharing groups of the data or unified cache at `level` (1 to 4).
@@ -375,7 +375,7 @@ class CpuSet {
    * @return A reference to the cached vector of groups. Empty for other levels, for a level the
    *         machine does not have, or if detection is not supported on the current platform.
    */
-  DISPENSO_DLL_ACCESS static const std::vector<CacheGroup>& cacheGroups(int level);
+  DISPENSO_DETAIL_DLL_ACCESS static const std::vector<CacheGroup>& cacheGroups(int level);
 
   /**
    * @brief Builds scheduling thread groups from cache topology.
@@ -405,21 +405,21 @@ class CpuSet {
    * // groups.size() == 24, each with 8 CPUs (4 cores)
    * @endcode
    */
-  DISPENSO_DLL_ACCESS static std::vector<ThreadGroup> buildThreadGroups(
+  DISPENSO_DETAIL_DLL_ACCESS static std::vector<ThreadGroup> buildThreadGroups(
       int32_t maxGroupSize = kDefaultMaxGroupSize);
 
  private:
   // The calling thread's cached CPU ID for currentHardwareThreadApprox().
   static int32_t& approxCpu() {
-    static DISPENSO_THREAD_LOCAL int32_t cpu = -1;
+    static DISPENSO_DETAIL_THREAD_LOCAL int32_t cpu = -1;
     return cpu;
   }
   static uint32_t& approxCounter() {
-    static DISPENSO_THREAD_LOCAL uint32_t counter = 0;
+    static DISPENSO_DETAIL_THREAD_LOCAL uint32_t counter = 0;
     return counter;
   }
 
-#if defined(DISPENSO_CPUSET_LINUXY)
+#if defined(DISPENSO_DETAIL_CPUSET_LINUXY)
   detail::CpuSetNative set_;
 #else
   // Portable bitset supporting up to kMaxCpus logical processors.
@@ -460,7 +460,7 @@ namespace detail {
  *
  * This is an internal helper exposed for testing.
  */
-DISPENSO_DLL_ACCESS CpuSet parseLinuxCpuList(const char* input);
+DISPENSO_DETAIL_DLL_ACCESS CpuSet parseLinuxCpuList(const char* input);
 
 /**
  * @brief Parses FreeBSD's kern.sched.topology_spec XML into the cache sharing
@@ -468,7 +468,7 @@ DISPENSO_DLL_ACCESS CpuSet parseLinuxCpuList(const char* input);
  *
  * Pure string parsing with no platform APIs; exposed for testing.
  */
-DISPENSO_DLL_ACCESS std::vector<CacheGroup> parseCacheGroupsFromTopologySpec(
+DISPENSO_DETAIL_DLL_ACCESS std::vector<CacheGroup> parseCacheGroupsFromTopologySpec(
     const std::string& xml,
     int cacheIndex);
 
@@ -479,7 +479,7 @@ DISPENSO_DLL_ACCESS std::vector<CacheGroup> parseCacheGroupsFromTopologySpec(
  * exercised on synthetic topologies where real hardware topology is unavailable
  * (e.g. CI sandboxes).
  */
-DISPENSO_DLL_ACCESS std::vector<ThreadGroup> buildGroupsFromCacheTopology(
+DISPENSO_DETAIL_DLL_ACCESS std::vector<ThreadGroup> buildGroupsFromCacheTopology(
     const std::vector<CacheGroup>& l2Groups,
     const std::vector<CacheGroup>& l3Groups,
     int32_t maxGroupSize);

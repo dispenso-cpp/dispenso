@@ -29,6 +29,6 @@ namespace dispenso {
  * @note If thread ID is needed for cross-process synchronization, one must fall back on
  * system-specific thread IDs.
  **/
-DISPENSO_DLL_ACCESS uint64_t threadId();
+DISPENSO_DETAIL_DLL_ACCESS uint64_t threadId();
 
 } // namespace dispenso

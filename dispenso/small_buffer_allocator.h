@@ -36,8 +36,8 @@ constexpr size_t kMaxSmallBufferSize = 256;
 
 namespace detail {
 
-DISPENSO_DLL_ACCESS char* allocSmallBufferImpl(size_t ordinal);
-DISPENSO_DLL_ACCESS void deallocSmallBufferImpl(size_t ordinal, void* buf);
+DISPENSO_DETAIL_DLL_ACCESS char* allocSmallBufferImpl(size_t ordinal);
+DISPENSO_DETAIL_DLL_ACCESS void deallocSmallBufferImpl(size_t ordinal, void* buf);
 
 constexpr size_t kNumSmallBufferOrdinals = 7; // block sizes 4, 8, ..., 256
 
@@ -57,19 +57,19 @@ struct SmallBufferThreadCaches {
 };
 
 // The calling thread's caches (set up on the thread's first call).
-DISPENSO_DLL_ACCESS SmallBufferThreadCaches* smallBufferThreadCachesImpl();
+DISPENSO_DETAIL_DLL_ACCESS SmallBufferThreadCaches* smallBufferThreadCachesImpl();
 
 // Through this module's slot (see ModuleSlot).
 inline SmallBufferThreadCaches* smallBufferThreadCaches() {
   SmallBufferThreadCaches* c = ModuleSlot<SmallBufferThreadCaches>::get();
-  if (DISPENSO_EXPECT(c == nullptr, false)) {
+  if (DISPENSO_DETAIL_EXPECT(c == nullptr, false)) {
     c = smallBufferThreadCachesImpl();
     ModuleSlot<SmallBufferThreadCaches>::get() = c;
   }
   return c;
 }
 
-DISPENSO_DLL_ACCESS size_t approxBytesAllocatedSmallBufferImpl(size_t ordinal);
+DISPENSO_DETAIL_DLL_ACCESS size_t approxBytesAllocatedSmallBufferImpl(size_t ordinal);
 
 // This has the effect of selecting actual block sizes starting with 4 bytes.  Smaller requests
 // (e.g. 1 byte, 2 bytes) will still utilize 4-byte blocks.  Choice of 4 bytes as the smallest
@@ -95,7 +95,7 @@ inline std::enable_if_t<(kBlockSize <= kMaxSmallBufferSize), char*> allocSmallOr
   constexpr size_t kOrdinal = getOrdinal(kBlockSize);
   SmallBufferThreadCache& cache = smallBufferThreadCaches()->bySize[kOrdinal];
   size_t n = *cache.count;
-  if (DISPENSO_EXPECT(n > 0, true)) {
+  if (DISPENSO_DETAIL_EXPECT(n > 0, true)) {
     *cache.count = n - 1;
     return cache.buffers[n - 1];
   }
@@ -113,7 +113,7 @@ inline std::enable_if_t<(kBlockSize <= kMaxSmallBufferSize), void> deallocSmallO
   SmallBufferThreadCache& cache = smallBufferThreadCaches()->bySize[kOrdinal];
   size_t n = *cache.count;
   // Leave the push that fills the cache to the library, which then flushes part of it.
-  if (DISPENSO_EXPECT(n + 1 < cache.limit, true)) {
+  if (DISPENSO_DETAIL_EXPECT(n + 1 < cache.limit, true)) {
     cache.buffers[n] = static_cast<char*>(buf);
     *cache.count = n + 1;
     return;

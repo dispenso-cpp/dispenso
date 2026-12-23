@@ -23,7 +23,7 @@
 #elif defined(__unix__) || defined(__APPLE__)
 #include <sys/mman.h>
 #include <unistd.h>
-#define DISPENSO_HAS_MMAP 1
+#define DISPENSO_DETAIL_HAS_MMAP 1
 #endif
 
 namespace dispenso {
@@ -39,7 +39,7 @@ size_t osPageSize() {
     SYSTEM_INFO info;
     GetSystemInfo(&info);
     p = static_cast<size_t>(info.dwPageSize);
-#elif defined(DISPENSO_HAS_MMAP)
+#elif defined(DISPENSO_DETAIL_HAS_MMAP)
     long s = sysconf(_SC_PAGESIZE);
     p = s > 0 ? static_cast<size_t>(s) : 0;
 #endif
@@ -52,7 +52,7 @@ size_t osPageSize() {
 // alignment and rounding are the block's. Larger pages would round small runs up to a page, and
 // smaller ones would not align to a block; the heap serves those.
 bool mapsBlocks() {
-#if defined(_WIN32) || defined(DISPENSO_HAS_MMAP)
+#if defined(_WIN32) || defined(DISPENSO_DETAIL_HAS_MMAP)
   static const bool maps = osPageSize() == kIsolationBytes;
   return maps;
 #else
@@ -71,7 +71,7 @@ IsolatedBlock::IsolatedBlock(size_t minBytes) {
   if (mapsBlocks()) {
 #if defined(_WIN32)
     mem = VirtualAlloc(nullptr, bytes, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-#elif defined(DISPENSO_HAS_MMAP)
+#elif defined(DISPENSO_DETAIL_HAS_MMAP)
     mem = mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (mem == MAP_FAILED) {
       mem = nullptr;
@@ -95,7 +95,7 @@ void* mapBytes(size_t bytes) {
   }
 #if defined(_WIN32)
   return VirtualAlloc(nullptr, bytes, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-#elif defined(DISPENSO_HAS_MMAP)
+#elif defined(DISPENSO_DETAIL_HAS_MMAP)
   void* mem = mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
   return mem == MAP_FAILED ? nullptr : mem;
 #else
@@ -112,7 +112,7 @@ void unmapBytes(void* mem, size_t bytes) {
 #if defined(_WIN32)
   (void)bytes;
   VirtualFree(mem, 0, MEM_RELEASE);
-#elif defined(DISPENSO_HAS_MMAP)
+#elif defined(DISPENSO_DETAIL_HAS_MMAP)
   munmap(mem, bytes);
 #else
   (void)mem;
@@ -162,7 +162,7 @@ struct SlotTable {
 };
 constexpr SlotTable kSlots{};
 
-struct DISPENSO_INTERFERENCE_ALIGNED SlotHead {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED SlotHead {
   std::atomic<bool> locked{false};
   size_t count = 0;
 };
@@ -260,7 +260,7 @@ IsolatedBlock::~IsolatedBlock() {
   }
 #if defined(_WIN32)
   VirtualFree(data_, 0, MEM_RELEASE);
-#elif defined(DISPENSO_HAS_MMAP)
+#elif defined(DISPENSO_DETAIL_HAS_MMAP)
   munmap(data_, size_);
 #endif
 }

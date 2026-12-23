@@ -28,12 +28,12 @@
 // transition, makes tv_sec 64 bits. Passing that timespec to SYS_futex reads tv_sec's low half as
 // the seconds and its high half (0) as the nanoseconds, so every timed wait timed out at once.
 #if defined(SYS_futex) && defined(SYS_futex_time64)
-#define DISPENSO_SYS_FUTEX \
+#define DISPENSO_DETAIL_SYS_FUTEX \
   (sizeof(::timespec::tv_sec) > sizeof(long) ? SYS_futex_time64 : SYS_futex)
 #elif defined(SYS_futex)
-#define DISPENSO_SYS_FUTEX SYS_futex
+#define DISPENSO_DETAIL_SYS_FUTEX SYS_futex
 #elif defined(SYS_futex_time64)
-#define DISPENSO_SYS_FUTEX SYS_futex_time64
+#define DISPENSO_DETAIL_SYS_FUTEX SYS_futex_time64
 #else
 #error "Linux build with neither SYS_futex nor SYS_futex_time64"
 #endif
@@ -47,7 +47,8 @@ inline int futex(
     const struct timespec* timeout,
     int* /*uaddr2*/,
     int val3) {
-  return static_cast<int>(syscall(DISPENSO_SYS_FUTEX, uaddr, futex_op, val, timeout, uaddr, val3));
+  return static_cast<int>(
+      syscall(DISPENSO_DETAIL_SYS_FUTEX, uaddr, futex_op, val, timeout, uaddr, val3));
 }
 } // namespace detail
 } // namespace dispenso
@@ -114,17 +115,17 @@ inline int futex(
 #if defined(__has_include)
 #if __has_include(<os/os_sync_wait_on_address.h>)
 #if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 140400
-#define DISPENSO_HAS_OS_SYNC 1
+#define DISPENSO_DETAIL_HAS_OS_SYNC 1
 #include <os/os_sync_wait_on_address.h>
 #endif
 #endif
 #endif
 
-#ifndef DISPENSO_HAS_OS_SYNC
+#ifndef DISPENSO_DETAIL_HAS_OS_SYNC
 // __ulock APIs are available since macOS 10.12 (Sierra). On older versions (e.g. PPC/10.5 builds
 // for MacPorts), fall through to the std::mutex fallback.
 #if !defined(__MAC_OS_X_VERSION_MIN_REQUIRED) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 101200
-#define DISPENSO_HAS_ULOCK 1
+#define DISPENSO_DETAIL_HAS_ULOCK 1
 extern "C" int __ulock_wait(uint32_t operation, void* addr, uint64_t value, uint32_t timeout_us);
 extern "C" int __ulock_wake(uint32_t operation, void* addr, uint64_t value);
 
@@ -135,19 +136,19 @@ extern "C" int __ulock_wake(uint32_t operation, void* addr, uint64_t value);
 #define ULF_WAKE_ALL 0x00000100
 #endif
 #endif // macOS >= 10.12
-#endif // DISPENSO_HAS_OS_SYNC
+#endif // DISPENSO_DETAIL_HAS_OS_SYNC
 
-// DISPENSO_HAS_MAC_FUTEX is set when any mac futex-like API is available.
-#if defined(DISPENSO_HAS_OS_SYNC) || defined(DISPENSO_HAS_ULOCK)
-#define DISPENSO_HAS_MAC_FUTEX 1
+// DISPENSO_DETAIL_HAS_MAC_FUTEX is set when any mac futex-like API is available.
+#if defined(DISPENSO_DETAIL_HAS_OS_SYNC) || defined(DISPENSO_DETAIL_HAS_ULOCK)
+#define DISPENSO_DETAIL_HAS_MAC_FUTEX 1
 #endif
 
-#ifdef DISPENSO_HAS_MAC_FUTEX
+#ifdef DISPENSO_DETAIL_HAS_MAC_FUTEX
 namespace dispenso {
 namespace detail {
 
 inline void mac_futex_wait(void* addr, uint64_t expected, size_t size) {
-#ifdef DISPENSO_HAS_OS_SYNC
+#ifdef DISPENSO_DETAIL_HAS_OS_SYNC
   os_sync_wait_on_address(addr, expected, size, OS_SYNC_WAIT_ON_ADDRESS_NONE);
 #else
   (void)size;
@@ -156,7 +157,7 @@ inline void mac_futex_wait(void* addr, uint64_t expected, size_t size) {
 }
 
 inline int mac_futex_wait_for(void* addr, uint64_t expected, size_t size, uint64_t relTimeUs) {
-#ifdef DISPENSO_HAS_OS_SYNC
+#ifdef DISPENSO_DETAIL_HAS_OS_SYNC
   // The timeout is in nanoseconds: the clock id only names the clock that measures it. (Converting
   // it to mach ticks made every wait 41.7x too short on Apple silicon, whose ticks are 41.67 ns.)
   // Zero is rejected, and the multiplication saturates rather than wraps.
@@ -174,7 +175,7 @@ inline int mac_futex_wait_for(void* addr, uint64_t expected, size_t size, uint64
 }
 
 inline void mac_futex_wake_one(void* addr, size_t size) {
-#ifdef DISPENSO_HAS_OS_SYNC
+#ifdef DISPENSO_DETAIL_HAS_OS_SYNC
   os_sync_wake_by_address_any(addr, size, OS_SYNC_WAKE_BY_ADDRESS_NONE);
 #else
   (void)size;
@@ -183,7 +184,7 @@ inline void mac_futex_wake_one(void* addr, size_t size) {
 }
 
 inline void mac_futex_wake_all(void* addr, size_t size) {
-#ifdef DISPENSO_HAS_OS_SYNC
+#ifdef DISPENSO_DETAIL_HAS_OS_SYNC
   os_sync_wake_by_address_all(addr, size, OS_SYNC_WAKE_BY_ADDRESS_NONE);
 #else
   (void)size;
@@ -193,7 +194,7 @@ inline void mac_futex_wake_all(void* addr, size_t size) {
 
 } // namespace detail
 } // namespace dispenso
-#endif // DISPENSO_HAS_MAC_FUTEX
+#endif // DISPENSO_DETAIL_HAS_MAC_FUTEX
 
 #elif defined(_WIN32)
 
@@ -210,10 +211,10 @@ constexpr unsigned long kInfiniteWin = static_cast<unsigned long>(-1);
 // WaitOnAddress: block while *address equals *compare (size bytes), for at most ms milliseconds
 // (kInfiniteWin: no limit). Returns false only on a timeout; true on a wake, a spurious return,
 // or a value that already differed.
-DISPENSO_DLL_ACCESS bool
+DISPENSO_DETAIL_DLL_ACCESS bool
 waitOnAddressWin(volatile void* address, void* compare, size_t size, unsigned long ms);
-DISPENSO_DLL_ACCESS void wakeByAddressAllWin(void* address);
-DISPENSO_DLL_ACCESS void wakeByAddressSingleWin(void* address);
+DISPENSO_DETAIL_DLL_ACCESS void wakeByAddressAllWin(void* address);
+DISPENSO_DETAIL_DLL_ACCESS void wakeByAddressSingleWin(void* address);
 
 } // namespace detail
 } // namespace dispenso

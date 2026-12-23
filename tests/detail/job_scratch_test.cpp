@@ -115,7 +115,7 @@ TEST(JobScratch, ConcurrentThreadsDoNotInterfere) {
 }
 
 namespace {
-struct DISPENSO_INTERFERENCE_ALIGNED Counted {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED Counted {
   explicit Counted(int& live, int v) : live_(live), value(v) {
     ++live_;
   }

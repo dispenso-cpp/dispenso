@@ -379,7 +379,7 @@ class Future<void> : detail::FutureBase<void> {
   /** Construct with callable and schedulable. @see Future<Result>::Future(F&&, Schedulable&,
    * std::launch, std::launch) */
   template <typename F, typename Schedulable>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   Future(
       F&& f,
       Schedulable& schedulable,

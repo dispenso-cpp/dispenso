@@ -56,16 +56,16 @@ namespace detail {
 struct WsJob;
 // TaskSet's pool-wide work-stealing job (ThreadPool::sharedWsJob): helpers in ws_job.cpp.
 // The calling thread's deque position in the shared job (INT64_MAX off the pool: nothing to pop).
-DISPENSO_DLL_ACCESS int64_t wsBottom(ThreadPool& pool, WsJob* ws);
+DISPENSO_DETAIL_DLL_ACCESS int64_t wsBottom(ThreadPool& pool, WsJob* ws);
 // Runs what this thread pushed onto its deque since position `mark` (wsBottom when a task
 // started), newest first: exactly that task's pushes, never older work below them.
-DISPENSO_DLL_ACCESS void wsDrainShared(ThreadPool& pool, WsJob* ws, int64_t mark);
+DISPENSO_DETAIL_DLL_ACCESS void wsDrainShared(ThreadPool& pool, WsJob* ws, int64_t mark);
 // For waiters: runs this thread's deque down to its pop floor, then steals from other threads'
 // deques (never its own: its oldest entries belong to the sets enclosing the wait) with a few
 // probes per try, until nothing is found. Deques holding fewer than minSize tasks are left to
 // their owners. Stops early once done(doneCtx) returns true (checked before each task; a null
 // done never stops). Returns whether it ran anything.
-DISPENSO_DLL_ACCESS bool wsHelpShared(
+DISPENSO_DETAIL_DLL_ACCESS bool wsHelpShared(
     ThreadPool& pool,
     WsJob* ws,
     size_t minSize,
@@ -76,16 +76,16 @@ DISPENSO_DLL_ACCESS bool wsHelpShared(
 // clears the hint exactly (see WsJob::hint). Returns whether it ran a task.
 // atTopLevel: the caller runs no task (a pool thread back in its loop), so it may pop its own
 // deque too, which a waiter inside a task must not (its oldest entries enclose the wait).
-DISPENSO_DLL_ACCESS bool wsIdleShared(ThreadPool& pool, WsJob* ws, bool atTopLevel = false);
+DISPENSO_DETAIL_DLL_ACCESS bool wsIdleShared(ThreadPool& pool, WsJob* ws, bool atTopLevel = false);
 // Steals and runs every task left in the job's deques; for a pool stopping or resizing, once its
 // threads have stopped.
-DISPENSO_DLL_ACCESS void wsMopUp(WsJob* ws);
+DISPENSO_DETAIL_DLL_ACCESS void wsMopUp(WsJob* ws);
 // After a push onto the shared job: sets its hint if clear and wakes one sleeping pool thread.
-DISPENSO_DLL_ACCESS void wsNoteSharedPush(ThreadPool& pool, WsJob* ws);
+DISPENSO_DETAIL_DLL_ACCESS void wsNoteSharedPush(ThreadPool& pool, WsJob* ws);
 // This thread's pop floor in the shared job: pops of its own deque (waits, drains) stop at this
 // deque position. A waiting TaskSet raises it to the position its first push wrote, so a nested
 // wait never runs tasks of the sets enclosing it. INT64_MIN: no floor.
-DISPENSO_DLL_ACCESS int64_t& wsPopFloor();
+DISPENSO_DETAIL_DLL_ACCESS int64_t& wsPopFloor();
 
 // A task in a deque: a packaged task of the set, allocated from the small-buffer caches.
 struct WsTask {
@@ -148,7 +148,7 @@ struct WsTaskOf : WsTask {
   }
 };
 
-struct DISPENSO_INTERFERENCE_ALIGNED WsRecord {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED WsRecord {
   static constexpr size_t kDequeCapacity = 64;
   ChaseLevDeque<WsTask*, kDequeCapacity> deque;
   // Tasks this thread pushed, and tasks this thread finished (wherever they were pushed). Each is

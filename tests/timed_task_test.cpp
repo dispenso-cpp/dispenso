@@ -305,7 +305,7 @@ TEST(TimedTaskTest, RunPeriodicSteadyUnderLoad) {
 
   std::sort(calledTimes.begin(), calledTimes.end());
 
-#if !DISPENSO_HAS_TSAN
+#if !DISPENSO_DETAIL_HAS_TSAN
   double kMultiplier = 5.0;
 #else
   double kMultiplier = 15.0;
@@ -313,7 +313,7 @@ TEST(TimedTaskTest, RunPeriodicSteadyUnderLoad) {
 
   double p90Bound = kMultiplier * kp90Epsilon;
   double p95Bound = kMultiplier * kp95Epsilon;
-#if defined(_WIN32) && !DISPENSO_HAS_TSAN
+#if defined(_WIN32) && !DISPENSO_DETAIL_HAS_TSAN
   // Under load a Windows VM (GCP e2-standard-8, Server 2022) misses p90/p95 by about one 15.6 ms
   // timer tick: p90 12.7 ms, p95 16.5 ms. Allow one 60 Hz frame there. Worth digging into on VMs:
   // a real-time priority class may well bring it back under the general bound.

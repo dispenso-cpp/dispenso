@@ -69,7 +69,7 @@ CpuPriorityResult refused(PriorityStatus reason, int osError) {
 #if defined(__linux__) || defined(_WIN32)
 // Whether setIoPriority() put this thread's I/O in the lowest class, so that the result can say
 // what the thread has (and, on Windows, so that background mode is not begun or ended twice).
-DISPENSO_THREAD_LOCAL bool g_ioLowered = false;
+DISPENSO_DETAIL_THREAD_LOCAL bool g_ioLowered = false;
 
 IoPriority currentIo() {
   return g_ioLowered ? IoPriority::kLowest : IoPriority::kDefault;

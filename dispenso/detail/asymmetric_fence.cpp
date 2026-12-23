@@ -21,7 +21,7 @@
 // membarrier(2), with Linux's commands, since FreeBSD 14.1.
 #if __FreeBSD_version >= 1401000
 #include <sys/membarrier.h>
-#define DISPENSO_FREEBSD_MEMBARRIER 1
+#define DISPENSO_DETAIL_FREEBSD_MEMBARRIER 1
 #endif
 #elif defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -35,23 +35,25 @@
 
 // DISPENSO_NO_ASYMMETRIC_FENCE forces the symmetric fallback (both sides full fences), e.g. to
 // test that path where the heavy fence is available.
-#if ((defined(__linux__) && defined(__NR_membarrier)) || defined(DISPENSO_FREEBSD_MEMBARRIER)) && \
-    !DISPENSO_HAS_TSAN && !defined(DISPENSO_NO_ASYMMETRIC_FENCE)
-#define DISPENSO_ASYM_MEMBARRIER 1
+#if (                                                   \
+    (defined(__linux__) && defined(__NR_membarrier)) || \
+    defined(DISPENSO_DETAIL_FREEBSD_MEMBARRIER)) &&     \
+    !DISPENSO_DETAIL_HAS_TSAN && !defined(DISPENSO_NO_ASYMMETRIC_FENCE)
+#define DISPENSO_DETAIL_ASYM_MEMBARRIER 1
 #else
-#define DISPENSO_ASYM_MEMBARRIER 0
+#define DISPENSO_DETAIL_ASYM_MEMBARRIER 0
 #endif
 #if defined(_WIN32) && !defined(DISPENSO_NO_ASYMMETRIC_FENCE)
-#define DISPENSO_ASYM_FLUSH 1
+#define DISPENSO_DETAIL_ASYM_FLUSH 1
 #else
-#define DISPENSO_ASYM_FLUSH 0
+#define DISPENSO_DETAIL_ASYM_FLUSH 0
 #endif
 
 namespace dispenso {
 namespace detail {
 
 namespace {
-#if DISPENSO_ASYM_MEMBARRIER
+#if DISPENSO_DETAIL_ASYM_MEMBARRIER
 int sysMembarrier(int cmd) {
 #if defined(__linux__)
   return static_cast<int>(syscall(__NR_membarrier, cmd, 0, 0));
@@ -73,17 +75,17 @@ bool registerMembarrier() {
 } // namespace
 
 bool asymmetricFenceAvailable() {
-#if DISPENSO_ASYM_MEMBARRIER
+#if DISPENSO_DETAIL_ASYM_MEMBARRIER
   static const bool available = registerMembarrier();
   return available;
-#elif DISPENSO_ASYM_FLUSH
+#elif DISPENSO_DETAIL_ASYM_FLUSH
   return true;
 #else
   return false;
 #endif
 }
 
-#if DISPENSO_ASYM_MEMBARRIER
+#if DISPENSO_DETAIL_ASYM_MEMBARRIER
 namespace {
 // Register when the library loads, while the process usually has one thread. Registering a process
 // that already runs several threads waits for an RCU grace period in the kernel (tens of ms: 30-40
@@ -97,13 +99,13 @@ struct RegisterAtLoad {
   }
 } registerAtLoad;
 } // namespace
-#endif // DISPENSO_ASYM_MEMBARRIER
+#endif // DISPENSO_DETAIL_ASYM_MEMBARRIER
 
-#if DISPENSO_ASYM_MEMBARRIER || DISPENSO_ASYM_FLUSH
+#if DISPENSO_DETAIL_ASYM_MEMBARRIER || DISPENSO_DETAIL_ASYM_FLUSH
 namespace {
 // One process-wide fence: every running thread of the process executes a full barrier.
 void processWideFence() {
-#if DISPENSO_ASYM_MEMBARRIER
+#if DISPENSO_DETAIL_ASYM_MEMBARRIER
   if (sysMembarrier(MEMBARRIER_CMD_PRIVATE_EXPEDITED) != 0) {
     // EPERM means this process is not registered, as in a child forked after registration if the
     // kernel does not carry it over: register (idempotent) and retry. Anything else would leave
@@ -129,7 +131,7 @@ void processWideFence() {
 // above what it read: such a fence began after the read, so after the caller's operations. A new
 // fence starts only when none is in flight (the kernel would serialize them anyway), so everyone
 // who arrives during one fence shares the next: a caller waits for at most about two fences.
-struct DISPENSO_INTERFERENCE_ALIGNED FenceTickets {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED FenceTickets {
   std::atomic<uint64_t> started{0};
   std::atomic<uint64_t> finished{0};
 };
@@ -148,10 +150,10 @@ void noteFinished(uint64_t ticket) {
   }
 }
 } // namespace
-#endif // DISPENSO_ASYM_MEMBARRIER || DISPENSO_ASYM_FLUSH
+#endif // DISPENSO_DETAIL_ASYM_MEMBARRIER || DISPENSO_DETAIL_ASYM_FLUSH
 
 void asymmetricFenceHeavyImpl() {
-#if DISPENSO_ASYM_MEMBARRIER || DISPENSO_ASYM_FLUSH
+#if DISPENSO_DETAIL_ASYM_MEMBARRIER || DISPENSO_DETAIL_ASYM_FLUSH
   // Orders the caller's earlier operations before its read of started.
   std::atomic_thread_fence(std::memory_order_seq_cst);
   const uint64_t target = g_tickets.started.load(std::memory_order_seq_cst) + 1;

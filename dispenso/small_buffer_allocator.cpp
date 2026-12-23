@@ -34,11 +34,11 @@ SmallBufferThreadCache& smallBufferThreadCacheEntry(size_t ordinal) {
   return smallBufferThreadCachesImpl()->bySize[ordinal];
 }
 
-#if DISPENSO_THREAD_SLOT_BLOCK
+#if DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 std::tuple<char**, size_t&> threadSmallBuffers(size_t ordinal, size_t capacity) {
   ThreadState& s = threadState();
   char**& buffers = s.sbBuffers[ordinal];
-  if (DISPENSO_EXPECT(buffers == nullptr, false)) {
+  if (DISPENSO_DETAIL_EXPECT(buffers == nullptr, false)) {
     buffers = static_cast<char**>(alignedMallocOrThrow(capacity * sizeof(char*), kCacheLineSize));
   }
   return {buffers, s.sbCount[ordinal]};
@@ -49,7 +49,7 @@ void*& threadSmallBufferQueuing(size_t ordinal, void (*destroy)(void*)) {
   s.sbQueuingDestroy[ordinal] = destroy;
   return s.sbQueuing[ordinal];
 }
-#endif // DISPENSO_THREAD_SLOT_BLOCK
+#endif // DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 
 template <size_t kChunkSize>
 SmallBufferGlobals& getSmallBufferGlobals() {
@@ -138,10 +138,10 @@ SmallBufferAllocator<kChunkSize>::PerThreadQueuingData::~PerThreadQueuingData() 
   count_ = 0;
   smallBufferThreadCacheEntry(getOrdinal(kChunkSize)).limit = 0;
 
-  DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+  DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
   ptoken().~ProducerToken();
   ctoken().~ConsumerToken();
-  DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+  DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
 }
 
 template class SmallBufferAllocator<4>;

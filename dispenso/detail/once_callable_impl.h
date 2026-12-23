@@ -38,7 +38,7 @@ struct OnceCallableOps {
 template <typename F>
 void invokeInline(void* buf, bool run) {
   F* f = static_cast<F*>(buf);
-  if (DISPENSO_EXPECT(run, true)) {
+  if (DISPENSO_DETAIL_EXPECT(run, true)) {
     (*f)();
   }
   f->~F();
@@ -56,7 +56,7 @@ template <size_t kBufferSize, typename F>
 void invokeSpill(void* buf, bool run) {
   void* ptr = *static_cast<void**>(buf);
   F* f = static_cast<F*>(ptr);
-  if (DISPENSO_EXPECT(run, true)) {
+  if (DISPENSO_DETAIL_EXPECT(run, true)) {
     (*f)();
   }
   f->~F();

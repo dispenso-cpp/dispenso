@@ -84,7 +84,7 @@ void ThreadPool::resizeLocked(ssize_t sn) {
     // PoolWakeState would race a concurrent lock-free schedule() that still holds
     // the old wakeState_ pointer (use-after-free). See wakeStateGraveyard_ docs.
     wakeStateGraveyard_.push_back(std::move(newWake));
-    DISPENSO_TSAN_ANNOTATE_HAPPENS_BEFORE(&wakeState_);
+    DISPENSO_DETAIL_TSAN_ANNOTATE_HAPPENS_BEFORE(&wakeState_);
     wakeState_.store(rawNewWake, std::memory_order_release);
   } else {
     wakeState_.store(nullptr, std::memory_order_release);

@@ -27,7 +27,7 @@ namespace fast_math {
 
 // Reinterpret the bits of `src` as type `To`. Equivalent to std::bit_cast (C++20).
 template <class To, class From>
-DISPENSO_INLINE std::enable_if_t<
+DISPENSO_DETAIL_INLINE std::enable_if_t<
     sizeof(To) == sizeof(From) && std::is_trivially_copyable_v<From> &&
         std::is_trivially_copyable_v<To>,
     To>
@@ -45,7 +45,7 @@ bit_cast(const From& src) noexcept {
 // Return the ULP distance between two floats. Denormals are treated as zero.
 // Handles mixed-sign comparisons correctly by mapping IEEE 754 bit patterns
 // to a linear integer representation where negative floats map to negative integers.
-DISPENSO_INLINE uint32_t float_distance(float a, float b) {
+DISPENSO_DETAIL_INLINE uint32_t float_distance(float a, float b) {
   uint32_t ai = bit_cast<uint32_t>(a);
   uint32_t bi = bit_cast<uint32_t>(b);
 
@@ -67,7 +67,7 @@ DISPENSO_INLINE uint32_t float_distance(float a, float b) {
 
 // Absolute value: clears the sign bit.  Works for all float/SIMD types.
 template <typename Flt>
-DISPENSO_INLINE Flt fabs(Flt x) {
+DISPENSO_DETAIL_INLINE Flt fabs(Flt x) {
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return fabs(SimdType_t<Flt>(x)).v;
   } else {
@@ -78,7 +78,7 @@ DISPENSO_INLINE Flt fabs(Flt x) {
 
 // Return +1.0 or -1.0 matching the sign bit of x. +0 gives +1, -0 gives -1.
 template <typename Flt>
-DISPENSO_INLINE Flt signof(Flt x) {
+DISPENSO_DETAIL_INLINE Flt signof(Flt x) {
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return signof(SimdType_t<Flt>(x)).v;
   } else {
@@ -89,14 +89,14 @@ DISPENSO_INLINE Flt signof(Flt x) {
 
 // Integer sign: returns +1 for i >= 0, -1 for i < 0. Scalar version (kBoolIsMask=false).
 template <typename Flt>
-DISPENSO_INLINE std::enable_if_t<!FloatTraits<Flt>::kBoolIsMask, IntType_t<Flt>> signofi(
+DISPENSO_DETAIL_INLINE std::enable_if_t<!FloatTraits<Flt>::kBoolIsMask, IntType_t<Flt>> signofi(
     IntType_t<Flt> i) {
   return 1 - 2 * (i < 0);
 }
 
 // Integer sign: returns +1 for i >= 0, -1 for i < 0. SIMD mask version (kBoolIsMask=true).
 template <typename Flt>
-DISPENSO_INLINE std::enable_if_t<FloatTraits<Flt>::kBoolIsMask, IntType_t<Flt>> signofi(
+DISPENSO_DETAIL_INLINE std::enable_if_t<FloatTraits<Flt>::kBoolIsMask, IntType_t<Flt>> signofi(
     IntType_t<Flt> i) {
   // Explicit IntType_t cast handles AVX-512 where (i < 0) returns Avx512Mask, not Avx512Int32.
   auto neg = IntType_t<Flt>(i < 0);
@@ -107,18 +107,18 @@ DISPENSO_INLINE std::enable_if_t<FloatTraits<Flt>::kBoolIsMask, IntType_t<Flt>> 
 // ~12 bits on x86 (SSE/AVX), ~14 bits on AVX-512, ~8 bits on NEON.
 // CUDA: __frsqrt_rn (single hardware instruction).
 template <typename Flt>
-DISPENSO_INLINE Flt rsqrt_approx(Flt x);
+DISPENSO_DETAIL_INLINE Flt rsqrt_approx(Flt x);
 
 // Reciprocal square root — hardware estimate + Newton refinement.
 // ~23 bits (full float32 precision) on all supported platforms.
 // x86: 1 Newton iteration on ~12-bit seed.  NEON: 2 iterations on ~8-bit seed.
 // CUDA: __frsqrt_rn (IEEE round-to-nearest, single instruction).
 template <typename Flt>
-DISPENSO_INLINE Flt rsqrt(Flt x);
+DISPENSO_DETAIL_INLINE Flt rsqrt(Flt x);
 
 #if defined(__CUDACC__)
 template <>
-DISPENSO_INLINE float rsqrt_approx<float>(float x) {
+DISPENSO_DETAIL_INLINE float rsqrt_approx<float>(float x) {
 #if defined(__CUDA_ARCH__)
   return __frsqrt_rn(x);
 #else
@@ -126,7 +126,7 @@ DISPENSO_INLINE float rsqrt_approx<float>(float x) {
 #endif
 }
 template <>
-DISPENSO_INLINE float rsqrt<float>(float x) {
+DISPENSO_DETAIL_INLINE float rsqrt<float>(float x) {
 #if defined(__CUDA_ARCH__)
   return __frsqrt_rn(x);
 #else
@@ -139,18 +139,18 @@ DISPENSO_INLINE float rsqrt<float>(float x) {
 // ~12 bits on x86 (SSE/AVX), ~14 bits on AVX-512, ~8 bits on NEON.
 // CUDA: __frcp_rn (IEEE round-to-nearest, single instruction).
 template <typename Flt>
-DISPENSO_INLINE Flt rcp_approx(Flt x);
+DISPENSO_DETAIL_INLINE Flt rcp_approx(Flt x);
 
 // Reciprocal — hardware estimate + Newton refinement.
 // ~23 bits (full float32 precision) on all supported platforms.
 // x86: 1 Newton iteration on ~12-bit seed.  NEON: 2 iterations on ~8-bit seed.
 // CUDA: __frcp_rn (IEEE round-to-nearest, single instruction).
 template <typename Flt>
-DISPENSO_INLINE Flt rcp(Flt x);
+DISPENSO_DETAIL_INLINE Flt rcp(Flt x);
 
 #if defined(__CUDACC__)
 template <>
-DISPENSO_INLINE float rcp_approx<float>(float x) {
+DISPENSO_DETAIL_INLINE float rcp_approx<float>(float x) {
 #if defined(__CUDA_ARCH__)
   return __frcp_rn(x);
 #else
@@ -158,7 +158,7 @@ DISPENSO_INLINE float rcp_approx<float>(float x) {
 #endif
 }
 template <>
-DISPENSO_INLINE float rcp<float>(float x) {
+DISPENSO_DETAIL_INLINE float rcp<float>(float x) {
 #if defined(__CUDA_ARCH__)
   return __frcp_rn(x);
 #else
@@ -170,20 +170,20 @@ DISPENSO_INLINE float rcp<float>(float x) {
 // True if the float (as int bits) has all exponent bits set (inf or NaN).
 // Returns bool for scalar types, SIMD lane mask for SIMD types.
 template <typename Flt>
-DISPENSO_INLINE auto nonnormal(IntType_t<Flt> i) {
+DISPENSO_DETAIL_INLINE auto nonnormal(IntType_t<Flt> i) {
   return (i & 0x7f800000) == 0x7f800000;
 }
 
 // True if the float (as int bits) is inf, NaN, or zero.
 // Returns bool for scalar types, SIMD lane mask for SIMD types.
 template <typename Flt>
-DISPENSO_INLINE auto nonnormalOrZero(IntType_t<Flt> i) {
+DISPENSO_DETAIL_INLINE auto nonnormalOrZero(IntType_t<Flt> i) {
   auto m = i & 0x7f800000;
   return (m == 0x7f800000) | (m == 0);
 }
 
 template <typename Flt>
-DISPENSO_INLINE auto nonnormal(Flt f) {
+DISPENSO_DETAIL_INLINE auto nonnormal(Flt f) {
   return nonnormal<Flt>(bit_cast<IntType_t<Flt>>(f));
 }
 
@@ -191,7 +191,7 @@ DISPENSO_INLINE auto nonnormal(Flt f) {
 // ensure inputs are finite (e.g. after range reduction by a finite constant).
 // Maps to cvttps2epi32 (SSE), vcvtq_s32_f32 (NEON), or (int)f (scalar).
 template <typename Flt>
-DISPENSO_INLINE IntType_t<Flt> convert_to_int_trunc(Flt f) {
+DISPENSO_DETAIL_INLINE IntType_t<Flt> convert_to_int_trunc(Flt f) {
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return convert_to_int_trunc(SimdType_t<Flt>(f)).v;
   } else {
@@ -202,7 +202,7 @@ DISPENSO_INLINE IntType_t<Flt> convert_to_int_trunc(Flt f) {
 // Truncate float toward zero, returning int. Inf/NaN lanes are zeroed.
 // Use when the input may contain non-finite values.
 template <typename Flt>
-DISPENSO_INLINE IntType_t<Flt> convert_to_int_trunc_safe(Flt f) {
+DISPENSO_DETAIL_INLINE IntType_t<Flt> convert_to_int_trunc_safe(Flt f) {
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return convert_to_int_trunc_safe(SimdType_t<Flt>(f)).v;
   } else {
@@ -226,7 +226,7 @@ DISPENSO_INLINE IntType_t<Flt> convert_to_int_trunc_safe(Flt f) {
 // 0 is dead centre. Test the input instead (see nonnormal), or order the code so
 // bounds checks take precedence over value-dependent shortcuts, as expm1 does.
 template <typename Flt>
-DISPENSO_INLINE IntType_t<Flt> convert_to_int(Flt f) {
+DISPENSO_DETAIL_INLINE IntType_t<Flt> convert_to_int(Flt f) {
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return convert_to_int(SimdType_t<Flt>(f)).v;
   } else {
@@ -254,7 +254,7 @@ DISPENSO_INLINE IntType_t<Flt> convert_to_int(Flt f) {
 // Convert float to int with round-to-nearest-even, clamping to [kMin, kMax].
 // For non-normal inputs (inf/NaN), returns 0 to avoid undefined behavior.
 template <typename Flt, IntType_t<Flt> kMin, IntType_t<Flt> kMax>
-DISPENSO_INLINE IntType_t<Flt> convert_to_int_clamped(Flt f) {
+DISPENSO_DETAIL_INLINE IntType_t<Flt> convert_to_int_clamped(Flt f) {
 #if defined(__CUDACC__)
   auto fi = bit_cast<IntType_t<Flt>>(f);
   if ((fi & 0x7f800000) == 0x7f800000) {
@@ -292,7 +292,7 @@ DISPENSO_INLINE IntType_t<Flt> convert_to_int_clamped(Flt f) {
 
 // Floor for values within integer range. Uses SSE4.1 roundss when available.
 template <typename Flt>
-DISPENSO_INLINE Flt floor_small(Flt x) {
+DISPENSO_DETAIL_INLINE Flt floor_small(Flt x) {
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return floor_small(SimdType_t<Flt>(x)).v;
   } else {
@@ -307,7 +307,7 @@ DISPENSO_INLINE Flt floor_small(Flt x) {
 }
 
 template <>
-DISPENSO_INLINE float floor_small(float x) {
+DISPENSO_DETAIL_INLINE float floor_small(float x) {
 #if defined(__CUDACC__)
   return floorf(x);
 #elif DISPENSO_FAST_MATH_HAS_SSE4_1
@@ -321,10 +321,10 @@ DISPENSO_INLINE float floor_small(float x) {
 
 // Minimum of x and mn. If x is NaN and mn is not, returns mn (relied-upon NaN behavior).
 template <typename Flt>
-DISPENSO_INLINE Flt min(Flt x, Flt mn);
+DISPENSO_DETAIL_INLINE Flt min(Flt x, Flt mn);
 
 template <>
-DISPENSO_INLINE float min(float x, float mn) {
+DISPENSO_DETAIL_INLINE float min(float x, float mn) {
 #if defined(__CUDACC__)
   return fminf(x, mn);
 #elif DISPENSO_FAST_MATH_HAS_SSE4_1
@@ -341,10 +341,10 @@ DISPENSO_INLINE float min(float x, float mn) {
 // Clamp x to [mn, mx]. If x is NaN, NaN propagates (result is NaN).
 // Use when NaN should signal an error rather than be silently clamped.
 template <typename Flt>
-DISPENSO_INLINE Flt clamp_allow_nan(Flt x, Flt mn, Flt mx);
+DISPENSO_DETAIL_INLINE Flt clamp_allow_nan(Flt x, Flt mn, Flt mx);
 
 template <>
-DISPENSO_INLINE float clamp_allow_nan(float x, float mn, float mx) {
+DISPENSO_DETAIL_INLINE float clamp_allow_nan(float x, float mn, float mx) {
 #if defined(__CUDACC__)
   mx = (mx < x) ? mx : x;
   return (mx < mn) ? mn : mx;
@@ -364,10 +364,10 @@ DISPENSO_INLINE float clamp_allow_nan(float x, float mn, float mx) {
 // Clamp x to [mn, mx]. If x is NaN, returns a value in [mn, mx] (NaN is suppressed).
 // Use when a valid output is required regardless of input.
 template <typename Flt>
-DISPENSO_INLINE Flt clamp_no_nan(Flt x, Flt mn, Flt mx);
+DISPENSO_DETAIL_INLINE Flt clamp_no_nan(Flt x, Flt mn, Flt mx);
 
 template <>
-DISPENSO_INLINE float clamp_no_nan(float x, float mn, float mx) {
+DISPENSO_DETAIL_INLINE float clamp_no_nan(float x, float mn, float mx) {
 #if defined(__CUDACC__)
   mx = (mx > x) ? x : mx;
   return (mx > mn) ? mx : mn;
@@ -389,55 +389,55 @@ DISPENSO_INLINE float clamp_no_nan(float x, float mn, float mx) {
 
 // Load table[index]. Scalar version is a plain array access; SIMD versions use gather instructions.
 template <typename Flt>
-DISPENSO_INLINE Flt gather(const float* table, IntType_t<Flt> index);
+DISPENSO_DETAIL_INLINE Flt gather(const float* table, IntType_t<Flt> index);
 
 template <>
-DISPENSO_INLINE float gather(const float* table, int32_t index) {
+DISPENSO_DETAIL_INLINE float gather(const float* table, int32_t index) {
   return table[index];
 }
 
 // Return 0 if b is true, 1 if b is false (negated bool as numeric).
 template <typename T, typename BoolT>
-DISPENSO_INLINE T nbool_as_one(BoolT b);
+DISPENSO_DETAIL_INLINE T nbool_as_one(BoolT b);
 template <>
-DISPENSO_INLINE float nbool_as_one<float, bool>(bool b) {
+DISPENSO_DETAIL_INLINE float nbool_as_one<float, bool>(bool b) {
   return b ? 0.0f : 1.0f;
 }
 
 template <>
-DISPENSO_INLINE int32_t nbool_as_one<int32_t, bool>(bool b) {
+DISPENSO_DETAIL_INLINE int32_t nbool_as_one<int32_t, bool>(bool b) {
   return static_cast<int32_t>(!b);
 }
 
 // Return 1 if b is true, 0 if b is false (bool as numeric).
 template <typename T, typename BoolT>
-DISPENSO_INLINE T bool_as_one(BoolT b);
+DISPENSO_DETAIL_INLINE T bool_as_one(BoolT b);
 template <>
-DISPENSO_INLINE float bool_as_one<float, bool>(bool b) {
+DISPENSO_DETAIL_INLINE float bool_as_one<float, bool>(bool b) {
   return b ? 1.0f : 0.0f;
 }
 
 template <>
-DISPENSO_INLINE int32_t bool_as_one<int32_t, bool>(bool b) {
+DISPENSO_DETAIL_INLINE int32_t bool_as_one<int32_t, bool>(bool b) {
   return static_cast<int32_t>(b);
 }
 
 // Convert bool to bitmask: true → all-ones (0xFFFFFFFF), false → 0x0.
 // For SIMD types, this converts a lane mask to an integer mask for bitwise ops.
 template <typename T, typename BoolT>
-DISPENSO_INLINE T bool_as_mask(BoolT b) {
+DISPENSO_DETAIL_INLINE T bool_as_mask(BoolT b) {
   T mask = b;
   return ~(mask - 1);
 }
 
 // Scalar any_true: identity. Enables Flt=float in code templated on SIMD type.
-DISPENSO_INLINE bool any_true(bool b) {
+DISPENSO_DETAIL_INLINE bool any_true(bool b) {
   return b;
 }
 
 // Return val if b is true, 0 otherwise. Uses bitwise AND via bool_as_mask.
 template <typename T, typename BoolT>
-DISPENSO_INLINE T bool_apply_or_zero(BoolT b, T val) {
+DISPENSO_DETAIL_INLINE T bool_apply_or_zero(BoolT b, T val) {
   return bit_cast<T>(bool_as_mask<IntType_t<T>>(b) & bit_cast<IntType_t<T>>(val));
 }
 
@@ -445,7 +445,7 @@ DISPENSO_INLINE T bool_apply_or_zero(BoolT b, T val) {
 // All floats with |x| >= 2^23 are integers (mantissa has no fractional bits).
 // For |x| < 2^23, floor_small(x) is valid (no int overflow).
 template <typename Flt>
-DISPENSO_INLINE BoolType_t<Flt> float_is_int(Flt x) {
+DISPENSO_DETAIL_INLINE BoolType_t<Flt> float_is_int(Flt x) {
   auto ax = fabs(x);
   return (ax >= Flt(8388608.0f)) | (floor_small(x) == x);
 }
@@ -453,7 +453,7 @@ DISPENSO_INLINE BoolType_t<Flt> float_is_int(Flt x) {
 // True if x is an odd integer.
 // For |x| >= 2^24: ULP >= 2, so only even integers are representable → always false.
 template <typename Flt>
-DISPENSO_INLINE BoolType_t<Flt> float_is_odd(Flt x) {
+DISPENSO_DETAIL_INLINE BoolType_t<Flt> float_is_odd(Flt x) {
   if constexpr (std::is_same_v<Flt, float>) {
     return float_is_int(x) && !float_is_int(x * 0.5f);
   } else {
@@ -462,7 +462,7 @@ DISPENSO_INLINE BoolType_t<Flt> float_is_odd(Flt x) {
 }
 
 // Fast integer division by 3 using multiply-and-shift. Used in cbrt magic constant computation.
-DISPENSO_INLINE int32_t int_div_by_3(int32_t i) {
+DISPENSO_DETAIL_INLINE int32_t int_div_by_3(int32_t i) {
   return static_cast<int32_t>((uint64_t(i) * 0x55555556) >> 32);
 }
 
@@ -484,12 +484,12 @@ namespace detail {
 // Degree N polynomial = N FMAs.
 
 template <typename Flt>
-DISPENSO_INLINE Flt hornerImpl(Flt, Flt accum) {
+DISPENSO_DETAIL_INLINE Flt hornerImpl(Flt, Flt accum) {
   return accum;
 }
 
 template <typename Flt, typename... Cs>
-DISPENSO_INLINE Flt hornerImpl(Flt x, Flt accum, Flt next, Cs... rest) {
+DISPENSO_DETAIL_INLINE Flt hornerImpl(Flt x, Flt accum, Flt next, Cs... rest) {
   return hornerImpl(x, FloatTraits<Flt>::fma(accum, x, next), rest...);
 }
 
@@ -517,35 +517,35 @@ namespace detail {
 template <typename Flt>
 struct EstrinImpl {
   // Base cases
-  DISPENSO_INLINE static Flt reduce(Flt, std::tuple<Flt> done) {
+  DISPENSO_DETAIL_INLINE static Flt reduce(Flt, std::tuple<Flt> done) {
     return std::get<0>(done);
   }
 
-  DISPENSO_INLINE static Flt reduce(Flt xp, std::tuple<Flt, Flt> done) {
+  DISPENSO_DETAIL_INLINE static Flt reduce(Flt xp, std::tuple<Flt, Flt> done) {
     return FloatTraits<Flt>::fma(std::get<0>(done), xp, std::get<1>(done));
   }
 
   // General: unpack tuple, pair all elements at this level, recurse
   template <typename... Done>
-  DISPENSO_INLINE static Flt reduce(Flt xp, std::tuple<Done...> done) {
+  DISPENSO_DETAIL_INLINE static Flt reduce(Flt xp, std::tuple<Done...> done) {
     return std::apply([xp](auto... ds) { return pairLevel(xp, std::tuple<>{}, ds...); }, done);
   }
 
   // Done pairing at this level — recurse with xp²
   template <typename... Paired>
-  DISPENSO_INLINE static Flt pairLevel(Flt xp, std::tuple<Paired...> paired) {
+  DISPENSO_DETAIL_INLINE static Flt pairLevel(Flt xp, std::tuple<Paired...> paired) {
     return reduce(xp * xp, paired);
   }
 
   // Odd leftover — carry forward unpaired
   template <typename... Paired>
-  DISPENSO_INLINE static Flt pairLevel(Flt xp, std::tuple<Paired...> paired, Flt a) {
+  DISPENSO_DETAIL_INLINE static Flt pairLevel(Flt xp, std::tuple<Paired...> paired, Flt a) {
     return reduce(xp * xp, std::tuple_cat(paired, std::make_tuple(a)));
   }
 
   // Peel two from front, pair via FMA, accumulate into paired tuple
   template <typename... Paired, typename... Rest>
-  DISPENSO_INLINE static Flt
+  DISPENSO_DETAIL_INLINE static Flt
   pairLevel(Flt xp, std::tuple<Paired...> paired, Flt a, Flt b, Rest... rest) {
     return pairLevel(
         xp, std::tuple_cat(paired, std::make_tuple(FloatTraits<Flt>::fma(a, xp, b))), rest...);
@@ -558,7 +558,7 @@ struct EstrinImpl {
 // for lower critical-path depth (ceil(log2(N)) vs N dependent FMAs).
 // Coefficients HIGH-to-LOW.
 template <typename Flt, typename C0, typename... Cs>
-DISPENSO_INLINE Flt estrinEval(Flt x, C0 cn, Cs... rest) {
+DISPENSO_DETAIL_INLINE Flt estrinEval(Flt x, C0 cn, Cs... rest) {
   return detail::EstrinImpl<Flt>::reduce(x, std::make_tuple(Flt(cn), Flt(rest)...));
 }
 
@@ -568,7 +568,7 @@ DISPENSO_INLINE Flt estrinEval(Flt x, C0 cn, Cs... rest) {
 // Coefficients HIGH-to-LOW (highest degree first).
 // Flt is deduced from x; coefficients are converted to Flt internally.
 template <typename Flt, typename C0, typename... Cs>
-DISPENSO_INLINE Flt hornerEval(Flt x, C0 cn, Cs... rest) {
+DISPENSO_DETAIL_INLINE Flt hornerEval(Flt x, C0 cn, Cs... rest) {
   return detail::hornerImpl(x, Flt(cn), Flt(rest)...);
 }
 
@@ -580,7 +580,7 @@ DISPENSO_INLINE Flt hornerEval(Flt x, C0 cn, Cs... rest) {
 // different rounding order would regress ULP.
 // Coefficients HIGH-to-LOW: polyEval(x, cn, ..., c0).
 template <typename Flt, typename C0, typename... Cs>
-DISPENSO_INLINE Flt polyEval(Flt x, C0 cn, Cs... rest) {
+DISPENSO_DETAIL_INLINE Flt polyEval(Flt x, C0 cn, Cs... rest) {
 #if defined(__CUDACC__) || defined(__HIP_DEVICE_COMPILE__)
   return hornerEval(x, cn, rest...);
 #else

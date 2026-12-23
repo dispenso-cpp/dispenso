@@ -45,8 +45,8 @@ static_assert(
 class IsolatedBlock {
  public:
   IsolatedBlock() = default;
-  DISPENSO_DLL_ACCESS explicit IsolatedBlock(size_t minBytes);
-  DISPENSO_DLL_ACCESS ~IsolatedBlock();
+  DISPENSO_DETAIL_DLL_ACCESS explicit IsolatedBlock(size_t minBytes);
+  DISPENSO_DETAIL_DLL_ACCESS ~IsolatedBlock();
 
   IsolatedBlock(IsolatedBlock&& other) noexcept
       : data_(other.data_), size_(other.size_), mapped_(other.mapped_) {
@@ -94,9 +94,9 @@ struct IsolatedSpan {
 // time. The library build's DISPENSO_ISOLATION_CACHE_BYTES sets the bytes kept per length
 // (default 1 MiB); 0 disables the cache. The memory is not zeroed. Throws std::bad_alloc (or
 // aborts without exceptions) if no memory can be had.
-DISPENSO_DLL_ACCESS IsolatedSpan allocIsolated(size_t numBlocks);
+DISPENSO_DETAIL_DLL_ACCESS IsolatedSpan allocIsolated(size_t numBlocks);
 // Returns a run from allocIsolated (null data is ignored).
-DISPENSO_DLL_ACCESS void freeIsolated(IsolatedSpan span);
+DISPENSO_DETAIL_DLL_ACCESS void freeIsolated(IsolatedSpan span);
 
 // Isolation blocks needed to hold bytes (at least one).
 constexpr size_t isolationBlocksFor(size_t bytes) {

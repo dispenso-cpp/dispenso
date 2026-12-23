@@ -64,10 +64,10 @@ struct AdaptTopology {
 };
 
 // Builds the topology from partitions (any order). Pure; exposed for tests.
-DISPENSO_DLL_ACCESS AdaptTopology buildAdaptTopology(std::vector<AdaptPartition> partitions);
+DISPENSO_DETAIL_DLL_ACCESS AdaptTopology buildAdaptTopology(std::vector<AdaptPartition> partitions);
 
 // The topology of this machine (cache levels 1-4 and NUMA nodes from CpuSet), built once.
-DISPENSO_DLL_ACCESS const AdaptTopology& adaptTopology();
+DISPENSO_DETAIL_DLL_ACCESS const AdaptTopology& adaptTopology();
 
 } // namespace detail
 } // namespace dispenso

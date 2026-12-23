@@ -167,7 +167,7 @@ struct CpuPriorityResult {
  * @note This is a system call (a few microseconds).  A task on a pool thread that calls it changes
  * that pool thread for every later task too.
  **/
-DISPENSO_DLL_ACCESS CpuPriorityResult setCpuPriority(CpuPriority level);
+DISPENSO_DETAIL_DLL_ACCESS CpuPriorityResult setCpuPriority(CpuPriority level);
 
 /**
  * The result of setIoPriority(), explaining what occurred.
@@ -194,11 +194,11 @@ struct IoPriorityResult {
  * priority the OS derives.
  * @return What was applied, and why not when the request was refused.
  **/
-DISPENSO_DLL_ACCESS IoPriorityResult setIoPriority(IoPriority io);
+DISPENSO_DETAIL_DLL_ACCESS IoPriorityResult setIoPriority(IoPriority io);
 
 /**
  * Read the calling thread's CPU priority from the OS.
  **/
-DISPENSO_DLL_ACCESS CpuPriorityState cpuPriority();
+DISPENSO_DETAIL_DLL_ACCESS CpuPriorityState cpuPriority();
 
 } // namespace dispenso

@@ -23,7 +23,7 @@ struct RunningTimedTask {
   RunningTimedTask* outer;
 };
 // The innermost (null outside any). In the library, so that every module sees the same one.
-DISPENSO_DLL_ACCESS RunningTimedTask*& runningTimedTasks();
+DISPENSO_DETAIL_DLL_ACCESS RunningTimedTask*& runningTimedTasks();
 
 // A timed task's shared state. The callback (func, which holds the user's functor) is touched by
 // the scheduler thread when it fires the task and by every queued invocation while it runs; state

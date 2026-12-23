@@ -43,13 +43,13 @@ namespace {
 ThreadCounterPages* threadCounterPages() {
   ThreadState& s = threadState();
   if (s.counterPages == nullptr && !s.counterPagesGone) {
-#if !DISPENSO_THREAD_SLOT_BLOCK
+#if !DISPENSO_DETAIL_THREAD_SLOT_BLOCK
     static thread_local ThreadCounterPages holder;
     s.counterPages = &holder;
 #else
     // Freed with the thread's state (releaseThreadCounterPages).
     s.counterPages = new ThreadCounterPages();
-#endif // !DISPENSO_THREAD_SLOT_BLOCK
+#endif // !DISPENSO_DETAIL_THREAD_SLOT_BLOCK
   }
   return s.counterPages;
 }
@@ -72,11 +72,11 @@ ThreadCounterPages::~ThreadCounterPages() {
   s.counterPagesGone = true;
 }
 
-#if DISPENSO_THREAD_SLOT_BLOCK
+#if DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 void releaseThreadCounterPages(ThreadState& s) {
   delete s.counterPages;
 }
-#endif // DISPENSO_THREAD_SLOT_BLOCK
+#endif // DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 
 TaskSetCounters* acquireTaskSetCounters() {
   if (ThreadCounterPages* mine = threadCounterPages()) {

@@ -451,13 +451,13 @@ class ConVecBuffer : public ConVecBufferBase<T, kMinBufferSize, kMaxVectorSize, 
   // Threads waiting for another thread to publish a bucket spin on its pointer. Under TSAN every
   // atomic access goes through the sanitizer's own synchronization, and enough spinning loaders
   // can starve the publishing store indefinitely, so back off there. Elsewhere, spin.
-  DISPENSO_INLINE static void backOffUnderTsan() {
-#if DISPENSO_HAS_TSAN
+  DISPENSO_DETAIL_INLINE static void backOffUnderTsan() {
+#if DISPENSO_DETAIL_HAS_TSAN
     std::this_thread::sleep_for(std::chrono::microseconds(1));
-#endif // DISPENSO_HAS_TSAN
+#endif // DISPENSO_DETAIL_HAS_TSAN
   }
 
-  DISPENSO_INLINE static size_t allocCheckIndex(size_t bucketCapacity) {
+  DISPENSO_DETAIL_INLINE static size_t allocCheckIndex(size_t bucketCapacity) {
     return (kStrategy == ConcurrentVectorReallocStrategy::kFullBufferAhead)
         ? 0
         : (kStrategy == ConcurrentVectorReallocStrategy::kHalfBufferAhead ? bucketCapacity / 2
@@ -466,7 +466,7 @@ class ConVecBuffer : public ConVecBufferBase<T, kMinBufferSize, kMaxVectorSize, 
 
   template <typename CacheUpdate>
   void allocAsNecessaryImpl(const BucketInfo& binfo, CacheUpdate&& cacheUpdate) {
-    if (DISPENSO_EXPECT(binfo.bucketIndex == allocCheckIndex(binfo.bucketCapacity), 0)) {
+    if (DISPENSO_DETAIL_EXPECT(binfo.bucketIndex == allocCheckIndex(binfo.bucketCapacity), 0)) {
       if (!this->buffers_[binfo.bucket + 1].load(std::memory_order_acquire)) {
         T* newBuf = cv::alloc<T>(binfo.bucketCapacity << 1);
         cacheUpdate(binfo.bucket + 1, newBuf);
@@ -474,13 +474,14 @@ class ConVecBuffer : public ConVecBufferBase<T, kMinBufferSize, kMaxVectorSize, 
         shouldDealloc_[binfo.bucket + 1] = true;
       }
     }
-    while (DISPENSO_EXPECT(!this->buffers_[binfo.bucket].load(std::memory_order_acquire), 0)) {
+    while (
+        DISPENSO_DETAIL_EXPECT(!this->buffers_[binfo.bucket].load(std::memory_order_acquire), 0)) {
       backOffUnderTsan();
     }
   }
 
   template <typename CacheUpdate>
-  DISPENSO_INLINE bool tryAssignBuffer(
+  DISPENSO_DETAIL_INLINE bool tryAssignBuffer(
       size_t bucket,
       T*& allocBufs,
       size_t cap,
@@ -506,7 +507,7 @@ class ConVecBuffer : public ConVecBufferBase<T, kMinBufferSize, kMaxVectorSize, 
 
     bool allocCurrentBucket =
         binfo.bucketIndex <= indexToCheck && binfo.bucketIndex + rangeLen > indexToCheck;
-    if (DISPENSO_EXPECT(allocCurrentBucket || binfo.bucket < bend.bucket, 0)) {
+    if (DISPENSO_DETAIL_EXPECT(allocCurrentBucket || binfo.bucket < bend.bucket, 0)) {
       size_t sizeToAlloc = 0;
 
       size_t cap = binfo.bucketCapacity << ((bool)binfo.bucket + !allocCurrentBucket);
@@ -522,7 +523,7 @@ class ConVecBuffer : public ConVecBufferBase<T, kMinBufferSize, kMaxVectorSize, 
 
       const size_t endToCheck = allocCheckIndex(bend.bucketCapacity);
 
-      if (DISPENSO_EXPECT(bend.bucketIndex > endToCheck, 0)) {
+      if (DISPENSO_DETAIL_EXPECT(bend.bucketIndex > endToCheck, 0)) {
         if (!this->buffers_[bucket].load(std::memory_order_acquire)) {
           sizeToAlloc += cap;
         }
@@ -543,12 +544,12 @@ class ConVecBuffer : public ConVecBufferBase<T, kMinBufferSize, kMaxVectorSize, 
       assert(bucket == bend.bucket + 1);
       assert((bucket == 1 && cap == bend.bucketCapacity) || cap == bend.bucketCapacity * 2);
 
-      if (DISPENSO_EXPECT(bend.bucketIndex > endToCheck, 0)) {
+      if (DISPENSO_DETAIL_EXPECT(bend.bucketIndex > endToCheck, 0)) {
         tryAssignBuffer(bucket, allocBufs, cap, firstAccounted, cacheUpdate);
       }
     }
     for (size_t bucket = binfo.bucket; bucket <= bend.bucket; ++bucket) {
-      while (DISPENSO_EXPECT(!this->buffers_[bucket].load(std::memory_order_acquire), 0)) {
+      while (DISPENSO_DETAIL_EXPECT(!this->buffers_[bucket].load(std::memory_order_acquire), 0)) {
         backOffUnderTsan();
       }
     }

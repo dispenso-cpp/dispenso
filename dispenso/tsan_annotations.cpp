@@ -7,7 +7,7 @@
 
 #include <dispenso/tsan_annotations.h>
 
-#if DISPENSO_HAS_TSAN
+#if DISPENSO_DETAIL_HAS_TSAN
 
 #ifdef __GNUC__
 #define ATTRIBUTE_WEAK __attribute__((weak))

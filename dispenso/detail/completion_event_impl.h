@@ -238,7 +238,8 @@ class CompletionEventImpl {
   };
 };
 
-#elif !defined(DISPENSO_PORTABLE_NOTIFIERS) && defined(__APPLE__) && defined(DISPENSO_HAS_OS_SYNC)
+#elif !defined(DISPENSO_PORTABLE_NOTIFIERS) && defined(__APPLE__) && \
+    defined(DISPENSO_DETAIL_HAS_OS_SYNC)
 
 // Uses a 64-bit combined {status, waiterCount} to eliminate the Dekker race between notify() and
 // wait(). notify() atomically sets status while observing waiterCount via CAS; wait() atomically

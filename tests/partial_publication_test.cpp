@@ -10,7 +10,7 @@
 // (detail/fault_injection.h) and throws std::bad_alloc at a chosen one. Run under ASan and TSan:
 // the failure they guard against is a use-after-free or a wait that never returns.
 
-#define DISPENSO_FAULT_INJECTION 1
+#define DISPENSO_DETAIL_FAULT_INJECTION 1
 
 #include <atomic>
 #include <cstring>

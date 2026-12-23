@@ -29,8 +29,8 @@ namespace detail {
 // bumpAndWakeN never loops wake-one (it uses WakeByAddressAll whenever more
 // than one thread waits), and the generic fallback ignores it too. Override
 // via -DDISPENSO_TUNE_WAKE_ALL_THRESHOLD=N.
-#if defined(DISPENSO_TUNE_WAKE_ALL_THRESHOLD)
-constexpr int kWakeAllThreshold = DISPENSO_TUNE_WAKE_ALL_THRESHOLD;
+#if defined(DISPENSO_DETAIL_TUNE_WAKE_ALL_THRESHOLD)
+constexpr int kWakeAllThreshold = DISPENSO_DETAIL_TUNE_WAKE_ALL_THRESHOLD;
 #elif defined(__linux__) || defined(__FreeBSD__)
 // Single-syscall exact-K — no threshold needed.
 constexpr int kWakeAllThreshold = std::numeric_limits<int>::max();
@@ -190,7 +190,8 @@ class EpochWaiter {
   };
 };
 
-#elif !defined(DISPENSO_PORTABLE_NOTIFIERS) && defined(__APPLE__) && defined(DISPENSO_HAS_MAC_FUTEX)
+#elif !defined(DISPENSO_PORTABLE_NOTIFIERS) && defined(__APPLE__) && \
+    defined(DISPENSO_DETAIL_HAS_MAC_FUTEX)
 
 class EpochWaiter {
  public:

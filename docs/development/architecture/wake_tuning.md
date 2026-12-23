@@ -38,11 +38,11 @@ All are compile-time overrides passed as `-D` flags:
 
 | macro | default | description |
 |---|---|---|
-| `DISPENSO_TUNE_WAKE_GROUP_SIZE` | 8 (all platforms) | Threads per wake group (max 56: the sleep mask shares a word with the pending-wake count). Larger = fewer groups to wake, more contention on each group's futex and sleep mask. |
-| `DISPENSO_TUNE_WAKE_BRANCH_FACTOR` | 4 (Linux/macOS), 8 (Windows) | Most wakes a central-queue bulk schedule claims directly; the wake chain takes a deeper backlog from there. |
-| `DISPENSO_TUNE_WAKE_ALL_THRESHOLD` | INT_MAX | macOS only: K at which `bumpAndWakeN` switches from looping wake-one to a single wake-all. K wake-ones cost about the same as one wake-all there, so wake-one wins by avoiding spurious wakes. Linux/FreeBSD wake exactly K in one syscall, and Windows never loops wake-one (see Background), so no other platform reads it. |
-| `DISPENSO_TUNE_FIXED_SPIN_ITERS` | 400 (Linux/macOS), 200 (Windows) | Iterations of the work-finding loop before an idle worker parks. 0 parks immediately. |
-| `DISPENSO_TUNE_SPIN_CHECK_INTERVAL` | 64 (Linux), 32 (macOS), 256 (Windows) | Length of the lean-spin warm-up, during which an idle worker checks only its own ring. Must be a power of 2. |
+| `DISPENSO_DETAIL_TUNE_WAKE_GROUP_SIZE` | 8 (all platforms) | Threads per wake group (max 56: the sleep mask shares a word with the pending-wake count). Larger = fewer groups to wake, more contention on each group's futex and sleep mask. |
+| `DISPENSO_DETAIL_TUNE_WAKE_BRANCH_FACTOR` | 4 (Linux/macOS), 8 (Windows) | Most wakes a central-queue bulk schedule claims directly; the wake chain takes a deeper backlog from there. |
+| `DISPENSO_DETAIL_TUNE_WAKE_ALL_THRESHOLD` | INT_MAX | macOS only: K at which `bumpAndWakeN` switches from looping wake-one to a single wake-all. K wake-ones cost about the same as one wake-all there, so wake-one wins by avoiding spurious wakes. Linux/FreeBSD wake exactly K in one syscall, and Windows never loops wake-one (see Background), so no other platform reads it. |
+| `DISPENSO_DETAIL_TUNE_FIXED_SPIN_ITERS` | 400 (Linux/macOS), 200 (Windows) | Iterations of the work-finding loop before an idle worker parks. 0 parks immediately. |
+| `DISPENSO_DETAIL_TUNE_SPIN_CHECK_INTERVAL` | 64 (Linux), 32 (macOS), 256 (Windows) | Length of the lean-spin warm-up, during which an idle worker checks only its own ring. Must be a power of 2. |
 
 ## Tuning process
 

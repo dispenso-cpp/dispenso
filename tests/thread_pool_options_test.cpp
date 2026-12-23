@@ -290,7 +290,7 @@ TEST(ThreadPoolOptions, NoCpuPriorityLeavesThreadsAsCreated) {
   EXPECT_EQ(atCreated.load(), 2);
 }
 
-#if DISPENSO_CPLUSPLUS >= 202002L
+#if DISPENSO_DETAIL_CPLUSPLUS >= 202002L
 TEST(ThreadPoolOptions, DesignatedInitializers) {
   std::atomic<int> started(0);
   {

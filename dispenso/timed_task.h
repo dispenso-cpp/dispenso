@@ -140,7 +140,7 @@ class TimedTaskScheduler {
    * scheduler thread already runs a little above normal threads where the OS allows that without
    * privilege (highest thread priority on Windows, user-interactive QoS on macOS).
    **/
-  DISPENSO_DLL_ACCESS TimedTaskScheduler();
+  DISPENSO_DETAIL_DLL_ACCESS TimedTaskScheduler();
 
   /**
    * Create a TimedTaskScheduler whose thread runs at a given CPU priority (see setCpuPriority()).
@@ -152,9 +152,9 @@ class TimedTaskScheduler {
    * @note Only short-running tasks should run inline (ImmediateInvoker) on a raised scheduler
    * thread; with a ThreadPool or TaskSet as the schedulable, tasks run on that pool's threads.
    **/
-  DISPENSO_DLL_ACCESS explicit TimedTaskScheduler(CpuPriority priority);
+  DISPENSO_DETAIL_DLL_ACCESS explicit TimedTaskScheduler(CpuPriority priority);
 
-  DISPENSO_DLL_ACCESS ~TimedTaskScheduler();
+  DISPENSO_DETAIL_DLL_ACCESS ~TimedTaskScheduler();
 
   /**
    * Set the CPU priority of the backing thread.  The thread applies it before it dispatches another
@@ -162,7 +162,7 @@ class TimedTaskScheduler {
    * has nothing to run.  See the constructor taking CpuPriority; there is no way back to the
    * default constructor's priority.
    **/
-  DISPENSO_DLL_ACCESS void setPriority(CpuPriority priority);
+  DISPENSO_DETAIL_DLL_ACCESS void setPriority(CpuPriority priority);
 
   /**
    * Schedule a task
@@ -297,7 +297,7 @@ class TimedTaskScheduler {
   static double toPeriod(const std::chrono::duration<Rep, Period>& period) {
     return std::chrono::duration<double>(period).count();
   }
-  DISPENSO_DLL_ACCESS void addTimedTask(std::shared_ptr<detail::TimedTaskImpl> task);
+  DISPENSO_DETAIL_DLL_ACCESS void addTimedTask(std::shared_ptr<detail::TimedTaskImpl> task);
   void timeQueueRunLoop();
 
   void kickOffTask(std::shared_ptr<detail::TimedTaskImpl> next, double curTime);
@@ -355,6 +355,6 @@ class TimedTaskScheduler {
  *
  * @return A reference to the single instance global timed task scheduler.
  **/
-DISPENSO_DLL_ACCESS TimedTaskScheduler& globalTimedTaskScheduler();
+DISPENSO_DETAIL_DLL_ACCESS TimedTaskScheduler& globalTimedTaskScheduler();
 
 } // namespace dispenso

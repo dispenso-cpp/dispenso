@@ -40,7 +40,7 @@
   (DISPENSO_MAJOR_VERSION * 10000 + DISPENSO_MINOR_VERSION * 100 + DISPENSO_PATCH_VERSION)
 
 /**
- * @def DISPENSO_CPLUSPLUS
+ * @def DISPENSO_DETAIL_CPLUSPLUS
  * @brief The C++ language standard in effect, with the same values as <code>__cplusplus</code>.
  *
  * MSVC reports <code>__cplusplus</code> as 199711L regardless of <code>/std:</code> unless
@@ -48,27 +48,27 @@
  * Use this macro, not <code>__cplusplus</code>, for language-version checks.
  **/
 #if defined(_MSVC_LANG) && _MSVC_LANG > __cplusplus
-#define DISPENSO_CPLUSPLUS _MSVC_LANG
+#define DISPENSO_DETAIL_CPLUSPLUS _MSVC_LANG
 #else
-#define DISPENSO_CPLUSPLUS __cplusplus
+#define DISPENSO_DETAIL_CPLUSPLUS __cplusplus
 #endif
 
-#if DISPENSO_CPLUSPLUS < 201703L
+#if DISPENSO_DETAIL_CPLUSPLUS < 201703L
 #error "dispenso requires C++17 or newer; dispenso 1.8 is the last release that supports C++14."
 #endif
 
 // C++20 concepts support detection
-#if DISPENSO_CPLUSPLUS >= 202002L && defined(__cpp_concepts) && __cpp_concepts >= 201907L
-#define DISPENSO_HAS_CONCEPTS 1
+#if DISPENSO_DETAIL_CPLUSPLUS >= 202002L && defined(__cpp_concepts) && __cpp_concepts >= 201907L
+#define DISPENSO_DETAIL_HAS_CONCEPTS 1
 #include <concepts>
 #else
-#define DISPENSO_HAS_CONCEPTS 0
+#define DISPENSO_DETAIL_HAS_CONCEPTS 0
 #endif
 
 namespace dispenso {
 
 /**
- * @def DISPENSO_REQUIRES
+ * @def DISPENSO_DETAIL_REQUIRES
  * @brief Macro for conditionally applying C++20 concept constraints.
  *
  * On C++20 with concepts support, this expands to a requires clause.
@@ -77,100 +77,101 @@ namespace dispenso {
  * Example usage:
  * @code
  * template <typename F>
- * DISPENSO_REQUIRES(std::invocable<F>)
+ * DISPENSO_DETAIL_REQUIRES(std::invocable<F>)
  * void schedule(F&& f);
  * @endcode
  **/
-#if DISPENSO_HAS_CONCEPTS
-#define DISPENSO_REQUIRES(...) requires(__VA_ARGS__)
+#if DISPENSO_DETAIL_HAS_CONCEPTS
+#define DISPENSO_DETAIL_REQUIRES(...) requires(__VA_ARGS__)
 #else
-#define DISPENSO_REQUIRES(...)
+#define DISPENSO_DETAIL_REQUIRES(...)
 #endif
 
 /**
- * @def DISPENSO_DEPRECATED
+ * @def DISPENSO_DETAIL_DEPRECATED
  * @brief Marks a function, type, variable or enumerator as deprecated, with a message. It is the
  * standard <code>[[deprecated]]</code>, which DISPENSO_NO_DEPRECATION_WARNINGS turns off.
  *
- * @def DISPENSO_DEPRECATED_ENUMERATOR
- * @brief The same as DISPENSO_DEPRECATED (enumerators needed their own spelling before C++17).
+ * @def DISPENSO_DETAIL_DEPRECATED_ENUMERATOR
+ * @brief The same as DISPENSO_DETAIL_DEPRECATED (enumerators needed their own spelling before
+ *C++17).
  *
  * Define DISPENSO_NO_DEPRECATION_WARNINGS before including dispenso (or on the command line) to
  * turn both off, e.g. for a build that treats warnings as errors and cannot migrate yet.
  *
- * Example: <code>kOld DISPENSO_DEPRECATED_ENUMERATOR("Use kNew") = kNew,</code>
+ * Example: <code>kOld DISPENSO_DETAIL_DEPRECATED_ENUMERATOR("Use kNew") = kNew,</code>
  **/
 #if defined(DISPENSO_NO_DEPRECATION_WARNINGS)
-#define DISPENSO_DEPRECATED(msg)
-#define DISPENSO_DEPRECATED_ENUMERATOR(msg)
+#define DISPENSO_DETAIL_DEPRECATED(msg)
+#define DISPENSO_DETAIL_DEPRECATED_ENUMERATOR(msg)
 #else
-#define DISPENSO_DEPRECATED(msg) [[deprecated(msg)]]
-#define DISPENSO_DEPRECATED_ENUMERATOR(msg) [[deprecated(msg)]]
+#define DISPENSO_DETAIL_DEPRECATED(msg) [[deprecated(msg)]]
+#define DISPENSO_DETAIL_DEPRECATED_ENUMERATOR(msg) [[deprecated(msg)]]
 #endif // DISPENSO_NO_DEPRECATION_WARNINGS
 
 #if defined(DISPENSO_SHARED_LIB)
 #if defined _WIN32
 
-#if defined(DISPENSO_LIB_EXPORT)
-#define DISPENSO_DLL_ACCESS __declspec(dllexport)
+#if defined(DISPENSO_DETAIL_LIB_EXPORT)
+#define DISPENSO_DETAIL_DLL_ACCESS __declspec(dllexport)
 #else
-#define DISPENSO_DLL_ACCESS __declspec(dllimport)
-#endif // DISPENSO_LIB_EXPORT
+#define DISPENSO_DETAIL_DLL_ACCESS __declspec(dllimport)
+#endif // DISPENSO_DETAIL_LIB_EXPORT
 
 #elif defined(__clang__) || defined(__GNUC__)
-#define DISPENSO_DLL_ACCESS __attribute__((visibility("default")))
+#define DISPENSO_DETAIL_DLL_ACCESS __attribute__((visibility("default")))
 #endif // PLATFORM
 #endif // DISPENSO_SHARED_LIB
 
-#if !defined(DISPENSO_DLL_ACCESS)
-#define DISPENSO_DLL_ACCESS
-#endif // DISPENSO_DLL_ACCESS
+#if !defined(DISPENSO_DETAIL_DLL_ACCESS)
+#define DISPENSO_DETAIL_DLL_ACCESS
+#endif // DISPENSO_DETAIL_DLL_ACCESS
 
 // Suppresses Clang thread-safety-analysis warnings for a single function.
 // Expands to the attribute on Clang; a no-op on all other compilers (MSVC, GCC, etc.)
 // that do not support thread-safety analysis.
 #if defined(__clang__)
-#define DISPENSO_NO_THREAD_SAFETY_ANALYSIS __attribute__((no_thread_safety_analysis))
+#define DISPENSO_DETAIL_NO_THREAD_SAFETY_ANALYSIS __attribute__((no_thread_safety_analysis))
 #else
-#define DISPENSO_NO_THREAD_SAFETY_ANALYSIS
+#define DISPENSO_DETAIL_NO_THREAD_SAFETY_ANALYSIS
 #endif
 
 using ssize_t = std::make_signed<std::size_t>::type;
 
 #if defined(__CUDACC__)
-#define DISPENSO_INLINE __host__ __device__ __forceinline__
+#define DISPENSO_DETAIL_INLINE __host__ __device__ __forceinline__
 #elif defined(__clang__) || defined(__GNUC__)
-#define DISPENSO_INLINE __attribute__((always_inline)) inline
+#define DISPENSO_DETAIL_INLINE __attribute__((always_inline)) inline
 #elif defined(_MSC_VER) || defined(__INTEL_COMPILER)
-#define DISPENSO_INLINE __forceinline
+#define DISPENSO_DETAIL_INLINE __forceinline
 #else
-#define DISPENSO_INLINE inline
+#define DISPENSO_DETAIL_INLINE inline
 #endif // PLATFORM
 
 /**
- * @def DISPENSO_NOINLINE
+ * @def DISPENSO_DETAIL_NOINLINE
  * @brief Keeps a function out of line (for internal use: e.g. to compile a loop body apart from
  * the scheduling code that calls it).
  **/
 #if defined(__CUDACC__)
-#define DISPENSO_NOINLINE __noinline__
+#define DISPENSO_DETAIL_NOINLINE __noinline__
 #elif defined(__clang__) || defined(__GNUC__)
-#define DISPENSO_NOINLINE __attribute__((noinline))
+#define DISPENSO_DETAIL_NOINLINE __attribute__((noinline))
 #elif defined(_MSC_VER)
-#define DISPENSO_NOINLINE __declspec(noinline)
+#define DISPENSO_DETAIL_NOINLINE __declspec(noinline)
 #else
-#define DISPENSO_NOINLINE
+#define DISPENSO_DETAIL_NOINLINE
 #endif
 
 /**
- * @def DISPENSO_EMPTY_BASES
+ * @def DISPENSO_DETAIL_EMPTY_BASES
  * @brief Lets MSVC give every empty base class no space, as other compilers do (for internal use:
  * MSVC otherwise does so only for the first, which grows a class with several).
  **/
 #if defined(_MSC_VER)
-#define DISPENSO_EMPTY_BASES __declspec(empty_bases)
+#define DISPENSO_DETAIL_EMPTY_BASES __declspec(empty_bases)
 #else
-#define DISPENSO_EMPTY_BASES
+#define DISPENSO_DETAIL_EMPTY_BASES
 #endif
 
 /**
@@ -203,75 +204,75 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
 #endif
 
 /**
- * @def DISPENSO_CACHELINE_ALIGNED
+ * @def DISPENSO_DETAIL_CACHELINE_ALIGNED
  * @brief Cache-line alignment specifier for use on class/struct definitions.
  *
  * Expands to `alignas(::dispenso::kCacheLineSize)`. dispenso's rule: type definitions use this
- * macro (or DISPENSO_INTERFERENCE_ALIGNED), never a bare `class alignas(...) Foo`, and members
- * use a bare `alignas(...)`. Cyclomatic-complexity analyzers (lizard/abacus) misparse
- * `class alignas(...) Foo` as a function named `alignas` and fold the entire class body into one
- * bogus high-CCN "function"; routing through a macro hides the `alignas(...)` token so the type
- * parses normally. The misparse only happens on type definitions, so members need no macro.
+ * macro (or DISPENSO_DETAIL_INTERFERENCE_ALIGNED), never a bare `class alignas(...) Foo`, and
+ *members use a bare `alignas(...)`. Cyclomatic-complexity analyzers (lizard/abacus) misparse `class
+ *alignas(...) Foo` as a function named `alignas` and fold the entire class body into one bogus
+ *high-CCN "function"; routing through a macro hides the `alignas(...)` token so the type parses
+ *normally. The misparse only happens on type definitions, so members need no macro.
  **/
-#define DISPENSO_CACHELINE_ALIGNED alignas(::dispenso::kCacheLineSize)
+#define DISPENSO_DETAIL_CACHELINE_ALIGNED alignas(::dispenso::kCacheLineSize)
 
 /**
- * @def DISPENSO_INTERFERENCE_ALIGNED
+ * @def DISPENSO_DETAIL_INTERFERENCE_ALIGNED
  * @brief Destructive-interference alignment for class/struct definitions: expands to
- * `alignas(kDestructiveInterferenceSize)` (see DISPENSO_CACHELINE_ALIGNED for why a macro).
+ * `alignas(kDestructiveInterferenceSize)` (see DISPENSO_DETAIL_CACHELINE_ALIGNED for why a macro).
  **/
-#define DISPENSO_INTERFERENCE_ALIGNED alignas(::dispenso::kDestructiveInterferenceSize)
+#define DISPENSO_DETAIL_INTERFERENCE_ALIGNED alignas(::dispenso::kDestructiveInterferenceSize)
 
 /**
- * @def DISPENSO_THREAD_LOCAL
+ * @def DISPENSO_DETAIL_THREAD_LOCAL
  * @brief A macro that can be used when declaring a lightweight thread-local variable.
  **/
 
 // TODO(bbudge): Non-gcc/clang/msvc platforms.
 #if defined(_MSC_VER)
-#define DISPENSO_THREAD_LOCAL __declspec(thread)
+#define DISPENSO_DETAIL_THREAD_LOCAL __declspec(thread)
 #elif defined(__GNUC__) || defined(__clang__)
-#define DISPENSO_THREAD_LOCAL __thread
+#define DISPENSO_DETAIL_THREAD_LOCAL __thread
 #else
 #error Supply lightweight thread-locals for this compiler.  Can define to thread_local if lightweight not available
 #endif
 
 /**
- * @def DISPENSO_MODULE_LOCAL
+ * @def DISPENSO_DETAIL_MODULE_LOCAL
  * @brief Gives a type or variable one instance per module (executable or shared library) rather
  * than one merged across modules at load time: hidden visibility on ELF and Mach-O; nothing on
  * Windows, where each DLL has its own anyway.
  **/
 #if defined(_WIN32)
-#define DISPENSO_MODULE_LOCAL
+#define DISPENSO_DETAIL_MODULE_LOCAL
 #else
-#define DISPENSO_MODULE_LOCAL __attribute__((visibility("hidden")))
+#define DISPENSO_DETAIL_MODULE_LOCAL __attribute__((visibility("hidden")))
 #endif
 
 /**
- * @def DISPENSO_THREAD_SLOT_BLOCK
+ * @def DISPENSO_DETAIL_THREAD_SLOT_BLOCK
  * @brief 1 where the library's per-thread state is on the heap and header code reaches it through
- * one exported block of slots (see DISPENSO_SLOT_TLS): ELF platforms, where the TLS of objects
- * loaded with dlopen() must fit a small static reserve. 0 on Windows and Apple, where the state is
- * a thread-local of the library and each module keeps its own slots (Windows cannot export a
- * thread-local from a DLL; on macOS each image's thread-locals are allocated per thread on first
+ * one exported block of slots (see DISPENSO_DETAIL_SLOT_TLS): ELF platforms, where the TLS of
+ *objects loaded with dlopen() must fit a small static reserve. 0 on Windows and Apple, where the
+ *state is a thread-local of the library and each module keeps its own slots (Windows cannot export
+ *a thread-local from a DLL; on macOS each image's thread-locals are allocated per thread on first
  * use, so their size does not matter, and the exported block measured up to 29% slower on
  * parallel_invoke trees).
  **/
 #if defined(_WIN32) || defined(__APPLE__)
-#define DISPENSO_THREAD_SLOT_BLOCK 0
+#define DISPENSO_DETAIL_THREAD_SLOT_BLOCK 0
 // A thread-local slot of the calling module, for header code that keeps a pointer to a per-thread
 // record the library owns (see ModuleSlot).
-#define DISPENSO_MODULE_TLS DISPENSO_THREAD_LOCAL
+#define DISPENSO_DETAIL_MODULE_TLS DISPENSO_DETAIL_THREAD_LOCAL
 #else
-#define DISPENSO_THREAD_SLOT_BLOCK 1
+#define DISPENSO_DETAIL_THREAD_SLOT_BLOCK 1
 #endif
 
 /**
- * @def DISPENSO_HAS_INITIAL_EXEC_TLS
- * @brief 1 where the library's slot block (see DISPENSO_SLOT_TLS) is read with the initial-exec
- * TLS model, an offset from the thread pointer instead of a call per access; 0 where the default
- * model is used.
+ * @def DISPENSO_DETAIL_HAS_INITIAL_EXEC_TLS
+ * @brief 1 where the library's slot block (see DISPENSO_DETAIL_SLOT_TLS) is read with the
+ *initial-exec TLS model, an offset from the thread pointer instead of a call per access; 0 where
+ *the default model is used.
  *
  * One initial-exec access makes the loader place the whole TLS block of the object that defines
  * the variable in static TLS, and little is left for objects loaded with dlopen() (about 1.6 KB
@@ -286,63 +287,63 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
  * riscv32) and FreeBSD. Add a platform once its CI shows it builds without warnings and passes
  * the tests; until then, the default model (correct everywhere) applies.
  **/
-#if !defined(DISPENSO_HAS_INITIAL_EXEC_TLS)
+#if !defined(DISPENSO_DETAIL_HAS_INITIAL_EXEC_TLS)
 #if defined(__ELF__) && !defined(__ANDROID__) && (defined(__GNUC__) || defined(__clang__)) && \
     ((defined(__GLIBC__) && defined(DISPENSO_SHARED_LIB)) ||                                  \
      ((defined(__GLIBC__) || defined(__FreeBSD__)) && (!defined(__PIC__) || defined(__PIE__))))
-#define DISPENSO_HAS_INITIAL_EXEC_TLS 1
+#define DISPENSO_DETAIL_HAS_INITIAL_EXEC_TLS 1
 #else
-#define DISPENSO_HAS_INITIAL_EXEC_TLS 0
+#define DISPENSO_DETAIL_HAS_INITIAL_EXEC_TLS 0
 #endif
-#endif // DISPENSO_HAS_INITIAL_EXEC_TLS
+#endif // DISPENSO_DETAIL_HAS_INITIAL_EXEC_TLS
 
-// Declares the slot block where DISPENSO_THREAD_SLOT_BLOCK (see ModuleSlot): initial-exec where
-// DISPENSO_HAS_INITIAL_EXEC_TLS, else the default model.
-#if DISPENSO_THREAD_SLOT_BLOCK
-#if DISPENSO_HAS_INITIAL_EXEC_TLS
-#define DISPENSO_SLOT_TLS __thread __attribute__((tls_model("initial-exec")))
+// Declares the slot block where DISPENSO_DETAIL_THREAD_SLOT_BLOCK (see ModuleSlot): initial-exec
+// where DISPENSO_DETAIL_HAS_INITIAL_EXEC_TLS, else the default model.
+#if DISPENSO_DETAIL_THREAD_SLOT_BLOCK
+#if DISPENSO_DETAIL_HAS_INITIAL_EXEC_TLS
+#define DISPENSO_DETAIL_SLOT_TLS __thread __attribute__((tls_model("initial-exec")))
 #else
-#define DISPENSO_SLOT_TLS DISPENSO_THREAD_LOCAL
+#define DISPENSO_DETAIL_SLOT_TLS DISPENSO_DETAIL_THREAD_LOCAL
 #endif
-#endif // DISPENSO_THREAD_SLOT_BLOCK
+#endif // DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 
 #if (defined(__GNUC__) || defined(__clang__))
-#define DISPENSO_EXPECT(a, b) __builtin_expect(a, b)
+#define DISPENSO_DETAIL_EXPECT(a, b) __builtin_expect(a, b)
 #else
-#define DISPENSO_EXPECT(a, b) a
+#define DISPENSO_DETAIL_EXPECT(a, b) a
 #endif
 
 // clang-format off
 #if (defined(__GNUC__) || defined(__clang__))
-#define DISPENSO_DO_PRAGMA(X) _Pragma(#X)
-#define DISPENSO_DISABLE_WARNING_PUSH DISPENSO_DO_PRAGMA(GCC diagnostic push)
-#define DISPENSO_DISABLE_WARNING_POP DISPENSO_DO_PRAGMA(GCC diagnostic pop)
-#define DISPENSO_DISABLE_WARNING(warningName) DISPENSO_DO_PRAGMA(GCC diagnostic ignored #warningName)
+#define DISPENSO_DETAIL_DO_PRAGMA(X) _Pragma(#X)
+#define DISPENSO_DETAIL_DISABLE_WARNING_PUSH DISPENSO_DETAIL_DO_PRAGMA(GCC diagnostic push)
+#define DISPENSO_DETAIL_DISABLE_WARNING_POP DISPENSO_DETAIL_DO_PRAGMA(GCC diagnostic pop)
+#define DISPENSO_DETAIL_DISABLE_WARNING(warningName) DISPENSO_DETAIL_DO_PRAGMA(GCC diagnostic ignored #warningName)
 #if !defined(__clang__)
-#define DISPENSO_DISABLE_WARNING_ZERO_VARIADIC_MACRO_ARGUMENTS
-#define DISPENSO_DISABLE_WARNING_GLOBAL_CONSTRUCTORS
-#define DISPENSO_DISABLE_WARNING_FREE_NONHEAP_OBJECT \
-  DISPENSO_DISABLE_WARNING(-Wfree-nonheap-object)
+#define DISPENSO_DETAIL_DISABLE_WARNING_ZERO_VARIADIC_MACRO_ARGUMENTS
+#define DISPENSO_DETAIL_DISABLE_WARNING_GLOBAL_CONSTRUCTORS
+#define DISPENSO_DETAIL_DISABLE_WARNING_FREE_NONHEAP_OBJECT \
+  DISPENSO_DETAIL_DISABLE_WARNING(-Wfree-nonheap-object)
 #else
-#define DISPENSO_DISABLE_WARNING_ZERO_VARIADIC_MACRO_ARGUMENTS \
-  DISPENSO_DISABLE_WARNING(-Wgnu-zero-variadic-macro-arguments)
-#define DISPENSO_DISABLE_WARNING_GLOBAL_CONSTRUCTORS \
-  DISPENSO_DISABLE_WARNING(-Wglobal-constructors)
-#define DISPENSO_DISABLE_WARNING_FREE_NONHEAP_OBJECT
+#define DISPENSO_DETAIL_DISABLE_WARNING_ZERO_VARIADIC_MACRO_ARGUMENTS \
+  DISPENSO_DETAIL_DISABLE_WARNING(-Wgnu-zero-variadic-macro-arguments)
+#define DISPENSO_DETAIL_DISABLE_WARNING_GLOBAL_CONSTRUCTORS \
+  DISPENSO_DETAIL_DISABLE_WARNING(-Wglobal-constructors)
+#define DISPENSO_DETAIL_DISABLE_WARNING_FREE_NONHEAP_OBJECT
 #endif
 #elif defined(_MSC_VER)
-#define DISPENSO_DISABLE_WARNING_PUSH __pragma(warning(push))
-#define DISPENSO_DISABLE_WARNING_POP __pragma(warning(pop))
-#define DISPENSO_DISABLE_WARNING(warningNumber) __pragma(warning(disable : warningNumber))
-#define DISPENSO_DISABLE_WARNING_ZERO_VARIADIC_MACRO_ARGUMENTS
-#define DISPENSO_DISABLE_WARNING_GLOBAL_CONSTRUCTORS
-#define DISPENSO_DISABLE_WARNING_FREE_NONHEAP_OBJECT
+#define DISPENSO_DETAIL_DISABLE_WARNING_PUSH __pragma(warning(push))
+#define DISPENSO_DETAIL_DISABLE_WARNING_POP __pragma(warning(pop))
+#define DISPENSO_DETAIL_DISABLE_WARNING(warningNumber) __pragma(warning(disable : warningNumber))
+#define DISPENSO_DETAIL_DISABLE_WARNING_ZERO_VARIADIC_MACRO_ARGUMENTS
+#define DISPENSO_DETAIL_DISABLE_WARNING_GLOBAL_CONSTRUCTORS
+#define DISPENSO_DETAIL_DISABLE_WARNING_FREE_NONHEAP_OBJECT
 #else
-#define DISPENSO_DISABLE_WARNING_PUSH
-#define DISPENSO_DISABLE_WARNING_POP
-#define DISPENSO_DISABLE_WARNING_ZERO_VARIADIC_MACRO_ARGUMENTS
-#define DISPENSO_DISABLE_WARNING_GLOBAL_CONSTRUCTORS
-#define DISPENSO_DISABLE_WARNING_FREE_NONHEAP_OBJECT
+#define DISPENSO_DETAIL_DISABLE_WARNING_PUSH
+#define DISPENSO_DETAIL_DISABLE_WARNING_POP
+#define DISPENSO_DETAIL_DISABLE_WARNING_ZERO_VARIADIC_MACRO_ARGUMENTS
+#define DISPENSO_DETAIL_DISABLE_WARNING_GLOBAL_CONSTRUCTORS
+#define DISPENSO_DETAIL_DISABLE_WARNING_FREE_NONHEAP_OBJECT
 #endif
 // clang-format on
 
@@ -379,7 +380,7 @@ struct AlignedBuffer {
 };
 
 template <typename T>
-struct DISPENSO_CACHELINE_ALIGNED AlignedAtomic : public std::atomic<T*> {};
+struct DISPENSO_DETAIL_CACHELINE_ALIGNED AlignedAtomic : public std::atomic<T*> {};
 
 // Returns nullptr if the allocation fails (or bytes + alignment overflows), like malloc.
 inline void* alignedMalloc(size_t bytes, size_t alignment) {
@@ -410,7 +411,7 @@ inline void* alignedMalloc(size_t bytes) {
 // std::bad_alloc on failure (aborts when built without exceptions) and never returns nullptr.
 inline void* alignedMallocOrThrow(size_t bytes, size_t alignment) {
   void* ptr = alignedMalloc(bytes, alignment);
-  if (DISPENSO_EXPECT(ptr == nullptr, false)) {
+  if (DISPENSO_DETAIL_EXPECT(ptr == nullptr, false)) {
 #if defined(__cpp_exceptions)
     throw std::bad_alloc();
 #else

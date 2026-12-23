@@ -355,18 +355,18 @@ template <typename GpuFn>
 // Device functors — wrap each fast_math function for kernel invocation
 // ---------------------------------------------------------------------------
 
-#define DEFINE_UNARY_FUNCTOR(Name, expr)              \
-  struct Name {                                       \
-    DISPENSO_INLINE float operator()(float x) const { \
-      return expr;                                    \
-    }                                                 \
+#define DEFINE_UNARY_FUNCTOR(Name, expr)                     \
+  struct Name {                                              \
+    DISPENSO_DETAIL_INLINE float operator()(float x) const { \
+      return expr;                                           \
+    }                                                        \
   }
 
-#define DEFINE_BINARY_FUNCTOR(Name, expr)                      \
-  struct Name {                                                \
-    DISPENSO_INLINE float operator()(float a, float b) const { \
-      return expr;                                             \
-    }                                                          \
+#define DEFINE_BINARY_FUNCTOR(Name, expr)                             \
+  struct Name {                                                       \
+    DISPENSO_DETAIL_INLINE float operator()(float a, float b) const { \
+      return expr;                                                    \
+    }                                                                 \
   }
 
 // Unary functions.

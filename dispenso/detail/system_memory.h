@@ -17,7 +17,7 @@ namespace detail {
 // The physical memory available to this process, in bytes: the machine's RAM, or on Linux the
 // process's cgroup memory limit when that is lower (a container sees its host's RAM through
 // sysconf). 0 when it cannot be determined. Computed once.
-DISPENSO_DLL_ACCESS size_t availablePhysicalMemory();
+DISPENSO_DETAIL_DLL_ACCESS size_t availablePhysicalMemory();
 
 } // namespace detail
 } // namespace dispenso
