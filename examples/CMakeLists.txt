@@ -11,7 +11,7 @@ cmake_minimum_required(VERSION 3.12)
 macro(add_example EXAMPLE_NAME)
     add_executable(${EXAMPLE_NAME} ${EXAMPLE_NAME}.cpp)
     target_link_libraries(${EXAMPLE_NAME} dispenso)
-    target_compile_features(${EXAMPLE_NAME} PRIVATE cxx_std_14)
+    target_compile_features(${EXAMPLE_NAME} PRIVATE cxx_std_17)
     # Same warnings as the library and tests; fatal under DISPENSO_WERROR.
     target_compile_options(${EXAMPLE_NAME} PRIVATE
       $<$<CXX_COMPILER_ID:MSVC>:/W3 /wd4316>

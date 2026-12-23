@@ -79,12 +79,19 @@ endif()
 
 # Only a default for our own builds. As a subproject, setting the cache entry
 # would leak into the parent: every parent target created afterwards without
-# its own CMAKE_CXX_STANDARD would be built as C++14 (a downgrade on compilers
-# that default to C++17). Vendored builds
-# follow the parent's standard; the dispenso target itself requires at least
-# C++14 (see dispenso/CMakeLists.txt).
+# its own CMAKE_CXX_STANDARD would be built as C++17 (a downgrade on compilers
+# that default to a newer standard). Vendored builds follow the parent's
+# standard; the dispenso target itself requires at least C++17 (see
+# dispenso/CMakeLists.txt), which raises the targets that link it to C++17 too.
 if(DISPENSO_STANDALONE)
-  set(CMAKE_CXX_STANDARD 14 CACHE STRING "the C++ standard to use for this project")
+  set(CMAKE_CXX_STANDARD 17 CACHE STRING "the C++ standard to use for this project")
+  # An explicit older standard is a mistake, not a request: the dispenso target
+  # would be raised to C++17 anyway, and the tests and examples with it.
+  if(CMAKE_CXX_STANDARD MATCHES "^(98|11|14)$")
+    message(FATAL_ERROR
+      "dispenso requires C++17 or newer (CMAKE_CXX_STANDARD=${CMAKE_CXX_STANDARD}). "
+      "dispenso 1.8 is the last release that supports C++14.")
+  endif()
 endif()
 
 set(DISPENSO_USE_SYSTEM_CONCURRENTQUEUE OFF CACHE BOOL

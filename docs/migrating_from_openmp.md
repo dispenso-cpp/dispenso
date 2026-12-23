@@ -11,7 +11,7 @@ explicit thread pool control, and sanitizer-clean code.
 | **Nested parallelism** | Can cause thread explosion | Work-stealing prevents oversubscription |
 | **Thread pool control** | Implicit, global | Explicit, multiple pools supported |
 | **Sanitizer support** | Often problematic with TSAN | Clean with ASAN/TSAN |
-| **Portability** | Requires compiler support | Pure C++14, any compiler |
+| **Portability** | Requires compiler support | Pure C++17, any compiler |
 | **Futures** | Not available | Full futures API |
 | **Task graphs** | Limited | Rich graph support with partial re-execution |
 

@@ -118,12 +118,13 @@ else()
 endif()
 
 # Export the C++ standard requirement so downstream consumers compile with at
-# least the same standard dispenso was built with, and never below C++14, which
-# dispenso requires. As a subproject CMAKE_CXX_STANDARD is whatever the parent
-# set, possibly nothing or something older than 14.
-set(_dispenso_cxx_std 14)
+# least the same standard dispenso was built with, and never below C++17, which
+# dispenso requires (its public headers need it too). As a subproject
+# CMAKE_CXX_STANDARD is whatever the parent set, possibly nothing or something
+# older than 17.
+set(_dispenso_cxx_std 17)
 if(CMAKE_CXX_STANDARD AND NOT CMAKE_CXX_STANDARD MATCHES "^(98|11)$"
-   AND CMAKE_CXX_STANDARD GREATER 14)
+   AND CMAKE_CXX_STANDARD GREATER 17)
   set(_dispenso_cxx_std ${CMAKE_CXX_STANDARD})
 endif()
 target_compile_features(dispenso PUBLIC cxx_std_${_dispenso_cxx_std})

@@ -25,15 +25,14 @@ Install CMake from <https://cmake.org/download/>
 
 ### C++ Standard
 
-Dispenso is fully supported at its C++14 baseline: every API works and the
-build defaults to `-DCMAKE_CXX_STANDARD=14`. Building at C++17 or newer is
-nonetheless recommended where your project allows it, because dispenso drops
-its compatibility shims in favour of the standard facilities:
+Dispenso requires C++17 or newer, and the build defaults to
+`-DCMAKE_CXX_STANDARD=17`; configuring a standalone build with an older
+standard fails. dispenso 1.8 is the last release that supports C++14.
 
-| Standard | What dispenso does differently |
-| --- | --- |
-| C++17 | Uses `std::optional` in place of the bundled `detail::OpResult` (`AsyncRequest`, pipelines), `std::invoke_result_t` in place of deprecated `std::result_of`, and the language's over-aligned `new`/`delete` in place of dispenso's own aligned allocation operators. `[[deprecated]]` also becomes valid on enumerators, so deprecated values such as `ParForChunking::kAuto` start producing warnings. |
-| C++20 | Enables `DISPENSO_HAS_CONCEPTS`, which turns the `DISPENSO_REQUIRES` constraints into real `requires` clauses. Misused callables then fail at the call site with a named unsatisfied constraint instead of an error inside a template instantiation. |
+Building at C++20 enables `DISPENSO_HAS_CONCEPTS`, which turns the
+`DISPENSO_REQUIRES` constraints into real `requires` clauses. Misused callables
+then fail at the call site with a named unsatisfied constraint instead of an
+error inside a template instantiation.
 
 Newer standards also tend to produce marginally faster code from the same
 compiler, independent of the above. Dispenso's published benchmark results are
@@ -47,9 +46,9 @@ cmake PATH_TO_DISPENSO_ROOT -DCMAKE_CXX_STANDARD=20
 
 When dispenso is built as part of another project (`add_subdirectory()` or
 `FetchContent`), it does not set `CMAKE_CXX_STANDARD`; it builds with whatever
-standard the parent project uses. The `dispenso` target requires at least C++14
+standard the parent project uses. The `dispenso` target requires at least C++17
 through `target_compile_features`, so a parent on an older standard is raised to
-C++14 for dispenso and for targets that link it.
+C++17 for dispenso and for targets that link it.
 
 ## Building the Library
 

@@ -76,9 +76,9 @@ for detailed cross-platform comparisons, or the
 
 ## What C++ standard does dispenso require?
 
-C++14 minimum. C++17 enables `std::shared_mutex` benchmarks and some
-convenience features. C++20 adds concept constraints for better template
-error messages — no behavioral changes.
+C++17 minimum (dispenso 1.8 is the last release that supports C++14). C++20
+adds concept constraints for better template error messages — no behavioral
+changes.
 
 ## Can I use dispenso with CMake's FetchContent?
 

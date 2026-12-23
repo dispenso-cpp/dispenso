@@ -874,7 +874,7 @@ def ensure_conan_issue(version, github_user, dry_run):
 ### Description
 dispenso is a high-performance C++ library for parallel programming from Meta. \
 It provides work-stealing thread pools, parallel for loops, futures, task graphs, \
-pipelines, and concurrent containers. Requires C++14, no external dependencies \
+pipelines, and concurrent containers. Requires C++17, no external dependencies \
 beyond pthreads."""
 
     result = subprocess.run(
@@ -1709,7 +1709,7 @@ Update dispenso to {version}.
 [dispenso](https://github.com/dispenso-cpp/dispenso) is a high-performance \
 C++ library for parallel programming from Meta. It provides work-stealing thread \
 pools, parallel for loops, futures, task graphs, pipelines, and concurrent containers. \
-Requires C++14, no external dependencies beyond pthreads."""
+Requires C++17, no external dependencies beyond pthreads."""
 
 
 def pr_body_conan(version, tests_ran, issue_number=None):
