@@ -23,22 +23,19 @@
 // recent Android, 64 KB on some Arm servers), several blocks share a page and memory is spent
 // accordingly.
 //
-// DISPENSO_ISOLATION_BYTES sets the block size (a power of two; define it the same way in every
-// translation unit). DISPENSO_NO_REGION_ISOLATION (likewise) gives up isolation for memory: the
-// state that would get blocks of its own is kept apart only by kDestructiveInterferenceSize, in
-// the objects that own it. A hot neighbour can then slow the pool's threads down.
-#ifndef DISPENSO_ISOLATION_BYTES
-#define DISPENSO_ISOLATION_BYTES 4096
-#endif
-
+// The block size is fixed at 4 KB, the prefetchers' grouping (measured on Skylake-SP; other cores
+// may group differently). It is not configurable, since it changes the layout of types in the
+// headers. DISPENSO_NO_REGION_ISOLATION (define it the same way in every translation unit) gives
+// up isolation for memory: the state that would get blocks of its own is kept apart only by
+// kDestructiveInterferenceSize, in the objects that own it. A hot neighbour can then slow the
+// pool's threads down.
 namespace dispenso {
 namespace detail {
 
-constexpr size_t kIsolationBytes = static_cast<size_t>(DISPENSO_ISOLATION_BYTES);
+constexpr size_t kIsolationBytes = 4096;
 static_assert(
-    kIsolationBytes >= 4 * kDestructiveInterferenceSize &&
-        (kIsolationBytes & (kIsolationBytes - 1)) == 0,
-    "DISPENSO_ISOLATION_BYTES must be a power of two of at least four interference sizes");
+    kIsolationBytes >= 4 * kDestructiveInterferenceSize,
+    "an isolation block holds at least four interference sizes");
 
 // Whole isolation blocks of zeroed, read-write memory, aligned to kIsolationBytes: mapped from the
 // OS (mmap on POSIX, VirtualAlloc on Windows) where its page is exactly one block, otherwise

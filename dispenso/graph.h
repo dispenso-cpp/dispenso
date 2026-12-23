@@ -26,23 +26,6 @@
 #include <dispenso/small_buffer_allocator.h>
 #include <dispenso/small_vector.h>
 
-/**
- * @def DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE
- * @brief Number of dependent node pointers to store inline in each Node.
- *
- * Most graph nodes have few dependents (1-4 is common). This value controls
- * how many dependent pointers are stored inline before heap allocation.
- * Larger values reduce heap allocations but increase Node size.
- * Define before including graph.h to customize.
- **/
-#ifndef DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE
-#define DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE 4
-#endif
-
-static_assert(
-    DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE >= 1 && DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE <= 64,
-    "DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE must be between 1 and 64");
-
 /*
 Terminology
 --------------------------------------------------------------------------------
@@ -228,6 +211,10 @@ namespace dispenso {
 namespace detail {
 class ExecutorBase;
 
+// Dependent node pointers stored inline in each Node before the list moves to the heap. Most nodes
+// have few dependents (1-4 is common); more would make every Node bigger.
+constexpr size_t kGraphDependentsInlineSize = 4;
+
 template <typename F>
 void callFunctor(void* ptr) {
   (*static_cast<F*>(ptr))();
@@ -388,7 +375,7 @@ class Node {
   InvokerType destroy_;
   char* funcBuffer_;
 
-  SmallVector<Node*, DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE> dependents_; // nodes depend on this
+  SmallVector<Node*, detail::kGraphDependentsInlineSize> dependents_; // nodes depend on this
 
   template <class N>
   friend class SubgraphT;
