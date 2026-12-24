@@ -194,9 +194,12 @@ class FutureImplBase : private FutureImplResultMember<Result> {
     refCount_.fetch_add(1, std::memory_order_acquire);
   }
 
-  // Frees a future that was made but neither handed out nor run: both references it was created
-  // with (its handle's and its run's) are dropped. Only for failure paths.
+  // Frees a future that was made but neither handed out nor run: its function is destroyed (only a
+  // run destroys it otherwise, and it may own references, such as a then() input), then both
+  // references it was created with (its handle's and its run's) are dropped. Only for failure
+  // paths.
   void discardUnrun() {
+    destroyFunc();
     decRefCountMaybeDestroy();
     decRefCountMaybeDestroy();
   }
@@ -406,6 +409,9 @@ class FutureImplBase : private FutureImplResultMember<Result> {
 
   virtual void runFunc() = 0;
 
+  // Destroys the function without running it.
+  virtual void destroyFunc() = 0;
+
   virtual void dealloc() = 0;
 
   virtual ~FutureImplBase() = default;
@@ -440,6 +446,9 @@ class FutureImplSmall : public FutureImplBase<Result> {
     this->runToResult(*f);
     f->~F();
   }
+  void destroyFunc() override {
+    reinterpret_cast<F*>(func_)->~F();
+  }
   void dealloc() override {
     this->~FutureImplSmall();
     deallocSmallBuffer<kBufferSize>(this);
@@ -455,6 +464,7 @@ template <size_t kBufferSize, typename Result>
 class FutureImplSmall<kBufferSize, void, Result> : public FutureImplBase<Result> {
  protected:
   void runFunc() override {}
+  void destroyFunc() override {}
   void dealloc() override {
     this->~FutureImplSmall();
     deallocSmallBuffer<kBufferSize>(this);
@@ -475,6 +485,9 @@ class FutureImplAlloc : public FutureImplBase<Result> {
     F* f = reinterpret_cast<F*>(func_);
     this->runToResult(*f);
     f->~F();
+  }
+  void destroyFunc() override {
+    reinterpret_cast<F*>(func_)->~F();
   }
   void dealloc() override {
     this->~FutureImplAlloc();

@@ -39,6 +39,53 @@ struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED GroupBlock {
   }
 };
 
+// One worker task of a loop whose last worker to leave frees the loop's state. A set skips the
+// tasks it has not started once it is canceled (also by another worker's exception), destroying
+// them unrun; such a task must still leave the loop, or the state is never freed. task(true)
+// runs the worker; task(false), from the destructor of a task that never ran, only leaves (no
+// chunk, and none of the loop's tail).
+template <typename Task>
+class LoopWorkerTask {
+ public:
+  explicit LoopWorkerTask(Task task) : task_(std::move(task)) {}
+  LoopWorkerTask(LoopWorkerTask&& other) : task_(std::move(other.task_)), pending_(other.pending_) {
+    other.pending_ = false;
+  }
+  LoopWorkerTask(const LoopWorkerTask&) = delete;
+  LoopWorkerTask& operator=(const LoopWorkerTask&) = delete;
+  LoopWorkerTask& operator=(LoopWorkerTask&&) = delete;
+  ~LoopWorkerTask() {
+    if (pending_) {
+      task_(false);
+    }
+  }
+  void operator()() {
+    pending_ = false;
+    task_(true);
+  }
+
+ private:
+  Task task_;
+  bool pending_ = true;
+};
+
+// Leaves a single-index loop without claiming another chunk: jumps the index past the end in one
+// step, as if this worker had claimed every remaining chunk and then numChunks, its exit (one add
+// per chunk took 0.7 s for 10^8). Returns the index value of its exit.
+template <typename Index, typename SizeType>
+SizeType leaveDynamicLoop(Index& index, SizeType numChunks) {
+  SizeType cur = index.load(std::memory_order_relaxed);
+  while (true) {
+    if (cur >= numChunks) {
+      return index.fetch_add(1, std::memory_order_acq_rel);
+    }
+    if (index.compare_exchange_weak(
+            cur, numChunks + 1, std::memory_order_acq_rel, std::memory_order_relaxed)) {
+      return numChunks;
+    }
+  }
+}
+
 // Multi-group path for parallel_for_dynamicImpl. Partitions chunks among
 // effectiveGroups groups, each with its own cache-line-aligned atomic index.
 template <
@@ -92,9 +139,8 @@ void parallel_for_dynamicMultiGroupImpl(
     chunkOffset += gc;
   }
 
-  auto worker = [start, end, block, f, chunkSize, numChunks, exitAction](auto& s, size_t groupIdx) {
-    auto recurseInfo = detail::PerPoolPerThreadInfo::parForRecurse();
-    auto& gr = block->ranges()[groupIdx];
+  auto worker = [start, end, block, f, chunkSize, numChunks, exitAction](
+                    auto& s, size_t groupIdx, bool run) {
     // Snapshot block-owned metadata BEFORE the release increment below.
     // Once a worker performs exitCounter.fetch_add, the worker that
     // observes the final count frees `block`, so `block` must not be
@@ -103,17 +149,23 @@ void parallel_for_dynamicMultiGroupImpl(
     const bool owned = block->heapOwned;
     // Every worker counts itself out exactly once, also when a chunk throws: the last one frees
     // the block and runs the exit action (the no-wait tail).
-    auto exitWorker = [block, totalWorkersLocal, owned, numChunks, &exitAction]() {
+    auto exitWorker = [block, totalWorkersLocal, owned, numChunks, &exitAction](bool ran) {
       // The acq_rel increment orders every worker's prior block accesses
       // before the last worker's free.
       auto prev = block->exitCounter.fetch_add(1, std::memory_order_acq_rel);
       if (prev + 1 == totalWorkersLocal) {
-        exitAction(numChunks + static_cast<decltype(numChunks)>(totalWorkersLocal) - 1);
+        exitAction(numChunks + static_cast<decltype(numChunks)>(totalWorkersLocal) - 1, ran);
         if (owned) {
           detail::alignedFree(block);
         }
       }
     };
+    if (!run) {
+      exitWorker(false);
+      return;
+    }
+    auto recurseInfo = detail::PerPoolPerThreadInfo::parForRecurse();
+    auto& gr = block->ranges()[groupIdx];
 #if defined(__cpp_exceptions)
     try {
 #endif // __cpp_exceptions
@@ -133,11 +185,11 @@ void parallel_for_dynamicMultiGroupImpl(
       }
 #if defined(__cpp_exceptions)
     } catch (...) {
-      exitWorker();
+      exitWorker(true);
       throw;
     }
 #endif // __cpp_exceptions
-    exitWorker();
+    exitWorker(true);
   };
 
   {
@@ -147,7 +199,7 @@ void parallel_for_dynamicMultiGroupImpl(
           auto stateIt = stateBegin;
           std::advance(stateIt, static_cast<ptrdiff_t>(i));
           size_t gIdx = (i * effectiveGroups) / totalWorkers;
-          return [&s = *stateIt, worker, gIdx]() { worker(s, gIdx); };
+          return LoopWorkerTask([&s = *stateIt, worker, gIdx](bool run) { worker(s, gIdx, run); });
         });
   }
 
@@ -160,7 +212,9 @@ void parallel_for_dynamicMultiGroupImpl(
     }
     // As one of the set's tasks, as the fork-join paths run the caller's share: an exception is
     // kept for wait() instead of unwinding past the workers.
-    detail::ForkJoinAccess::runAsTask(taskSet, [&worker, &it, gIdx]() { worker(*it, gIdx); });
+    // Skipped too if the set is already canceled: the guard still leaves the loop.
+    detail::ForkJoinAccess::runAsTask(
+        taskSet, LoopWorkerTask([&worker, &it, gIdx](bool run) { worker(*it, gIdx, run); }));
     taskSet.wait();
   }
 }
@@ -177,7 +231,8 @@ void parallel_for_dynamicMultiGroupImpl(
 // worker count is below 16, there is exactly one group and the behavior
 // is equivalent to the original single-atomic approach.
 //
-// The ExitAction callback is invoked when a worker finds no more chunks;
+// The ExitAction callback, exitAction(cur, ran), is invoked when a worker
+// finds no more chunks (ran is false for a worker task the set skipped);
 // this allows the no-wait path to deallocate heap state when the last
 // worker exits, while the wait path passes a no-op.
 template <
@@ -257,7 +312,11 @@ void parallel_for_dynamicImpl(
   }
 
   // Single group: use the original shared-index path with no extra overhead.
-  auto worker = [start, end, &index, f, chunkSize, numChunks, exitAction](auto& s) {
+  auto worker = [start, end, &index, f, chunkSize, numChunks, exitAction](auto& s, bool run) {
+    if (!run) {
+      exitAction(leaveDynamicLoop(index, numChunks), false);
+      return;
+    }
     auto recurseInfo = detail::PerPoolPerThreadInfo::parForRecurse();
     while (true) {
       // acq_rel: index doubles as the exit count, and the worker that takes lastExit may free it
@@ -265,7 +324,7 @@ void parallel_for_dynamicImpl(
       // before that.
       auto cur = index.fetch_add(1, std::memory_order_acq_rel);
       if (cur >= numChunks) {
-        exitAction(cur);
+        exitAction(cur, true);
         break;
       }
       auto sidx = static_cast<IntegerT>(start + cur * chunkSize);
@@ -281,21 +340,8 @@ void parallel_for_dynamicImpl(
       } catch (...) {
         // Leave as a worker that found no chunk does, so the exit count stays exact for whoever
         // frees index (the no-wait path) and the exit action runs once. The rest of the loop is
-        // skipped: jump the index past the end in one step, as if this worker had claimed every
-        // remaining chunk and then numChunks, its exit (one add per chunk took 0.7 s for 10^8).
-        cur = index.load(std::memory_order_relaxed);
-        while (true) {
-          if (cur >= numChunks) {
-            cur = index.fetch_add(1, std::memory_order_acq_rel);
-            break;
-          }
-          if (index.compare_exchange_weak(
-                  cur, numChunks + 1, std::memory_order_acq_rel, std::memory_order_relaxed)) {
-            cur = numChunks;
-            break;
-          }
-        }
-        exitAction(cur);
+        // skipped.
+        exitAction(leaveDynamicLoop(index, numChunks), true);
         throw;
       }
 #endif // __cpp_exceptions
@@ -308,7 +354,7 @@ void parallel_for_dynamicImpl(
         taskSet, static_cast<size_t>(numToLaunch), [stateBegin, worker](size_t i) {
           auto stateIt = stateBegin;
           std::advance(stateIt, static_cast<ptrdiff_t>(i));
-          return [&s = *stateIt, worker]() { worker(s); };
+          return LoopWorkerTask([&s = *stateIt, worker](bool run) { worker(s, run); });
         });
   }
 
@@ -317,7 +363,7 @@ void parallel_for_dynamicImpl(
     std::advance(it, static_cast<ptrdiff_t>(numToLaunch));
     // As one of the set's tasks, as the fork-join paths run the caller's share: an exception is
     // kept for wait() instead of unwinding past the workers, which still use index (the caller's).
-    detail::ForkJoinAccess::runAsTask(taskSet, [&worker, &it]() { worker(*it); });
+    detail::ForkJoinAccess::runAsTask(taskSet, [&worker, &it]() { worker(*it, true); });
     taskSet.wait();
   }
 }
@@ -362,9 +408,10 @@ void parallel_for_dynamicNoWaitDispatch(
       numChunks,
       ci->index,
       [ci, lastExit, tailFunc = std::move(tailFunc), &tailState, tailStart, tailEnd, tailNeeded](
-          auto cur) {
+          auto cur, bool ran) {
         if (cur == lastExit) {
-          if (tailNeeded) {
+          // Not from a task the set skipped (it was canceled): that runs none of the loop's work.
+          if (tailNeeded && ran) {
             tailFunc(tailState, tailStart, tailEnd);
           }
           deallocSmallBuffer<kCacheLineSize>(ci);
