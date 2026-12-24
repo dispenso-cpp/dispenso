@@ -79,6 +79,7 @@ IMPL_COLORS = {
     "NopMutex": "#95a5a6",
     "std::shared_mutex": "#e74c3c",
     "dispenso::RWLock": "#2ecc71",
+    "dispenso::DistributedRWLock<16>": "#1e8449",
     "std::function": "#e74c3c",
     "dispenso::OnceFunction": "#2ecc71",
     "InlineFunction": "#3498db",
@@ -392,6 +393,10 @@ def build_line_charts(benchmarks, suite):
                 ll = lib.lower()
                 if ll == "tbb" or "blocking" in ll:
                     trace["dash"] = "dash"
+            # In nested_for's uneven/three-level chart, the colors repeat per library; dash the
+            # uneven workload so the two workloads can be told apart.
+            if suite == "nested_for" and "uneven" in lib.lower():
+                trace["dash"] = "dash"
             traces.append(trace)
 
         label = _format_worksize(ws)
@@ -704,30 +709,68 @@ def build_tree_charts(benchmarks, suite):
     return charts
 
 
+# Workload groups for graph/graph_scene, in display order. A small gap separates the groups, and
+# within a group the libraries come in the same order: dispenso, then TBB, then TaskFlow.
+_GRAPH_GROUPS = {
+    "graph": [
+        [
+            "build big tree (Graph)",
+            "build big tree (BiProp)",
+            "tbb build big tree",
+            "taskflow build big tree",
+        ],
+        [
+            "execute big tree (Graph)",
+            "execute big tree job region (Graph)",
+            "tbb execute big tree",
+            "taskflow execute big tree",
+        ],
+        [
+            "build dependency chain (Graph)",
+            "build dependency chain (BiProp)",
+            "build bi prop dependency chain",
+            "build bi prop dependency group",
+            "tbb build dependency chain",
+            "taskflow build dependency chain",
+        ],
+        [
+            "execute dependency chain (Graph)",
+            "execute dependency chain (BiProp)",
+            "execute dependency chain concurrent (Graph)",
+            "tbb execute dependency chain",
+            "taskflow execute dependency chain",
+        ],
+        [
+            "forward propagator node (Graph)",
+            "forward propagator node (BiProp)",
+        ],
+    ],
+    "graph_scene": [
+        # Incremental re-evaluation first: dispenso's headline case (balanced shape only).
+        ["scene graph partial reeval"],
+        [
+            "scene graph parallel for",
+            "scene graph concurrent task set",
+            "scene graph job region",
+            "scene graph tbb",
+            "scene graph taskflow",
+        ],
+        [
+            "scene graph unbalanced parallel for",
+            "scene graph unbalanced concurrent task set",
+            "scene graph unbalanced job region",
+            "scene graph unbalanced tbb",
+            "scene graph unbalanced taskflow",
+        ],
+    ],
+}
+
+
 def build_graph_charts(benchmarks, suite):
     """Horizontal bar chart with logical grouping for graph/graph_scene."""
-    # graph_scene: dispenso apples-to-apples with taskflow first,
-    # then partial_revaluation last (unique dispenso feature)
-    graph_scene_order = [
-        "scene graph parallel for",
-        "scene graph taskflow",
-        "scene graph concurrent task set",
-        "scene graph partial revaluation",
-    ]
-    graph_order = [
-        "taskflow build big tree",
-        "build big tree (Graph)",
-        "build big tree (BiProp)",
-        "build bi prop dependency chain",
-        "build bi prop dependency group",
-        "build dependency chain (Graph)",
-        "build dependency chain (BiProp)",
-        "execute dependency chain (Graph)",
-        "execute dependency chain (BiProp)",
-        "forward propagator node (Graph)",
-        "forward propagator node (BiProp)",
-    ]
-    group_order = graph_scene_order if suite == "graph_scene" else graph_order
+    groups = _GRAPH_GROUPS["graph_scene" if suite == "graph_scene" else "graph"]
+    group_order = [name for g in groups for name in g]
+    group_of = {name: gi for gi, g in enumerate(groups) for name in g}
 
     items = []
     for bm in benchmarks:
@@ -749,11 +792,21 @@ def build_graph_charts(benchmarks, suite):
     items.sort(key=sort_key)
 
     def color_for(name):
-        if "taskflow" in name.lower():
-            return "#f39c12"
-        if "BiProp" in name:
+        nl = name.lower()
+        if "taskflow" in nl:
+            return get_color("taskflow")
+        if "tbb" in nl:
+            return get_color("tbb")
+        if "BiProp" in name or "bi prop" in nl:
             return "#27ae60"
-        return "#2ecc71"
+        return get_color("dispenso")
+
+    # Unknown rows sort after the known groups, as a group of their own.
+    prev_group = None
+    for i in items:
+        g = group_of.get(i["name"], len(groups))
+        i["gap_before"] = prev_group is not None and g != prev_group
+        prev_group = g
 
     suite_display = suite.replace("_", " ").title()
     return [
@@ -767,12 +820,27 @@ def build_graph_charts(benchmarks, suite):
                     "name": i["name"],
                     "time_ns": i["time_ns"],
                     "color": color_for(i["name"]),
+                    "gap_before": i["gap_before"],
                 }
                 for i in items
             ],
             "xaxis_unit": "ns",
         }
     ]
+
+
+def _write_frequency(period):
+    """rw_lock's write period N: each thread writes once every N + 1 operations."""
+    n = int(period) + 1
+    return f"1 write in {n} ({100.0 / n:.2g}%)"
+
+
+_RW_MUTEXES = [
+    "NopMutex",
+    "std::shared_mutex",
+    "dispenso::RWLock",
+    "dispenso::DistributedRWLock<16>",
+]
 
 
 def _parse_rw_lock_benchmarks(benchmarks):
@@ -783,8 +851,8 @@ def _parse_rw_lock_benchmarks(benchmarks):
             continue
         clean = bm["name"].replace("BM_", "").replace("/real_time", "")
         mutex = None
-        for m in ["NopMutex", "std::shared_mutex", "dispenso::RWLock"]:
-            if m in clean:
+        for m in _RW_MUTEXES:
+            if f"<{m}>" in clean:
                 mutex = m
                 clean = clean.replace(f"<{m}>", "")
                 break
@@ -827,17 +895,27 @@ def _build_rw_lock_parallel_charts(data, suite, mutexes):
     parallel_threads = sorted(set(k[2] for k in parallel_keys if k[2]), key=int)
     charts = []
     for cont in parallel_conts:
+        # Only the thread counts this write period ran at (write-heavy periods stop at fewer).
+        threads = [
+            t for t in parallel_threads if any(("parallel", m, t, cont) in data for m in mutexes)
+        ]
         chart = _build_grouped_bar_chart(
             f"rw_lock_parallel_{cont}",
             suite,
-            f"RW Lock - Parallel ({cont} iterations)",
-            parallel_threads,
+            f"RW Lock - Parallel, write frequency {_write_frequency(cont)}",
+            threads,
             mutexes,
             data,
             lambda mutex, t, c=cont: ("parallel", mutex, t, c),
         )
         if chart:
-            chart["categories"] = [f"{t} threads" for t in parallel_threads]
+            chart["categories"] = [f"{t} threads" for t in threads]
+            # dispenso::RWLock is a single-word spin lock, run only at small thread counts.
+            if any(("parallel", "dispenso::RWLock", t, cont) not in data for t in threads):
+                chart["title"] += (
+                    "<br><span style=\"font-size:11px\">dispenso::RWLock (a spin lock) "
+                    "runs at small thread counts only</span>"
+                )
             charts.append(chart)
     return charts
 
@@ -846,8 +924,8 @@ def build_rw_lock_charts(benchmarks, suite):
     """Serial + per-contention parallel grouped bar charts."""
     data = _parse_rw_lock_benchmarks(benchmarks)
 
-    mutexes_serial = ["NopMutex", "std::shared_mutex", "dispenso::RWLock"]
-    mutexes_parallel = ["std::shared_mutex", "dispenso::RWLock"]
+    mutexes_serial = _RW_MUTEXES
+    mutexes_parallel = _RW_MUTEXES[1:]
     charts = []
 
     # Serial chart
@@ -856,14 +934,14 @@ def build_rw_lock_charts(benchmarks, suite):
         chart = _build_grouped_bar_chart(
             "rw_lock_serial",
             suite,
-            "RW Lock - Serial Operations",
+            "RW Lock - Serial, by write frequency",
             serial_conts,
             mutexes_serial,
             data,
             lambda mutex, c: ("serial", mutex, None, c),
         )
         if chart:
-            chart["categories"] = [f"{c} iterations" for c in serial_conts]
+            chart["categories"] = [_write_frequency(c) for c in serial_conts]
             charts.append(chart)
 
     charts.extend(_build_rw_lock_parallel_charts(data, suite, mutexes_parallel))
@@ -1454,6 +1532,11 @@ def _skipped_libs_list(errored_libs, valid_libs):
     return [{"name": lib, "color": get_color(lib)} for lib in skipped]
 
 
+# Series to show under another name (and that name's color) in generic line charts: a suite that
+# publishes a single dispenso form shows it as plain dispenso.
+_GENERIC_DISPLAY_NAMES = {"spmm": {"dispenso_auto": "dispenso"}}
+
+
 def build_generic_line_charts(benchmarks, suite):
     """Generic line charts for suites with thread/worksize structure."""
     grouped, errored, serial_points = _parse_generic_line_benchmarks(
@@ -1471,13 +1554,15 @@ def build_generic_line_charts(benchmarks, suite):
         baseline = _serial_baseline_trace(serial_points, ws, thread_set)
         if baseline:
             traces.append(baseline)
+        display = _GENERIC_DISPLAY_NAMES.get(suite, {})
         for lib in sorted(by_lib.keys(), key=_lib_sort_key):
             points = sorted(by_lib[lib])
+            name = display.get(lib, lib)
             trace = {
-                "name": lib,
+                "name": name,
                 "x": [p[0] for p in points],
                 "y": [p[1] for p in points],
-                "color": get_color(lib),
+                "color": get_color(name),
             }
             if "bulk" in lib.lower():
                 trace["dash"] = "dash"
@@ -1643,6 +1728,125 @@ def build_beam_chase_charts(benchmarks, suite):
     return charts
 
 
+def _time_ns(bm):
+    return bm["real_time"] * _NS_PER_UNIT[bm.get("time_unit", "ns")]
+
+
+def _named_args(name):
+    """BM_lib/key:1/key2:3/real_time -> ("lib", {"key": 1, "key2": 3})."""
+    parts = name.replace("BM_", "", 1).split("/")
+    args = {}
+    for p in parts[1:]:
+        if ":" in p:
+            k, v = p.split(":", 1)
+            args[k] = int(v)
+    return parts[0], args
+
+
+def _series_line_chart(chart_id, suite, title, xaxis, series, baseline_ns=None, lib_order=None):
+    """series: {lib: {x: time_ns}} -> a line chart config (libraries in the usual order)."""
+    traces = []
+    xs = sorted({x for pts in series.values() for x in pts})
+    if baseline_ns is not None and xs:
+        traces.append({
+            "name": "serial",
+            "x": [xs[0], xs[-1]],
+            "y": [baseline_ns, baseline_ns],
+            "color": get_color("serial"),
+            "dash": "dash",
+            "baseline": True,
+        })
+    for lib in sorted(series, key=lib_order or _lib_sort_key):
+        pts = sorted(series[lib].items())
+        traces.append({
+            "name": lib,
+            "x": [p[0] for p in pts],
+            "y": [p[1] for p in pts],
+            "color": get_color(lib),
+        })
+    return {
+        "id": chart_id,
+        "suite": suite,
+        "type": "line",
+        "title": title,
+        "traces": traces,
+        "xaxis": xaxis,
+        "yaxis_unit": "ns",
+    }
+
+
+_MIXED_MODES = {0: "Frame, all parts concurrently", 1: "Frame, parts one after another"}
+_MIXED_PARTS = {2: "Pipeline", 3: "Trees", 4: "Graph", 5: "Nested"}
+
+
+def build_mixed_workload_charts(benchmarks, suite):
+    """Frame time against threads, per mode; then each part alone, grouped by thread count."""
+    serial = None
+    frames = defaultdict(lambda: defaultdict(dict))
+    parts = defaultdict(dict)
+    for bm in benchmarks:
+        if bm.get("run_type", "iteration") != "iteration" or bm.get("error_occurred"):
+            continue
+        lib, args = _named_args(bm["name"])
+        if lib == "serial":
+            serial = _time_ns(bm)
+        elif "threads" in args and "mode" in args:
+            if lib.endswith("_part"):
+                parts[args["mode"]][(lib[: -len("_part")], args["threads"])] = _time_ns(bm)
+            else:
+                frames[args["mode"]][lib][args["threads"]] = _time_ns(bm)
+    charts = []
+    for mode, label in _MIXED_MODES.items():
+        if frames.get(mode):
+            charts.append(_series_line_chart(
+                f"{suite}_mode{mode}", suite, f"Mixed Workload - {label}", "Threads",
+                frames[mode], serial))
+    for mode, label in _MIXED_PARTS.items():
+        if not parts.get(mode):
+            continue
+        libs = sorted({lib for lib, _ in parts[mode]}, key=_lib_sort_key)
+        threads = sorted({t for _, t in parts[mode]})
+        charts.append({
+            "id": f"{suite}_part{mode}",
+            "suite": suite,
+            "type": "grouped_bar_h",
+            "title": f"Mixed Workload - {label} alone",
+            "categories": [f"{t} threads" for t in threads],
+            "groups": [
+                {"name": lib, "values": [parts[mode].get((lib, t)) for t in threads],
+                 "color": get_color(lib)}
+                for lib in libs
+            ],
+            "xaxis_unit": "ns",
+        })
+    return charts
+
+
+_OVERLAP_KINDS = {0: "parallel_for", 1: "recursive split (parallel_invoke)"}
+_OVERLAP_SIZES = {0: "short jobs (~50 us)", 1: "long jobs (~3 ms)"}
+
+
+def build_overlap_charts(benchmarks, suite):
+    """Time per iteration against the number of launchers, per job kind and size."""
+    data = defaultdict(lambda: defaultdict(dict))
+    for bm in benchmarks:
+        if bm.get("run_type", "iteration") != "iteration" or bm.get("error_occurred"):
+            continue
+        lib, args = _named_args(bm["name"])
+        if {"launchers", "kind", "size"} <= args.keys():
+            data[(args["kind"], args["size"])][lib][args["launchers"]] = _time_ns(bm)
+    charts = []
+    for size, size_label in _OVERLAP_SIZES.items():
+        for kind, kind_label in _OVERLAP_KINDS.items():
+            if data.get((kind, size)):
+                charts.append(_series_line_chart(
+                    f"{suite}_k{kind}_s{size}", suite,
+                    f"Overlap - {kind_label}, {size_label}", "Concurrent launchers",
+                    data[(kind, size)]))
+                charts[-1]["x_hover"] = "launchers"
+    return charts
+
+
 # ─── Chart dispatch ─────────────────────────────────────────────────────────
 
 SPECIALIZED_LINE = {
@@ -1685,6 +1889,10 @@ def build_charts_for_suite(benchmarks, suite):
         return build_pipeline_charts(benchmarks, suite)
     if suite == "beam_chase":
         return build_beam_chase_charts(benchmarks, suite)
+    if suite == "mixed_workload":
+        return build_mixed_workload_charts(benchmarks, suite)
+    if suite == "overlap":
+        return build_overlap_charts(benchmarks, suite)
     # Generic fallback: check if data has thread structure
     has_threads = any(
         parse_benchmark_name(bm["name"].replace("BM_", "")).get("threads") is not None
@@ -1912,14 +2120,15 @@ function renderLine(cfg) {{
   const useLog = isTime && positive.length > 0 && Math.max(...positive) / Math.min(...positive) > LOG_SPREAD;
 
   // A log axis is in ns with its own tick labels; hover text names each point's unit.
+  const xHover = cfg.x_hover || 'threads';
   const traces = cfg.traces.map(t => ({{
     x: t.x, y: useLog ? t.y : t.y.map(v => v / u.scale), name: t.name,
     type: 'scatter', mode: t.baseline ? 'lines' : 'lines+markers',
     line: {{ color: t.color, width: t.baseline ? 1.5 : 2.5, dash: t.dash || 'solid' }},
     marker: {{ size: t.baseline ? 0 : 5 }},
     ...(useLog
-      ? {{ text: t.y.map(timeLabel), hovertemplate: '%{{x}} threads: %{{text}}<extra>%{{fullData.name}}</extra>' }}
-      : {{ hovertemplate: '%{{x}} threads: %{{y:.4g}} ' + u.label + '<extra>%{{fullData.name}}</extra>' }}),
+      ? {{ text: t.y.map(timeLabel), hovertemplate: '%{{x}} ' + xHover + ': %{{text}}<extra>%{{fullData.name}}</extra>' }}
+      : {{ hovertemplate: '%{{x}} ' + xHover + ': %{{y:.4g}} ' + u.label + '<extra>%{{fullData.name}}</extra>' }}),
   }}));
 
   // Add invisible legend entries for skipped (cannot-complete) libraries
@@ -2052,11 +2261,18 @@ function renderBarHColored(cfg) {{
   const minV = Math.min(...cfg.items.filter(i => i.time_ns > 0).map(i => i.time_ns));
   const u = autoUnit(maxV);
   const useLog = maxV / minV > 100;
-  // Reverse for top-to-bottom display
-  const items = [...cfg.items].reverse();
+  // Reverse for top-to-bottom display. An item with gap_before gets an empty row above it, which
+  // separates groups of rows; each spacer needs its own (invisible) category name.
+  const rows = [];
+  cfg.items.forEach((i, k) => {{
+    if (i.gap_before) rows.push({{ name: '\u200b'.repeat(k + 1), time_ns: null, color: 'rgba(0,0,0,0)' }});
+    rows.push(i);
+  }});
+  const items = rows.reverse();
   const trace = {{
     type: 'bar', orientation: 'h',
-    y: items.map(i => i.name), x: items.map(i => useLog ? i.time_ns : i.time_ns / u.scale),
+    y: items.map(i => i.name),
+    x: items.map(i => i.time_ns == null ? null : useLog ? i.time_ns : i.time_ns / u.scale),
     marker: {{ color: items.map(i => i.color), opacity: 0.85 }},
     hovertemplate: useLog
       ? '%{{y}}: %{{x:.4g}} ns<extra></extra>'
@@ -2064,7 +2280,7 @@ function renderBarHColored(cfg) {{
   }};
   const tl = themeLayout();
   const el = document.getElementById('chart-' + cfg.id);
-  if (el) el.style.minHeight = Math.max(350, cfg.items.length * 24 + 100) + 'px';
+  if (el) el.style.minHeight = Math.max(350, items.length * 24 + 100) + 'px';
 
   const layout = {{
     ...tl, showlegend: false,
@@ -2323,7 +2539,10 @@ def load_platform(json_path):
     # cpu_cores; backfill so the label and the info card agree across platforms.
     if not machine.get("cpu_cores"):
         machine["cpu_cores"] = machine.get("cpu_count")
+    os_name = {"Darwin": "macOS"}.get(machine.get("platform"), machine.get("platform"))
     label = f"{machine['cpu_model']} ({machine.get('cpu_cores') or '?'} cores)"
+    if os_name:
+        label = f"{os_name}: {label}"
 
     charts = []
     for result in data["results"]:
