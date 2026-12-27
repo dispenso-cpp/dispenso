@@ -21,7 +21,7 @@ find_package(Dispenso REQUIRED)
 
 add_executable(install_consumer main.cpp)
 target_link_libraries(install_consumer PRIVATE Dispenso::dispenso)
-target_compile_features(install_consumer PRIVATE cxx_std_14)
+target_compile_features(install_consumer PRIVATE cxx_std_17)
 # Lets main.cpp check the installed headers against the package version file.
 target_compile_definitions(install_consumer PRIVATE
   CONSUMER_PACKAGE_VERSION="${Dispenso_VERSION}")

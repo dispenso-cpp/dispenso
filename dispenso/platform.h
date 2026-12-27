@@ -45,6 +45,10 @@
 #define DISPENSO_CPLUSPLUS __cplusplus
 #endif
 
+#if DISPENSO_CPLUSPLUS < 201703L
+#error "dispenso requires C++17 or newer; dispenso 1.8 is the last release that supports C++14."
+#endif
+
 // C++20 concepts support detection
 #if DISPENSO_CPLUSPLUS >= 202002L && defined(__cpp_concepts) && __cpp_concepts >= 201907L
 #define DISPENSO_HAS_CONCEPTS 1

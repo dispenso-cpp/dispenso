@@ -14,7 +14,7 @@ which CI compiles and which you can build and run yourself (see below).
 ## Installation
 
 See the [README](https://github.com/dispenso-cpp/dispenso) for installation
-instructions. Dispenso requires C++14 and CMake 3.12+.
+instructions. Dispenso requires C++17 and CMake 3.12+.
 
 To build the examples:
 

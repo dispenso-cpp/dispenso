@@ -1,6 +1,6 @@
 # Dispenso {#mainpage}
 
-**A high-performance C++14 library for task parallelism**
+**A high-performance C++17 library for task parallelism**
 
 Dispenso provides mechanisms for thread pools, task sets, parallel for loops,
 futures, pipelines, task graphs, and more.
