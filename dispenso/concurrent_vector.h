@@ -74,8 +74,8 @@
 
 #include <dispenso/detail/buffer_cache.h>
 #include <dispenso/detail/math.h>
+#include <dispenso/detail/tsan_annotations.h>
 #include <dispenso/platform.h>
-#include <dispenso/tsan_annotations.h>
 
 // Whether to use a non-atomic buffer pointer cache for read-hot paths.
 // Disabled on ARM where cache-line writes on every growth operation cause store buffer
@@ -199,12 +199,12 @@ class ConcurrentVector {
   using const_pointer = const T*;
   using iterator = std::conditional_t<
       Traits::kIteratorPreferSpeed,
-      cv::ConcurrentVectorIterator<ConcurrentVector<T, Traits>, T, false>,
-      cv::CompactCVecIterator<ConcurrentVector<T, Traits>, T, false>>;
+      detail::cv::ConcurrentVectorIterator<ConcurrentVector<T, Traits>, T, false>,
+      detail::cv::CompactCVecIterator<ConcurrentVector<T, Traits>, T, false>>;
   using const_iterator = std::conditional_t<
       Traits::kIteratorPreferSpeed,
-      cv::ConcurrentVectorIterator<ConcurrentVector<T, Traits>, T, true>,
-      cv::CompactCVecIterator<ConcurrentVector<T, Traits>, T, true>>;
+      detail::cv::ConcurrentVectorIterator<ConcurrentVector<T, Traits>, T, true>,
+      detail::cv::CompactCVecIterator<ConcurrentVector<T, Traits>, T, true>>;
   using reverse_iterator = std::reverse_iterator<iterator>;
   using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
@@ -223,7 +223,7 @@ class ConcurrentVector {
             detail::log2(
                 detail::nextPow2(std::max(startCapacity, SizeTraits::kDefaultCapacity / 2)))),
         firstBucketLen_(size_type{1} << firstBucketShift_) {
-    T* firstTwo = cv::alloc<T>(2 * firstBucketLen_);
+    T* firstTwo = detail::cv::alloc<T>(2 * firstBucketLen_);
     initCachedPtrs();
     setCachedPtr(0, firstTwo);
     setCachedPtr(1, firstTwo + firstBucketLen_);
@@ -257,19 +257,20 @@ class ConcurrentVector {
   /**
    * Constructor taking an iterator range.
    **/
-  template <typename InIterator, typename = cv::EnableIfInputIterator<InIterator>>
+  template <typename InIterator, typename = detail::cv::EnableIfInputIterator<InIterator>>
   ConcurrentVector(InIterator start, InIterator end)
-      : ConcurrentVector(start, end, cv::IteratorCategory<InIterator>{}) {}
+      : ConcurrentVector(start, end, detail::cv::IteratorCategory<InIterator>{}) {}
 
   /**
    * Sizing constructor taking an iterator range.  If size is known in advance, this may be faster
    * than just providing the iterator range, especially for input iterators that are not random
    * access.  The range must contain exactly startSize elements.
    **/
-  template <typename InIterator, typename = cv::EnableIfInputIterator<InIterator>>
+  template <typename InIterator, typename = detail::cv::EnableIfInputIterator<InIterator>>
   ConcurrentVector(size_type startSize, InIterator start, InIterator end)
       : ConcurrentVector(startSize, ReserveTag) {
-    assert(cv::rangeLengthIs(start, end, startSize, cv::IteratorCategory<InIterator>{}));
+    assert(detail::cv::rangeLengthIs(
+        start, end, startSize, detail::cv::IteratorCategory<InIterator>{}));
     initFromEmpty(start, end);
   }
 
@@ -298,7 +299,7 @@ class ConcurrentVector {
     other.size_.store(0, std::memory_order_relaxed);
     // This is possibly unnecessary overhead, but enables the "other" vector to be in a valid,
     // usable state right away, no empty check or clear required, as it is for std::vector.
-    T* firstTwo = cv::alloc<T>(2 * firstBucketLen_);
+    T* firstTwo = detail::cv::alloc<T>(2 * firstBucketLen_);
     other.setCachedPtr(0, firstTwo);
     other.setCachedPtr(1, firstTwo + firstBucketLen_);
     other.buffers_[0].store(firstTwo, std::memory_order_relaxed);
@@ -372,7 +373,7 @@ class ConcurrentVector {
       typename = typename std::iterator_traits<It>::iterator_category>
   void assign(It start, It end) {
     clear();
-    assignRange(start, end, cv::IteratorCategory<It>{});
+    assignRange(start, end, detail::cv::IteratorCategory<It>{});
   }
 
   /**
@@ -495,7 +496,7 @@ class ConcurrentVector {
         break;
       }
       if (buffers_.shouldDealloc(b)) {
-        cv::dealloc<T>(ptr);
+        detail::cv::dealloc<T>(ptr);
       }
       clearCachedPtr(b);
       buffers_[b].store(nullptr, std::memory_order_release);
@@ -508,7 +509,7 @@ class ConcurrentVector {
   ~ConcurrentVector() {
     clear();
     shrink_to_fit();
-    cv::dealloc<T>(buffers_[0].load(std::memory_order_acquire));
+    detail::cv::dealloc<T>(buffers_[0].load(std::memory_order_acquire));
   }
 
   /**
@@ -565,7 +566,7 @@ class ConcurrentVector {
       typename = typename std::iterator_traits<InputIt>::value_type,
       typename = typename std::iterator_traits<InputIt>::iterator_category>
   iterator insert(const_iterator pos, InputIt first, InputIt last) {
-    return insertRange(pos, first, last, cv::IteratorCategory<InputIt>{});
+    return insertRange(pos, first, last, detail::cv::IteratorCategory<InputIt>{});
   }
 
   /**
@@ -731,7 +732,7 @@ class ConcurrentVector {
       typename = typename std::iterator_traits<It>::value_type,
       typename = typename std::iterator_traits<It>::iterator_category>
   iterator grow_by(It start, It end) {
-    return growByRange(start, end, cv::IteratorCategory<It>{});
+    return growByRange(start, end, detail::cv::IteratorCategory<It>{});
   }
 
   /**
@@ -1123,7 +1124,7 @@ class ConcurrentVector {
         std::random_access_iterator_tag{});
   }
 
-  DISPENSO_DETAIL_INLINE cv::BucketInfo bucketAndSubIndexForIndex(size_t index) const {
+  DISPENSO_DETAIL_INLINE detail::cv::BucketInfo bucketAndSubIndexForIndex(size_t index) const {
 #if defined(_MSC_VER) || defined(__aarch64__) || defined(_M_ARM64)
     // Branching fast path — benefits MSVC and ARM where branch prediction handles
     // sequential access patterns well, avoiding log2/division for the common case.
@@ -1153,7 +1154,7 @@ class ConcurrentVector {
     return bucket == 0 ? 0 : firstBucketLen_ << (bucket - 1);
   }
 
-  DISPENSO_DETAIL_INLINE cv::BucketInfo bucketAndSubIndex(size_t index) const {
+  DISPENSO_DETAIL_INLINE detail::cv::BucketInfo bucketAndSubIndex(size_t index) const {
     size_t l2idx = detail::log2(index | 1);
     size_t bucket = (l2idx + 1) - firstBucketShift_;
     size_t bucketCapacity = size_t{1} << l2idx;
@@ -1329,7 +1330,7 @@ class ConcurrentVector {
     return std::move_backward(pos, const_iterator(e), e + len) - len;
   }
 
-  alignas(kCacheLineSize) cv::ConVecBuffer<
+  alignas(kCacheLineSize) detail::cv::ConVecBuffer<
       T,
       SizeTraits::kDefaultCapacity / 2,
       SizeTraits::kMaxVectorSize,
@@ -1375,7 +1376,7 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_DETAIL_INLINE void allocateBuffer(const cv::BucketInfo& binfo) {
+  DISPENSO_DETAIL_INLINE void allocateBuffer(const detail::cv::BucketInfo& binfo) {
 #if DISPENSO_DETAIL_HAS_CACHED_PTRS
     buffers_.allocAsNecessaryWith(binfo, [this](size_t b, T* p) { setCachedPtr(b, p); });
 #else
@@ -1383,8 +1384,10 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_DETAIL_INLINE void
-  allocateBufferRange(const cv::BucketInfo& binfo, ssize_t rangeLen, const cv::BucketInfo& bend) {
+  DISPENSO_DETAIL_INLINE void allocateBufferRange(
+      const detail::cv::BucketInfo& binfo,
+      ssize_t rangeLen,
+      const detail::cv::BucketInfo& bend) {
 #if DISPENSO_DETAIL_HAS_CACHED_PTRS
     buffers_.allocAsNecessaryWith(
         binfo, rangeLen, bend, [this](size_t b, T* p) { setCachedPtr(b, p); });
@@ -1449,9 +1452,9 @@ class ConcurrentVector {
 #endif
   }
 
-  friend class cv::ConVecIterBase<ConcurrentVector<T, Traits>, T>;
-  friend class cv::ConcurrentVectorIterator<ConcurrentVector<T, Traits>, T, false>;
-  friend class cv::ConcurrentVectorIterator<ConcurrentVector<T, Traits>, T, true>;
+  friend class detail::cv::ConVecIterBase<ConcurrentVector<T, Traits>, T>;
+  friend class detail::cv::ConcurrentVectorIterator<ConcurrentVector<T, Traits>, T, false>;
+  friend class detail::cv::ConcurrentVectorIterator<ConcurrentVector<T, Traits>, T, true>;
 };
 
 template <typename T, class Traits1, class Traits2>

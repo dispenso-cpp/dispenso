@@ -7,7 +7,7 @@
 
 // This file intended for textual inclusion into concurrent_vector.h only
 
-namespace cv {
+namespace detail::cv {
 
 template <typename...>
 struct VoidT {
@@ -558,4 +558,4 @@ class ConVecBuffer : public ConVecBufferBase<T, kMinBufferSize, kMaxVectorSize, 
   bool shouldDealloc_[BaseType::kMaxBuffers];
 };
 
-} // namespace cv
+} // namespace detail::cv

@@ -61,6 +61,3 @@
 #include <dispenso/thread_id.h>
 #include <dispenso/timing.h>
 #include <dispenso/util.h>
-
-// Sanitizer support
-#include <dispenso/tsan_annotations.h>

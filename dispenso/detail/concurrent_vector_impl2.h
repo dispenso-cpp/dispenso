@@ -7,7 +7,7 @@
 
 // This file intended for textual inclusion into concurrent_vector.h only
 
-namespace cv {
+namespace detail::cv {
 
 template <typename VecT, typename T>
 DISPENSO_DETAIL_INLINE ConVecIterBase<VecT, T>::ConVecIterBase(const VecT* vec, cv::BucketInfo info)
@@ -133,4 +133,4 @@ DISPENSO_DETAIL_INLINE typename CompactCVecIterator<VecT, T, kIsConst>::referenc
 CompactCVecIterator<VecT, T, kIsConst>::operator[](ssize_t n) const {
   return const_cast<VecT&>(*vec_)[index_ + n];
 }
-} // namespace cv
+} // namespace detail::cv

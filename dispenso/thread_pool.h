@@ -39,11 +39,11 @@
 #include <dispenso/detail/math.h>
 #include <dispenso/detail/per_thread_info.h>
 #include <dispenso/detail/thread_pool_wake.h>
+#include <dispenso/detail/tsan_annotations.h>
 #include <dispenso/mpmc_ring_buffer.h>
 #include <dispenso/once_function.h>
 #include <dispenso/platform.h>
 #include <dispenso/priority.h>
-#include <dispenso/tsan_annotations.h>
 
 namespace dispenso {
 
@@ -444,7 +444,7 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
 
  private:
   // Per-thread ring buffer type for fork-join scheduling.
-  // 16 slots matches ChunkedRange::calcChunkSize's default maxDynFactor (at most 16 chunks per
+  // 16 slots matches detail::calcChunkSize's default maxDynFactor (at most 16 chunks per
   // working thread, parallel_for.h); tasks that do not fit fall back to the central queue.
   using Ring = MpmcRingBuffer<OnceFunction, 16>;
 

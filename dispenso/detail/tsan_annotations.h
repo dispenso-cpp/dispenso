@@ -7,11 +7,10 @@
 
 /**
  * @file tsan_annotations.h
- * @ingroup group_util
- * This file exposes a set of macros for ignoring tsan errors.  These should generally not
- * be used just to shut up TSAN, because most of the time, TSAN reports real bugs.  They should be
- * used only when there is a high level of certainty that TSAN is spitting out a false positive, as
- * can occasionally happen with lock-free algorithms.
+ * Internal macros for ignoring tsan errors (not part of the public API). These should generally
+ * not be used just to shut up TSAN, because most of the time, TSAN reports real bugs. They should
+ * be used only when there is a high level of certainty that TSAN is spitting out a false positive,
+ * as can occasionally happen with lock-free algorithms.
  *
  * When these are required, it is best to keep the scope as small as possible to avoid blinding TSAN
  * to real bugs. Note that several libraries already expose macros like these, but we want to

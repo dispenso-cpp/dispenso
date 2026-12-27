@@ -5,8 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+#include <dispenso/detail/tsan_annotations.h>
 #include <dispenso/timing.h>
-#include <dispenso/tsan_annotations.h>
 
 #include <chrono>
 #include <cmath>
