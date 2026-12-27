@@ -453,13 +453,6 @@ class ConcurrentTaskSet : public TaskSetBase {
    * passing lambdas, other concrete functors, or <code>OnceFunction</code>, but
    * <code>std::function</code> or similarly type-erased objects will also work.
    *
-   * @param skipRecheck A poweruser knob that says that if we don't have enough outstanding tasks to
-   * immediately work steal, we should bypass the similar check in the ThreadPool.
-   *
-   * @param poolRecursiveLoadFactor Controls how aggressively pool threads
-   *   inline work.  Lower values (1.0) cause more inlining (pipeline-like),
-   *   higher values (3.0) cause more distribution (graph-like).
-   *
    * @note If <code>f</code> can throw exceptions, then <code>schedule</code> may throw if the task
    * is run inline.  Otherwise, exceptions will be caught on the running thread and best-effort
    * propagated to the <code>ConcurrentTaskSet</code>, where the first one from the set is rethrown
@@ -467,17 +460,20 @@ class ConcurrentTaskSet : public TaskSetBase {
    **/
   template <typename F>
   DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
-  void schedule(
-      F&& f,
-      bool skipRecheck = false,
-      float poolRecursiveLoadFactor = kDefaultPoolRecursiveLoadFactor) {
+  void schedule(F&& f) {
+    scheduleTuned(std::forward<F>(f), false, detail::kPoolRecursiveLoadFactor);
+  }
+
+ private:
+  // schedule() with the library's knobs; see detail::ForkJoinAccess::scheduleTuned.
+  template <typename F>
+  void scheduleTuned(F&& f, bool skipRecheck, float poolRecursiveLoadFactor) {
     if (spawnLocal(f)) {
       return;
     }
     scheduleQueued(std::forward<F>(f), skipRecheck, poolRecursiveLoadFactor);
   }
 
- private:
   // schedule() without the work-stealing job: the pool's queue, or inline under load. For
   // producer/consumer flows (pipelines), where running a stalled consumer inline would serialize
   // the flow on the producer's thread.
@@ -485,7 +481,7 @@ class ConcurrentTaskSet : public TaskSetBase {
   void scheduleQueued(
       F&& f,
       bool skipRecheck = false,
-      float poolRecursiveLoadFactor = kDefaultPoolRecursiveLoadFactor) {
+      float poolRecursiveLoadFactor = detail::kPoolRecursiveLoadFactor) {
     if (cost_ == TaskCost::kHeavy) {
       schedulePlaced(std::forward<F>(f), skipRecheck, poolRecursiveLoadFactor);
       return;
@@ -831,7 +827,7 @@ class ConcurrentTaskSet : public TaskSetBase {
   void schedulePlaced(
       F&& f,
       bool skipRecheck = false,
-      float poolRecursiveLoadFactor = kDefaultPoolRecursiveLoadFactor) {
+      float poolRecursiveLoadFactor = detail::kPoolRecursiveLoadFactor) {
     ssize_t placedThreshold = std::max(pool_.numThreads() + 1, taskSetLoadFactor_ / 2);
     if (outstandingOver(placedThreshold) && DISPENSO_DETAIL_EXPECT(!canceled(), true) &&
         detail::PerPoolPerThreadInfo::canInlineSchedule()) {

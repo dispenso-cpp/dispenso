@@ -117,9 +117,9 @@ template <typename G>
 void ConcurrentTaskSetExecutor::operator()(
     dispenso::ConcurrentTaskSet& tasks,
     const G& graph,
-    bool wait,
-    float poolRecursiveLoadFactor) {
+    bool wait) {
   using NodeType = typename G::NodeType;
+  const float poolRecursiveLoadFactor = detail::kPoolRecursiveLoadFactor;
   startNodes_.clear();
 
   graph.forEachNode([&](const NodeType& node) {
@@ -137,7 +137,8 @@ void ConcurrentTaskSetExecutor::operator()(
   const size_t grain = std::min<size_t>(64, std::max<size_t>(1, n / (8 * threads)));
   if (wait && n > 2 * grain) {
     const Node* const* nodes = startNodes_.data();
-    tasks.schedule(
+    detail::ForkJoinAccess::scheduleTuned(
+        tasks,
         [&tasks, nodes, n, grain, poolRecursiveLoadFactor]() {
           evaluateStartRange<NodeType>(tasks, nodes, 0, n, grain, poolRecursiveLoadFactor);
         },
@@ -148,7 +149,8 @@ void ConcurrentTaskSetExecutor::operator()(
   }
   for (const Node* sn : startNodes_) {
     const NodeType* node = static_cast<const NodeType*>(sn);
-    tasks.schedule(
+    detail::ForkJoinAccess::scheduleTuned(
+        tasks,
         [&tasks, node, poolRecursiveLoadFactor]() {
           evaluateNodeConcurrently(tasks, node, poolRecursiveLoadFactor);
         },
@@ -263,13 +265,11 @@ ParallelForExecutor::operator()<ConcurrentTaskSet, BiPropGraph>(
 template DISPENSO_DETAIL_DLL_ACCESS void ConcurrentTaskSetExecutor::operator()<Graph>(
     dispenso::ConcurrentTaskSet& tasks,
     const Graph& graph,
-    bool wait,
-    float poolRecursiveLoadFactor);
+    bool wait);
 template DISPENSO_DETAIL_DLL_ACCESS void ConcurrentTaskSetExecutor::operator()<BiPropGraph>(
     dispenso::ConcurrentTaskSet& tasks,
     const BiPropGraph& graph,
-    bool wait,
-    float poolRecursiveLoadFactor);
+    bool wait);
 
 template DISPENSO_DETAIL_DLL_ACCESS void JobRegionExecutor::operator()<Graph>(
     ThreadPool& pool,

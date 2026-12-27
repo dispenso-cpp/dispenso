@@ -317,12 +317,10 @@ void dispensoTaskSetTreeInline(
     return;
   }
 
-  tasks.schedule(
-      [&tasks, &allocator, node, depth, bitset, modulo]() {
-        node->left = allocator.alloc();
-        dispensoTaskSetTreeInline(tasks, node->left, allocator, depth, (bitset << 1), modulo);
-      },
-      true);
+  tasks.schedule([&tasks, &allocator, node, depth, bitset, modulo]() {
+    node->left = allocator.alloc();
+    dispensoTaskSetTreeInline(tasks, node->left, allocator, depth, (bitset << 1), modulo);
+  });
   node->right = allocator.alloc();
   dispensoTaskSetTreeInline(tasks, node->right, allocator, depth, (bitset << 1) | 1, modulo);
 }
@@ -601,13 +599,11 @@ void dispensoTaskSetTreeInlineWork(
     node->right = nullptr;
     return;
   }
-  tasks.schedule(
-      [&tasks, &allocator, node, depth, bitset, modulo, workIters]() {
-        node->left = allocator.alloc();
-        dispensoTaskSetTreeInlineWork(
-            tasks, node->left, allocator, depth, (bitset << 1), modulo, workIters);
-      },
-      true);
+  tasks.schedule([&tasks, &allocator, node, depth, bitset, modulo, workIters]() {
+    node->left = allocator.alloc();
+    dispensoTaskSetTreeInlineWork(
+        tasks, node->left, allocator, depth, (bitset << 1), modulo, workIters);
+  });
   node->right = allocator.alloc();
   dispensoTaskSetTreeInlineWork(
       tasks, node->right, allocator, depth, (bitset << 1) | 1, modulo, workIters);
@@ -658,13 +654,11 @@ void dispensoTaskSetTreeHybridWork(
     return;
   }
 
-  tasks.schedule(
-      [&tasks, &allocator, node, depth, bitset, modulo, serialThreshold, workIters]() {
-        node->left = allocator.alloc();
-        dispensoTaskSetTreeHybridWork(
-            tasks, node->left, allocator, depth, (bitset << 1), modulo, serialThreshold, workIters);
-      },
-      true);
+  tasks.schedule([&tasks, &allocator, node, depth, bitset, modulo, serialThreshold, workIters]() {
+    node->left = allocator.alloc();
+    dispensoTaskSetTreeHybridWork(
+        tasks, node->left, allocator, depth, (bitset << 1), modulo, serialThreshold, workIters);
+  });
   node->right = allocator.alloc();
   dispensoTaskSetTreeHybridWork(
       tasks, node->right, allocator, depth, (bitset << 1) | 1, modulo, serialThreshold, workIters);
@@ -1192,21 +1186,15 @@ void dispensoFourAryManualInline(
     return;
   }
   --depth;
-  tasks.schedule(
-      [&tasks, depth, bitset, workIters]() {
-        dispensoFourAryManualInline(tasks, depth, (bitset << 2) | 0, workIters);
-      },
-      /*skipRecheck=*/true);
-  tasks.schedule(
-      [&tasks, depth, bitset, workIters]() {
-        dispensoFourAryManualInline(tasks, depth, (bitset << 2) | 1, workIters);
-      },
-      /*skipRecheck=*/true);
-  tasks.schedule(
-      [&tasks, depth, bitset, workIters]() {
-        dispensoFourAryManualInline(tasks, depth, (bitset << 2) | 2, workIters);
-      },
-      /*skipRecheck=*/true);
+  tasks.schedule([&tasks, depth, bitset, workIters]() {
+    dispensoFourAryManualInline(tasks, depth, (bitset << 2) | 0, workIters);
+  });
+  tasks.schedule([&tasks, depth, bitset, workIters]() {
+    dispensoFourAryManualInline(tasks, depth, (bitset << 2) | 1, workIters);
+  });
+  tasks.schedule([&tasks, depth, bitset, workIters]() {
+    dispensoFourAryManualInline(tasks, depth, (bitset << 2) | 2, workIters);
+  });
   dispensoFourAryManualInline(tasks, depth, (bitset << 2) | 3, workIters);
 }
 

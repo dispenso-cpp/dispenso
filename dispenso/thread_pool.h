@@ -158,21 +158,17 @@ struct ThreadPoolOptions {
  **/
 struct ForceQueuingTag {};
 
-/**
- * Default pool-recursive inline load factor.  When a pool thread schedules
- * work and workRemaining exceeds numThreads * this factor, the work is
- * executed inline instead of queued.  Lower values (1.0) favor inlining
- * (good for pipeline data locality), higher values (3.0) favor distribution
- * (good for wide graph parallelism).
- **/
-constexpr float kDefaultPoolRecursiveLoadFactor = 3.0f;
-
 namespace detail {
-// kDefaultPoolRecursiveLoadFactor as an integer, for ThreadPool::schedule's own check (no float
+// Pool-recursive inline load factor: when a pool thread schedules work and the pool's queued work
+// exceeds numThreads times this, the work runs inline instead of being queued. Lower values favor
+// inlining (pipeline data locality), higher ones distribution (wide graphs).
+constexpr float kPoolRecursiveLoadFactor = 3.0f;
+
+// kPoolRecursiveLoadFactor as an integer, for ThreadPool::schedule's own check (no float
 // conversion on the schedule path).
 constexpr ssize_t kPoolRecursiveLoadMultiplier = 3;
 static_assert(
-    static_cast<float>(kPoolRecursiveLoadMultiplier) == kDefaultPoolRecursiveLoadFactor,
+    static_cast<float>(kPoolRecursiveLoadMultiplier) == kPoolRecursiveLoadFactor,
     "the pool's inline check uses the default pool-recursive load factor");
 } // namespace detail
 
@@ -797,6 +793,14 @@ struct ForkJoinAccess {
   // long enough to detect.
   static void setWakeBackstop(ThreadPool& pool, std::chrono::microseconds backstop) {
     pool.wakeBackstopUs_.store(static_cast<uint32_t>(backstop.count()), std::memory_order_relaxed);
+  }
+  // ConcurrentTaskSet::schedule with the library's knobs: skipRecheck skips the pool's own load
+  // check (the set's check already ran), and poolRecursiveLoadFactor sets when pool threads run
+  // new work inline (see kPoolRecursiveLoadFactor).
+  template <typename TaskSetT, typename F>
+  static void
+  scheduleTuned(TaskSetT& tasks, F&& f, bool skipRecheck, float poolRecursiveLoadFactor) {
+    tasks.scheduleTuned(std::forward<F>(f), skipRecheck, poolRecursiveLoadFactor);
   }
   // Queues f on the pool's placed path (proactive wake), never inline.
   template <typename F>

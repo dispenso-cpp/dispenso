@@ -76,7 +76,8 @@ class ExecutorBase {
             inlineNext = dep;
           } else if (PerPoolPerThreadInfo::canInlineSchedule()) {
             // Additional ready dependents: schedule to task queue
-            tasks.schedule(
+            ForkJoinAccess::scheduleTuned(
+                tasks,
                 [&tasks, dep, poolRecursiveLoadFactor]() {
                   evaluateNodeConcurrently(tasks, dep, poolRecursiveLoadFactor);
                 },
@@ -113,7 +114,8 @@ class ExecutorBase {
       float poolRecursiveLoadFactor) {
     while (hi - lo > grain) {
       const size_t mid = lo + (hi - lo) / 2;
-      tasks.schedule(
+      ForkJoinAccess::scheduleTuned(
+          tasks,
           [&tasks, nodes, mid, hi, grain, poolRecursiveLoadFactor]() {
             evaluateStartRange<N>(tasks, nodes, mid, hi, grain, poolRecursiveLoadFactor);
           },
@@ -124,7 +126,8 @@ class ExecutorBase {
     for (size_t i = lo; i < hi; ++i) {
       if (hi - i >= 2 && !tasks.hasLocalBacklog()) {
         const size_t mid = i + 1 + (hi - i - 1) / 2;
-        tasks.schedule(
+        ForkJoinAccess::scheduleTuned(
+            tasks,
             [&tasks, nodes, mid, hi, grain, poolRecursiveLoadFactor]() {
               evaluateStartRange<N>(tasks, nodes, mid, hi, grain, poolRecursiveLoadFactor);
             },

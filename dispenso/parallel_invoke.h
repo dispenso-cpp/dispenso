@@ -51,7 +51,8 @@ DISPENSO_INLINE void parallel_invoke(ConcurrentTaskSet& tasks, F1&& f1, F2&& f2,
   // skipRecheck=true: the per-call inline gate's TaskSet check is enough; the
   // pool-level recheck is redundant when the caller is in a fork-join
   // pattern.
-  tasks.schedule(std::forward<F1>(f1), /*skipRecheck=*/true);
+  detail::ForkJoinAccess::scheduleTuned(
+      tasks, std::forward<F1>(f1), /*skipRecheck=*/true, detail::kPoolRecursiveLoadFactor);
   parallel_invoke(tasks, std::forward<F2>(f2), std::forward<Fs>(fs)...);
 }
 

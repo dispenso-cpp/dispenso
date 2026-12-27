@@ -326,7 +326,7 @@ void scheduleLoopTasks(TaskSetT& taskSet, size_t count, Generator&& gen) {
       std::forward<Generator>(gen),
       PerPoolPerThreadInfo::isParForRecursive(&taskSet.pool())
           ? detail::kNestedPoolRecursiveLoadFactor
-          : kDefaultPoolRecursiveLoadFactor);
+          : detail::kPoolRecursiveLoadFactor);
 }
 
 // For a loop nested in another parallel_for on the same pool: whether it runs inline rather than

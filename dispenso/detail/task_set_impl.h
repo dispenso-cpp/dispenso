@@ -548,7 +548,7 @@ class TaskSetBase {
       size_t count,
       Generator&& gen,
       moodycamel::ProducerToken* token,
-      float poolRecursiveLoadFactor = kDefaultPoolRecursiveLoadFactor) {
+      float poolRecursiveLoadFactor = detail::kPoolRecursiveLoadFactor) {
     if (count == 0) {
       return;
     }
@@ -607,7 +607,7 @@ class TaskSetBase {
   void scheduleBulkImplPlaced(
       size_t count,
       Generator&& gen,
-      float poolRecursiveLoadFactor = kDefaultPoolRecursiveLoadFactor) {
+      float poolRecursiveLoadFactor = detail::kPoolRecursiveLoadFactor) {
     if (count == 0) {
       return;
     }

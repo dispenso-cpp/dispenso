@@ -1040,7 +1040,7 @@ class PipelineJob {
               DISPENSO_DETAIL_FAULT_POINT("pipeline_start", i);
               return [this]() { participate(false); };
             },
-            kDefaultPoolRecursiveLoadFactor);
+            detail::kPoolRecursiveLoadFactor);
 #if defined(__cpp_exceptions)
       } catch (...) {
         // Some participants may already be queued, and they use this job. Recording the failure
