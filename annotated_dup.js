@@ -42,6 +42,7 @@ var annotated_dup =
       [ "SmallVector", "classdispenso_1_1_small_vector.html", "classdispenso_1_1_small_vector" ],
       [ "SPSCRingBuffer", "classdispenso_1_1_s_p_s_c_ring_buffer.html", "classdispenso_1_1_s_p_s_c_ring_buffer" ],
       [ "SubgraphT", "classdispenso_1_1_subgraph_t.html", "classdispenso_1_1_subgraph_t" ],
+      [ "Task", "classdispenso_1_1_task.html", "classdispenso_1_1_task" ],
       [ "TaskSet", "classdispenso_1_1_task_set.html", "classdispenso_1_1_task_set" ],
       [ "ThreadGroup", "structdispenso_1_1_thread_group.html", "structdispenso_1_1_thread_group" ],
       [ "ThreadPool", "classdispenso_1_1_thread_pool.html", "classdispenso_1_1_thread_pool" ],

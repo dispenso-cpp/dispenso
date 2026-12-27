@@ -17,5 +17,6 @@ var searchData=
   ['future_2eh_14',['future.h',['../future_8h.html',1,'']]],
   ['future_3c_20result_20_26_20_3e_15',['Future&lt; Result &amp; &gt;',['../classdispenso_1_1_future_3_01_result_01_6_01_4.html',1,'dispenso']]],
   ['future_3c_20void_20_3e_16',['Future&lt; void &gt;',['../classdispenso_1_1_future_3_01void_01_4.html',1,'dispenso']]],
-  ['futures_17',['Async &amp; Futures',['../group__group__async.html',1,'']]]
+  ['future_5fawaitable_2eh_17',['future_awaitable.h',['../future__awaitable_8h.html',1,'']]],
+  ['futures_18',['Async &amp; Futures',['../group__group__async.html',1,'']]]
 ];

@@ -4,5 +4,6 @@ var searchData=
   ['completion_5fevent_2eh_1',['completion_event.h',['../completion__event_8h.html',1,'']]],
   ['concurrent_5fobject_5farena_2eh_2',['concurrent_object_arena.h',['../concurrent__object__arena_8h.html',1,'']]],
   ['concurrent_5fvector_2eh_3',['concurrent_vector.h',['../concurrent__vector_8h.html',1,'']]],
-  ['cpu_5fset_2eh_4',['cpu_set.h',['../cpu__set_8h.html',1,'']]]
+  ['coroutine_2eh_4',['coroutine.h',['../coroutine_8h.html',1,'']]],
+  ['cpu_5fset_2eh_5',['cpu_set.h',['../cpu__set_8h.html',1,'']]]
 ];

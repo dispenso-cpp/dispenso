@@ -53,6 +53,7 @@ var hierarchy =
     [ "dispenso::SmallVector< T, N >", "classdispenso_1_1_small_vector.html", null ],
     [ "dispenso::SPSCRingBuffer< T, Capacity, RoundUpToPowerOfTwo >", "classdispenso_1_1_s_p_s_c_ring_buffer.html", null ],
     [ "dispenso::SubgraphT< N >", "classdispenso_1_1_subgraph_t.html", null ],
+    [ "dispenso::Task< T >", "classdispenso_1_1_task.html", null ],
     [ "TaskSetBase", null, [
       [ "dispenso::ConcurrentTaskSet", "classdispenso_1_1_concurrent_task_set.html", null ],
       [ "dispenso::TaskSet", "classdispenso_1_1_task_set.html", null ]

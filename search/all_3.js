@@ -9,7 +9,7 @@ var searchData=
   ['defaultconcurrentvectortraits_6',['DefaultConcurrentVectorTraits',['../structdispenso_1_1_default_concurrent_vector_traits.html',1,'dispenso']]],
   ['dependson_7',['dependsOn',['../classdispenso_1_1_node.html#abfb52f4bd018eee8791499a9bd160c8a',1,'dispenso::Node']]],
   ['deprecated_20list_8',['Deprecated List',['../deprecated.html',1,'']]],
-  ['detach_9',['detach',['../classdispenso_1_1_timed_task.html#a310952e54d6daf1add1cbbe4c690c8f9',1,'dispenso::TimedTask']]],
+  ['detach_9',['detach',['../classdispenso_1_1_timed_task.html#a310952e54d6daf1add1cbbe4c690c8f9',1,'dispenso::TimedTask::detach()'],['../classdispenso_1_1_task.html#aa89f1bfbd6881bf98ba9a8d8252f3a6e',1,'dispenso::Task::detach()']]],
   ['dispenso_10',['Dispenso',['../building.html',1,'Building Dispenso'],['../index.html',1,'Dispenso'],['../md_migrating__from__tbb.html',1,'Migrating from Intel TBB to Dispenso'],['../md_migrating__from__openmp.html',1,'Migrating from OpenMP to Dispenso']]],
   ['dispenso_2eh_11',['dispenso.h',['../dispenso_8h.html',1,'']]],
   ['distributed_5frw_5flock_2eh_12',['distributed_rw_lock.h',['../distributed__rw__lock_8h.html',1,'']]],

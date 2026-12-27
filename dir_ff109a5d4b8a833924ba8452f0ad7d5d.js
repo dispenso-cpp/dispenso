@@ -1,11 +1,13 @@
 var dir_ff109a5d4b8a833924ba8452f0ad7d5d =
 [
+    [ "coroutine", "dir_fb797a2bf03cdc2d5d0f268095517107.html", "dir_fb797a2bf03cdc2d5d0f268095517107" ],
     [ "utils", "dir_2b0f7bba4e57bc7cba2b09b3034f7a69.html", "dir_2b0f7bba4e57bc7cba2b09b3034f7a69" ],
     [ "async_request.h", "async__request_8h.html", "async__request_8h" ],
     [ "chase_lev_deque.h", "chase__lev__deque_8h.html", "chase__lev__deque_8h" ],
     [ "completion_event.h", "completion__event_8h.html", "completion__event_8h" ],
     [ "concurrent_object_arena.h", "concurrent__object__arena_8h.html", "concurrent__object__arena_8h" ],
     [ "concurrent_vector.h", "concurrent__vector_8h.html", "concurrent__vector_8h" ],
+    [ "coroutine.h", "coroutine_8h.html", null ],
     [ "cpu_set.h", "cpu__set_8h.html", "cpu__set_8h" ],
     [ "dispenso.h", "dispenso_8h.html", null ],
     [ "distributed_rw_lock.h", "distributed__rw__lock_8h.html", "distributed__rw__lock_8h" ],

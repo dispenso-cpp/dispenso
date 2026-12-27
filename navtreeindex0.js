@@ -4,7 +4,7 @@ var NAVTREEINDEX0 =
 "async__request_8h.html":[7,2,0],
 "blocking_and_deadlock.html":[3],
 "building.html":[1],
-"chase__lev__deque_8h.html":[7,7,0],
+"chase__lev__deque_8h.html":[7,8,0],
 "classdispenso_1_1_async_request.html":[8,0,0,0],
 "classdispenso_1_1_async_request.html#a1f346ca044a0b7668785b2105627cf3a":[8,0,0,0,1],
 "classdispenso_1_1_async_request.html#a4fc2ef79cd8d2efd6cbab96b0ca8ef1d":[8,0,0,0,2],
