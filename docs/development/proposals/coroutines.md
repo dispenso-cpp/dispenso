@@ -14,9 +14,12 @@ coroutine machinery to C++14/C++17.
 ```cpp
 #if defined(__cpp_impl_coroutine) && __cpp_impl_coroutine >= 201902L
 #define DISPENSO_DETAIL_HAS_COROUTINES 1
-#include <coroutine>
+#else
+#define DISPENSO_DETAIL_HAS_COROUTINES 0
 #endif
 ```
+
+The coroutine headers include `<coroutine>` only when the macro is 1.
 
 ## Motivation
 
