@@ -105,7 +105,8 @@ Both forms submit the continuation as work of the selected pool. The plain
 form may run inline when the pool is busy. `ForceQueuingTag()` forces queuing
 when workers are available. Neither form guarantees a worker thread. A pool
 with no threads runs the continuation on the caller. During resize or
-destruction the thread draining the pool may run it.
+destruction the thread draining the pool may run it. If an exception escapes
+the coroutine when the pool resumes it, `std::terminate()` is called.
 
 ```cpp
 namespace dispenso {

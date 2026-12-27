@@ -37,7 +37,9 @@ struct ScheduleOnAwaitable {
     if (pool_->numThreads() == 0) {
       return h;
     }
-    pool_->schedule([h] { h.resume(); }, ForceQueuingTag());
+    // A resize to zero can make schedule run inline. Throwing from await_suspend
+    // after resuming h would cause the coroutine to be resumed a second time.
+    pool_->schedule([h]() noexcept { h.resume(); }, ForceQueuingTag());
     return std::noop_coroutine();
   }
 
@@ -55,6 +57,7 @@ struct ScheduleOnAwaitable {
  * The executing thread need not be a worker. A pool with no threads runs it
  * on the calling thread, and a thread draining the pool during resize or
  * destruction may run it. Keep the suspended coroutine alive until it resumes.
+ * If an exception escapes the coroutine when the pool resumes it, `std::terminate()` is called.
  */
 inline auto schedule_on(ThreadPool& pool) noexcept {
   return detail::ScheduleOnAwaitable(pool);
@@ -65,6 +68,7 @@ inline auto schedule_on(ThreadPool& pool) noexcept {
  * has workers. A thread draining the pool during resize or destruction may
  * run it. With no workers, it runs on the calling thread. Keep the suspended
  * coroutine alive until it resumes.
+ * If an exception escapes the coroutine when the pool resumes it, `std::terminate()` is called.
  */
 inline auto schedule_on(ThreadPool& pool, ForceQueuingTag) noexcept {
   return detail::ScheduleOnAwaitable(pool);
