@@ -111,7 +111,7 @@ class TimedTask {
       double period = 0.0,
       size_t timesToRun = 1,
       TimedTaskType type = TimedTaskType::kNormal)
-      : impl_(new detail::TimedTaskImpl(
+      : impl_(std::make_shared<detail::TimedTaskImpl>(
             timesToRun,
             nextRunAbs,
             period,

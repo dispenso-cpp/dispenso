@@ -124,7 +124,7 @@ ThreadPool::ThreadPool(size_t n, ThreadPoolOptions options)
     : poolLoadMultiplier_(options.poolLoadMultiplier),
       options_(
           options.cpuPriority || options.onThreadStart || options.onThreadStop
-              ? new ThreadPoolOptions(std::move(options))
+              ? std::make_unique<const ThreadPoolOptions>(std::move(options))
               : nullptr),
       poolLoadFactor_(static_cast<ssize_t>(getAdjustedThreadCount(n) * poolLoadMultiplier_)),
       numThreads_(static_cast<ssize_t>(getAdjustedThreadCount(n))),

@@ -863,7 +863,7 @@ TEST(TimedTaskTest, CallbackReplacesItsOwnHandle) {
   std::unique_ptr<dispenso::TimedTask> handle;
   std::atomic<bool> published(false);
   std::atomic<bool> replaced(false);
-  handle.reset(new dispenso::TimedTask(scheduler.schedule(
+  handle = std::make_unique<dispenso::TimedTask>(scheduler.schedule(
       pool,
       [&]() {
         while (!published.load(std::memory_order_acquire)) {
@@ -873,7 +873,7 @@ TEST(TimedTaskTest, CallbackReplacesItsOwnHandle) {
         replaced.store(true);
         return false;
       },
-      dispenso::getTime() + 0.005)));
+      dispenso::getTime() + 0.005));
   published.store(true, std::memory_order_release);
   EXPECT_TRUE(becomesTrue(replaced));
   handle.reset();
@@ -927,7 +927,7 @@ TEST(TimedTaskTest, NestedCallbackReplacesOuterHandle) {
         return false;
       },
       dispenso::getTime());
-  outer.reset(new dispenso::TimedTask(scheduler.schedule(
+  outer = std::make_unique<dispenso::TimedTask>(scheduler.schedule(
       immediate,
       [&]() {
         while (!published.load(std::memory_order_acquire) || manual.size() == 0) {
@@ -936,7 +936,7 @@ TEST(TimedTaskTest, NestedCallbackReplacesOuterHandle) {
         manual.runAll();
         return false;
       },
-      dispenso::getTime() + 0.005)));
+      dispenso::getTime() + 0.005));
   published.store(true, std::memory_order_release);
   EXPECT_TRUE(becomesTrue(replaced));
   outer.reset();
