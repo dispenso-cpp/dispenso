@@ -14,7 +14,7 @@
 
 #include <dispenso/coroutine/detail/config.h>
 
-#if defined(DISPENSO_HAS_COROUTINES) && DISPENSO_HAS_COROUTINES
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES) && DISPENSO_DETAIL_HAS_COROUTINES
 #include <coroutine>
 
 #include <dispenso/thread_pool.h>
@@ -92,4 +92,4 @@ inline auto schedule_on(ForceQueuingTag tag) noexcept {
 
 } // namespace dispenso
 
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES

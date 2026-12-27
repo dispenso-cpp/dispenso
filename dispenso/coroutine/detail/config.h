@@ -7,7 +7,7 @@
 #pragma once
 
 #if defined(__cpp_impl_coroutine) && __cpp_impl_coroutine >= 201902L
-#ifndef DISPENSO_HAS_COROUTINES
-#define DISPENSO_HAS_COROUTINES 1
+#ifndef DISPENSO_DETAIL_HAS_COROUTINES
+#define DISPENSO_DETAIL_HAS_COROUTINES 1
 #endif
 #endif
