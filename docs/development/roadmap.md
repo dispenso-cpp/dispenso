@@ -105,3 +105,5 @@ standalone note; results here inform roadmap items rather than being them.
 | [Topology-hierarchy-aware scheduling (beyond L3-as-NUMA-proxy)](investigations/topology_hierarchy_aware_scheduling.md) |
 | [Experiment: externalize per-group locality; simplify thread-pool tiers](investigations/externalize_per_group_locality.md) |
 | [Release candidate tags](investigations/release_candidate_tags.md) |
+| [Coroutine and Future interop (2.1+)](investigations/coroutine_future_interop.md) |
+| [Opt-in std::execution adapter (2.1+)](investigations/std_execution_adapter.md) |
