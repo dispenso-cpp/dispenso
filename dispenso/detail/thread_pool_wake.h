@@ -215,8 +215,10 @@ class PoolWakeState {
   // not which thread; don't reserve work for that thread. Returns -1 if no
   // group has a sleeper to spare. First fit: the waker's NUMA node first, from
   // its first group, then the other nodes, so light work keeps landing on the
-  // same few threads near the waker while the rest stay asleep.
-  DISPENSO_DETAIL_DLL_ACCESS int32_t claimAndWakeOne();
+  // same few threads near the waker while the rest stay asleep. noexcept: schedulers call it
+  // after the work is queued, when a throw could no longer be rolled back (see
+  // ThreadPool::forceEnqueue).
+  DISPENSO_DETAIL_DLL_ACCESS int32_t claimAndWakeOne() noexcept;
 
   // Wake all sleeping threads. Used during shutdown.
   DISPENSO_DETAIL_DLL_ACCESS void wakeAll();
