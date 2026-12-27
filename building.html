@@ -117,18 +117,11 @@ $(function(){initNavTree('building.html',''); initResizable(true); });
 </div><!-- fragment --><h3>Windows</h3>
 <p>Install CMake from <a href="https://cmake.org/download/">https://cmake.org/download/</a></p>
 <h2>C++ Standard</h2>
-<p>Dispenso is fully supported at its C++14 baseline: every API works and the build defaults to <code>-DCMAKE_CXX_STANDARD=14</code>. Building at C++17 or newer is nonetheless recommended where your project allows it, because dispenso drops its compatibility shims in favour of the standard facilities:</p>
-<table class="markdownTable">
-<tr class="markdownTableHead">
-<th class="markdownTableHeadNone">Standard   </th><th class="markdownTableHeadNone">What dispenso does differently    </th></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">C++17   </td><td class="markdownTableBodyNone">Uses <code>std::optional</code> in place of the bundled <code>detail::OpResult</code> (<code>AsyncRequest</code>, pipelines), <code>std::invoke_result_t</code> in place of deprecated <code>std::result_of</code>, and the language's over-aligned <code>new</code>/<code>delete</code> in place of dispenso's own aligned allocation operators. <code>[[deprecated]]</code> also becomes valid on enumerators, so deprecated values such as <code>ParForChunking::kAuto</code> start producing warnings.    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">C++20   </td><td class="markdownTableBodyNone">Enables <code>DISPENSO_HAS_CONCEPTS</code>, which turns the <code>DISPENSO_REQUIRES</code> constraints into real <code>requires</code> clauses. Misused callables then fail at the call site with a named unsatisfied constraint instead of an error inside a template instantiation.   </td></tr>
-</table>
+<p>Dispenso requires C++17 or newer, and the build defaults to <code>-DCMAKE_CXX_STANDARD=17</code>; configuring a standalone build with an older standard fails. dispenso 1.8 is the last release that supports C++14.</p>
+<p>Building at C++20 enables <code>DISPENSO_HAS_CONCEPTS</code>, which turns the <code>DISPENSO_REQUIRES</code> constraints into real <code>requires</code> clauses. Misused callables then fail at the call site with a named unsatisfied constraint instead of an error inside a template instantiation.</p>
 <p>Newer standards also tend to produce marginally faster code from the same compiler, independent of the above. Dispenso's published benchmark results are built at C++20; the compiler and standard used for each platform are recorded in <code>machine_info.compiler</code> in the result JSON and shown on the benchmark dashboard.</p>
 <div class="fragment"><div class="line">cmake PATH_TO_DISPENSO_ROOT -DCMAKE_CXX_STANDARD=20</div>
-</div><!-- fragment --><p>When dispenso is built as part of another project (<code>add_subdirectory()</code> or <code>FetchContent</code>), it does not set <code>CMAKE_CXX_STANDARD</code>; it builds with whatever standard the parent project uses. The <code>dispenso</code> target requires at least C++14 through <code>target_compile_features</code>, so a parent on an older standard is raised to C++14 for dispenso and for targets that link it.</p>
+</div><!-- fragment --><p>When dispenso is built as part of another project (<code>add_subdirectory()</code> or <code>FetchContent</code>), it does not set <code>CMAKE_CXX_STANDARD</code>; it builds with whatever standard the parent project uses. The <code>dispenso</code> target requires at least C++17 through <code>target_compile_features</code>, so a parent on an older standard is raised to C++17 for dispenso and for targets that link it.</p>
 <h1>Building the Library</h1>
 <h2>Linux and macOS</h2>
 <div class="fragment"><div class="line">mkdir build &amp;&amp; cd build</div>
