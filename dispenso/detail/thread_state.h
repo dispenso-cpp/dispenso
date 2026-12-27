@@ -84,7 +84,7 @@ struct DISPENSO_DETAIL_CACHELINE_ALIGNED ThreadState {
 // The calling thread's block.
 extern DISPENSO_DETAIL_THREAD_LOCAL ThreadState g_threadState;
 
-DISPENSO_DETAIL_INLINE ThreadState& threadState() {
+DISPENSO_INLINE ThreadState& threadState() {
   return g_threadState;
 }
 #else
@@ -92,7 +92,7 @@ DISPENSO_DETAIL_INLINE ThreadState& threadState() {
 // the exiting thread allocates a new one).
 ThreadState* createThreadState();
 
-DISPENSO_DETAIL_INLINE ThreadState& threadState() {
+DISPENSO_INLINE ThreadState& threadState() {
   ThreadState* s = ModuleSlot<ThreadState>::get();
   if (DISPENSO_DETAIL_EXPECT(s == nullptr, false)) {
     s = createThreadState();

@@ -371,24 +371,24 @@ struct FloatTraits<AvxFloat> {
   static constexpr bool kBoolIsMask = true;
   static constexpr uint32_t kLanes = 8;
 
-  static DISPENSO_DETAIL_INLINE AvxFloat load(const float* ptr) {
+  static DISPENSO_INLINE AvxFloat load(const float* ptr) {
     return _mm256_loadu_ps(ptr);
   }
-  static DISPENSO_DETAIL_INLINE void store(float* ptr, AvxFloat val) {
+  static DISPENSO_INLINE void store(float* ptr, AvxFloat val) {
     _mm256_storeu_ps(ptr, val.v);
   }
-  static DISPENSO_DETAIL_INLINE float extract(AvxFloat val, uint32_t lane) {
+  static DISPENSO_INLINE float extract(AvxFloat val, uint32_t lane) {
     alignas(32) float tmp[8];
     _mm256_store_ps(tmp, val.v);
     return tmp[lane];
   }
-  static DISPENSO_DETAIL_INLINE bool testBit(AvxFloat mask, uint32_t lane) {
+  static DISPENSO_INLINE bool testBit(AvxFloat mask, uint32_t lane) {
     return (_mm256_movemask_ps(mask.v) >> lane) & 1;
   }
-  static DISPENSO_DETAIL_INLINE uint32_t maskBits(AvxFloat mask) {
+  static DISPENSO_INLINE uint32_t maskBits(AvxFloat mask) {
     return static_cast<uint32_t>(_mm256_movemask_ps(mask.v));
   }
-  static DISPENSO_DETAIL_INLINE AvxFloat maskLoad(const float* ptr, uint32_t count) {
+  static DISPENSO_INLINE AvxFloat maskLoad(const float* ptr, uint32_t count) {
     if (count >= 8) {
       return _mm256_loadu_ps(ptr);
     }
@@ -401,7 +401,7 @@ struct FloatTraits<AvxFloat> {
     __m256i mask = _mm256_load_si256(reinterpret_cast<const __m256i*>(maskData));
     return _mm256_maskload_ps(ptr, mask);
   }
-  static DISPENSO_DETAIL_INLINE void maskStore(float* ptr, uint32_t count, AvxFloat val) {
+  static DISPENSO_INLINE void maskStore(float* ptr, uint32_t count, AvxFloat val) {
     if (count >= 8) {
       _mm256_storeu_ps(ptr, val.v);
       return;
@@ -415,15 +415,15 @@ struct FloatTraits<AvxFloat> {
     _mm256_maskstore_ps(ptr, mask, val.v);
   }
 
-  static DISPENSO_DETAIL_INLINE AvxFloat sqrt(AvxFloat x) {
+  static DISPENSO_INLINE AvxFloat sqrt(AvxFloat x) {
     return _mm256_sqrt_ps(x.v);
   }
 
-  static DISPENSO_DETAIL_INLINE AvxFloat rcp(AvxFloat x) {
+  static DISPENSO_INLINE AvxFloat rcp(AvxFloat x) {
     return _mm256_rcp_ps(x.v);
   }
 
-  static DISPENSO_DETAIL_INLINE AvxFloat fma(AvxFloat a, AvxFloat b, AvxFloat c) {
+  static DISPENSO_INLINE AvxFloat fma(AvxFloat a, AvxFloat b, AvxFloat c) {
     // No unfused fallback: this backend only exists under AVX2, and every part
     // with AVX2 has FMA3. An unfused path here would silently break the
     // Cody-Waite reductions, so assert the invariant rather than provide one.
@@ -433,26 +433,26 @@ struct FloatTraits<AvxFloat> {
 
   // conditional: select x where mask is true, y where false.
   template <typename Arg>
-  static DISPENSO_DETAIL_INLINE Arg conditional(AvxFloat mask, Arg x, Arg y);
+  static DISPENSO_INLINE Arg conditional(AvxFloat mask, Arg x, Arg y);
 
   template <typename Arg>
-  static DISPENSO_DETAIL_INLINE Arg conditional(AvxInt32 mask, Arg x, Arg y);
+  static DISPENSO_INLINE Arg conditional(AvxInt32 mask, Arg x, Arg y);
 
   template <typename Arg>
-  static DISPENSO_DETAIL_INLINE Arg apply(AvxFloat mask, Arg x);
+  static DISPENSO_INLINE Arg apply(AvxFloat mask, Arg x);
 
-  static DISPENSO_DETAIL_INLINE AvxFloat min(AvxFloat a, AvxFloat b) {
+  static DISPENSO_INLINE AvxFloat min(AvxFloat a, AvxFloat b) {
     return _mm256_min_ps(a.v, b.v);
   }
 
-  static DISPENSO_DETAIL_INLINE AvxFloat max(AvxFloat a, AvxFloat b) {
+  static DISPENSO_INLINE AvxFloat max(AvxFloat a, AvxFloat b) {
     return _mm256_max_ps(a.v, b.v);
   }
 
   // shuffle: rearrange lanes by compile-time indices. Lowest lane on the left.
   // shuffle<I0,...,I7>(v) → result[0]=v[I0], result[1]=v[I1], ...
   template <int I0, int I1, int I2, int I3, int I4, int I5, int I6, int I7>
-  static DISPENSO_DETAIL_INLINE AvxFloat shuffle(AvxFloat v) {
+  static DISPENSO_INLINE AvxFloat shuffle(AvxFloat v) {
     static_assert(
         detail::indicesInRange<7, I0, I1, I2, I3, I4, I5, I6, I7>(),
         "shuffle indices must be in [0, 7]");
@@ -462,7 +462,7 @@ struct FloatTraits<AvxFloat> {
   // bitmask: compile-time constant mask. Lowest lane on the left.
   // bitmask<B0,...,B7>() → lane-wide mask (all-ones where Bi=1, all-zeros where Bi=0).
   template <int B0, int B1, int B2, int B3, int B4, int B5, int B6, int B7>
-  static DISPENSO_DETAIL_INLINE AvxFloat bitmask() {
+  static DISPENSO_INLINE AvxFloat bitmask() {
     return _mm256_castsi256_ps(_mm256_setr_epi32(
         B0 ? -1 : 0,
         B1 ? -1 : 0,
@@ -532,21 +532,21 @@ struct FloatTraits<AvxUint32> {
 
 // --- Util function overloads for AVX types ---
 
-DISPENSO_DETAIL_INLINE AvxFloat floor_small(AvxFloat x) {
+DISPENSO_INLINE AvxFloat floor_small(AvxFloat x) {
   return _mm256_floor_ps(x.v);
 }
 
-DISPENSO_DETAIL_INLINE AvxInt32 convert_to_int_trunc(AvxFloat f) {
+DISPENSO_INLINE AvxInt32 convert_to_int_trunc(AvxFloat f) {
   return _mm256_cvttps_epi32(f.v);
 }
 
-DISPENSO_DETAIL_INLINE AvxInt32 convert_to_int_trunc_safe(AvxFloat f) {
+DISPENSO_INLINE AvxInt32 convert_to_int_trunc_safe(AvxFloat f) {
   AvxInt32 fi = bit_cast<AvxInt32>(f);
   AvxInt32 norm = (fi & 0x7f800000) != 0x7f800000;
   return norm & AvxInt32(_mm256_cvttps_epi32(f.v));
 }
 
-DISPENSO_DETAIL_INLINE AvxInt32 convert_to_int(AvxFloat f) {
+DISPENSO_INLINE AvxInt32 convert_to_int(AvxFloat f) {
   // _mm256_cvtps_epi32 uses round-to-nearest-even.
   // Mask non-normals to 0 to avoid undefined behavior.
   AvxInt32 fi = bit_cast<AvxInt32>(f);
@@ -555,27 +555,27 @@ DISPENSO_DETAIL_INLINE AvxInt32 convert_to_int(AvxFloat f) {
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxFloat min<AvxFloat>(AvxFloat x, AvxFloat mn) {
+DISPENSO_INLINE AvxFloat min<AvxFloat>(AvxFloat x, AvxFloat mn) {
   // Ordering: if x is NaN, result is mn (second operand).
   return _mm256_min_ps(x.v, mn.v);
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxFloat clamp_allow_nan<AvxFloat>(AvxFloat x, AvxFloat mn, AvxFloat mx) {
+DISPENSO_INLINE AvxFloat clamp_allow_nan<AvxFloat>(AvxFloat x, AvxFloat mn, AvxFloat mx) {
   return _mm256_max_ps(mn.v, _mm256_min_ps(mx.v, x.v));
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxFloat clamp_no_nan<AvxFloat>(AvxFloat x, AvxFloat mn, AvxFloat mx) {
+DISPENSO_INLINE AvxFloat clamp_no_nan<AvxFloat>(AvxFloat x, AvxFloat mn, AvxFloat mx) {
   return _mm256_max_ps(mn.v, _mm256_min_ps(x.v, mx.v));
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxFloat gather<AvxFloat>(const float* table, AvxInt32 index) {
+DISPENSO_INLINE AvxFloat gather<AvxFloat>(const float* table, AvxInt32 index) {
   return _mm256_i32gather_ps(table, index.v, 4);
 }
 
-DISPENSO_DETAIL_INLINE AvxInt32 int_div_by_3(AvxInt32 i) {
+DISPENSO_INLINE AvxInt32 int_div_by_3(AvxInt32 i) {
   // Multiply each lane by 0x55555556 and take the high 32 bits.
   // Process even and odd lanes separately since _mm256_mul_epu32 only uses lanes 0,2,4,6.
   __m256i multiplier = _mm256_set1_epi32(0x55555556);
@@ -590,112 +590,112 @@ DISPENSO_DETAIL_INLINE AvxInt32 int_div_by_3(AvxInt32 i) {
 }
 
 // nonnormal/nonnormalOrZero: return AvxInt32 masks for AVX types.
-DISPENSO_DETAIL_INLINE AvxInt32 nonnormal(AvxInt32 i) {
+DISPENSO_INLINE AvxInt32 nonnormal(AvxInt32 i) {
   return (i & 0x7f800000) == 0x7f800000;
 }
 
-DISPENSO_DETAIL_INLINE AvxInt32 nonnormalOrZero(AvxInt32 i) {
+DISPENSO_INLINE AvxInt32 nonnormalOrZero(AvxInt32 i) {
   auto m = i & 0x7f800000;
   return (m == 0x7f800000) | (m == 0);
 }
 
-DISPENSO_DETAIL_INLINE AvxInt32 nonnormal(AvxFloat f) {
+DISPENSO_INLINE AvxInt32 nonnormal(AvxFloat f) {
   return nonnormal(bit_cast<AvxInt32>(f));
 }
 
 // any_true: reduce SIMD mask to scalar bool (true if any lane is set).
-DISPENSO_DETAIL_INLINE bool any_true(AvxInt32 mask) {
+DISPENSO_INLINE bool any_true(AvxInt32 mask) {
   return _mm256_movemask_ps(_mm256_castsi256_ps(mask.v)) != 0;
 }
-DISPENSO_DETAIL_INLINE bool any_true(AvxFloat mask) {
+DISPENSO_INLINE bool any_true(AvxFloat mask) {
   return _mm256_movemask_ps(mask.v) != 0;
 }
 
-DISPENSO_DETAIL_INLINE AvxFloat signof(AvxFloat x) {
+DISPENSO_INLINE AvxFloat signof(AvxFloat x) {
   AvxUint32 xi = bit_cast<AvxUint32>(x);
   return bit_cast<AvxFloat>((xi & 0x80000000u) | FloatTraits<AvxFloat>::kOne);
 }
 
-DISPENSO_DETAIL_INLINE AvxFloat rsqrt_approx(AvxFloat x) {
+DISPENSO_INLINE AvxFloat rsqrt_approx(AvxFloat x) {
   return _mm256_rsqrt_ps(x.v);
 }
 
-DISPENSO_DETAIL_INLINE AvxFloat rsqrt(AvxFloat x) {
+DISPENSO_INLINE AvxFloat rsqrt(AvxFloat x) {
   AvxFloat y = _mm256_rsqrt_ps(x.v);
   return y * FloatTraits<AvxFloat>::fma(y * y, AvxFloat(-0.5f) * x, AvxFloat(1.5f));
 }
 
-DISPENSO_DETAIL_INLINE AvxFloat rcp_approx(AvxFloat x) {
+DISPENSO_INLINE AvxFloat rcp_approx(AvxFloat x) {
   return _mm256_rcp_ps(x.v);
 }
 
-DISPENSO_DETAIL_INLINE AvxFloat rcp(AvxFloat x) {
+DISPENSO_INLINE AvxFloat rcp(AvxFloat x) {
   AvxFloat y = _mm256_rcp_ps(x.v);
   return y * FloatTraits<AvxFloat>::fma(y, -x, AvxFloat(2.0f));
 }
 
-DISPENSO_DETAIL_INLINE AvxInt32 signofi(AvxInt32 i) {
+DISPENSO_INLINE AvxInt32 signofi(AvxInt32 i) {
   return AvxInt32(1) - (AvxInt32(2) & (i < AvxInt32(0)));
 }
 
 // nbool_as_one: 0 if mask is true (all-ones), 1 if false (all-zeros).
 template <>
-DISPENSO_DETAIL_INLINE AvxFloat nbool_as_one<AvxFloat, AvxFloat>(AvxFloat b) {
+DISPENSO_INLINE AvxFloat nbool_as_one<AvxFloat, AvxFloat>(AvxFloat b) {
   // ~mask & 1.0f bits
   return bit_cast<AvxFloat>(
       AvxInt32(_mm256_andnot_si256(_mm256_castps_si256(b.v), _mm256_set1_epi32(0x3f800000))));
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxInt32 nbool_as_one<AvxInt32, AvxFloat>(AvxFloat b) {
+DISPENSO_INLINE AvxInt32 nbool_as_one<AvxInt32, AvxFloat>(AvxFloat b) {
   return _mm256_andnot_si256(_mm256_castps_si256(b.v), _mm256_set1_epi32(1));
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxInt32 nbool_as_one<AvxInt32, AvxInt32>(AvxInt32 b) {
+DISPENSO_INLINE AvxInt32 nbool_as_one<AvxInt32, AvxInt32>(AvxInt32 b) {
   return _mm256_andnot_si256(b.v, _mm256_set1_epi32(1));
 }
 
 // bool_as_one: 1 if mask is true, 0 if false.
 template <>
-DISPENSO_DETAIL_INLINE AvxFloat bool_as_one<AvxFloat, AvxFloat>(AvxFloat b) {
+DISPENSO_INLINE AvxFloat bool_as_one<AvxFloat, AvxFloat>(AvxFloat b) {
   return bit_cast<AvxFloat>(
       AvxInt32(_mm256_and_si256(_mm256_castps_si256(b.v), _mm256_set1_epi32(0x3f800000))));
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxInt32 bool_as_one<AvxInt32, AvxFloat>(AvxFloat b) {
+DISPENSO_INLINE AvxInt32 bool_as_one<AvxInt32, AvxFloat>(AvxFloat b) {
   return _mm256_and_si256(_mm256_castps_si256(b.v), _mm256_set1_epi32(1));
 }
 
 // bool_as_mask: for SIMD masks, identity (already a mask).
 template <>
-DISPENSO_DETAIL_INLINE AvxInt32 bool_as_mask<AvxInt32, AvxFloat>(AvxFloat b) {
+DISPENSO_INLINE AvxInt32 bool_as_mask<AvxInt32, AvxFloat>(AvxFloat b) {
   return _mm256_castps_si256(b.v);
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxInt32 bool_as_mask<AvxInt32, AvxInt32>(AvxInt32 b) {
+DISPENSO_INLINE AvxInt32 bool_as_mask<AvxInt32, AvxInt32>(AvxInt32 b) {
   return b;
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxInt32 bool_as_mask<AvxInt32, AvxUint32>(AvxUint32 b) {
+DISPENSO_INLINE AvxInt32 bool_as_mask<AvxInt32, AvxUint32>(AvxUint32 b) {
   return b.v;
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxUint32 bool_as_mask<AvxUint32, AvxFloat>(AvxFloat b) {
+DISPENSO_INLINE AvxUint32 bool_as_mask<AvxUint32, AvxFloat>(AvxFloat b) {
   return _mm256_castps_si256(b.v);
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxUint32 bool_as_mask<AvxUint32, AvxUint32>(AvxUint32 b) {
+DISPENSO_INLINE AvxUint32 bool_as_mask<AvxUint32, AvxUint32>(AvxUint32 b) {
   return b;
 }
 
 template <>
-DISPENSO_DETAIL_INLINE AvxUint32 bool_as_mask<AvxUint32, AvxInt32>(AvxInt32 b) {
+DISPENSO_INLINE AvxUint32 bool_as_mask<AvxUint32, AvxInt32>(AvxInt32 b) {
   return b.v;
 }
 

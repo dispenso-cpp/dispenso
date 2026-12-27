@@ -20,7 +20,7 @@ namespace detail {
 // path could tip the compiler into calling the body, or its per-element function, out of line
 // everywhere. A chunk is many iterations, so the call itself costs nothing measurable.
 template <typename Fn, typename State, typename IntegerT>
-DISPENSO_DETAIL_NOINLINE void runBody(const Fn& fn, State& state, IntegerT begin, IntegerT end) {
+DISPENSO_NOINLINE void runBody(const Fn& fn, State& state, IntegerT begin, IntegerT end) {
   fn(state, begin, end);
 }
 

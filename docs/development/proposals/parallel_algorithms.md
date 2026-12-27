@@ -453,7 +453,7 @@ namespace dispenso::detail {
 
 /// Conditionally swap two elements
 template<typename T, typename Compare>
-DISPENSO_DETAIL_INLINE void compareSwap(T& a, T& b, Compare comp) {
+DISPENSO_INLINE void compareSwap(T& a, T& b, Compare comp) {
   // Branchless version for arithmetic types:
   // auto should_swap = comp(b, a);
   // auto tmp = should_swap ? a : b;  // min

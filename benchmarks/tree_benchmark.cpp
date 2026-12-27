@@ -916,7 +916,7 @@ struct KdPoint {
   float x, y, z;
 };
 
-DISPENSO_DETAIL_INLINE float kdDim(const KdPoint& p, int dim) {
+DISPENSO_INLINE float kdDim(const KdPoint& p, int dim) {
   return dim == 0 ? p.x : (dim == 1 ? p.y : p.z);
 }
 
@@ -938,7 +938,7 @@ const std::vector<KdPoint>& kdMaster() {
   return v;
 }
 
-DISPENSO_DETAIL_INLINE void kdNodePartition(KdPoint* begin, KdPoint* mid, KdPoint* end, int dim) {
+DISPENSO_INLINE void kdNodePartition(KdPoint* begin, KdPoint* mid, KdPoint* end, int dim) {
   std::nth_element(begin, mid, end, [dim](const KdPoint& a, const KdPoint& b) {
     return kdDim(a, dim) < kdDim(b, dim);
   });
@@ -1084,7 +1084,7 @@ BENCHMARK(BM_kdtree_dispenso_taskset_bulk_reference)->UseRealTime();
 
 constexpr size_t k4AryDepth = 8;
 
-DISPENSO_DETAIL_INLINE uint32_t fourAryKernel(uint32_t bitset, size_t workIters) {
+DISPENSO_INLINE uint32_t fourAryKernel(uint32_t bitset, size_t workIters) {
   return busyWork(bitset, workIters);
 }
 

@@ -63,7 +63,7 @@ struct ThreadTaskStack {
 DISPENSO_DETAIL_DLL_ACCESS ThreadTaskStack& threadTaskStackImpl();
 
 // Through this module's slot (see ModuleSlot): it is read around every task.
-DISPENSO_DETAIL_INLINE ThreadTaskStack& threadTaskStack() {
+DISPENSO_INLINE ThreadTaskStack& threadTaskStack() {
   ThreadTaskStack* s = ModuleSlot<ThreadTaskStack>::get();
   if (DISPENSO_DETAIL_EXPECT(s == nullptr, false)) {
     s = &threadTaskStackImpl();
@@ -459,7 +459,7 @@ class TaskSetBase {
   // Run gen(i)() inline with exception handling. Shared by scheduleBulkImpl's
   // overloaded and at-capacity paths.
   template <typename Generator>
-  DISPENSO_DETAIL_INLINE void invokeInline(Generator&& gen, size_t i) {
+  DISPENSO_INLINE void invokeInline(Generator&& gen, size_t i) {
     detail::InlineDepthGuard depthGuard;
 #if defined(__cpp_exceptions)
     try {
@@ -475,7 +475,7 @@ class TaskSetBase {
   // Check pool-level overload: recursive load factor (tight, numThreads*1.5)
   // for pool-recursive callers, global poolLoadFactor_ (loose, numThreads*32)
   // for external callers. Separated from scheduleBulkImpl for CCN reduction.
-  DISPENSO_DETAIL_INLINE bool
+  DISPENSO_INLINE bool
   shouldInlineBulk(ssize_t curWork, ssize_t numPool, float poolRecursiveLoadFactor) const {
     return (detail::PerPoolPerThreadInfo::isPoolRecursive(&pool_) &&
             curWork >
@@ -487,7 +487,7 @@ class TaskSetBase {
   // run most tasks inline once the pool is loaded, and inlining the queueing (and its unwinding for
   // a throw) into them costs that inline path registers and stack spills.
   template <bool kSingleProducer, typename Generator>
-  DISPENSO_DETAIL_NOINLINE void
+  DISPENSO_NOINLINE void
   enqueueBulkChunk(size_t base, size_t n, Generator& gen, moodycamel::ProducerToken* token) {
     // Typed: chunks here are small and their tasks often tiny, so an indirect call per task
     // shows (the ring and placed paths below take the erased maker).
@@ -502,7 +502,7 @@ class TaskSetBase {
 
   // As enqueueBulkChunk, through the pool's placed path.
   template <bool kSingleProducer, typename Generator>
-  DISPENSO_DETAIL_NOINLINE void placeBulkChunk(size_t base, size_t n, Generator& gen) {
+  DISPENSO_NOINLINE void placeBulkChunk(size_t base, size_t n, Generator& gen) {
     const TaskGenCtx<Generator> ctx{this, &gen, base};
     placeBulkErased<kSingleProducer>(n, ErasedTaskGen{&makeErasedTask<Generator>, &ctx});
   }
@@ -537,7 +537,7 @@ class TaskSetBase {
         n, [&](size_t& published) { pool_.template scheduleBulkImpl<true>(n, gen, &published); });
   }
   template <bool kSingleProducer>
-  DISPENSO_DETAIL_NOINLINE void
+  DISPENSO_NOINLINE void
   ringBulkErased(size_t n, ErasedTaskGen gen, moodycamel::ProducerToken* token) {
     publishCounted<kSingleProducer>(
         n, [&](size_t& published) { pool_.scheduleBulkToRings(n, gen, token, &published); });

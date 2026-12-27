@@ -332,8 +332,7 @@ void scheduleLoopTasks(TaskSetT& taskSet, size_t count, Generator&& gen) {
 // For a loop nested in another parallel_for on the same pool: whether it runs inline rather than
 // fanning out (see ParForOptions::nestedFanOut). Out of line, so the common, non-nested path
 // through parallel_for stays small.
-DISPENSO_DETAIL_NOINLINE inline bool
-nestedLoopRunsInline(bool fanOut, uint32_t minItems, uint64_t size) {
+DISPENSO_NOINLINE inline bool nestedLoopRunsInline(bool fanOut, uint32_t minItems, uint64_t size) {
   return !fanOut || size < minItems;
 }
 

@@ -1124,7 +1124,7 @@ class ConcurrentVector {
         std::random_access_iterator_tag{});
   }
 
-  DISPENSO_DETAIL_INLINE detail::cv::BucketInfo bucketAndSubIndexForIndex(size_t index) const {
+  DISPENSO_INLINE detail::cv::BucketInfo bucketAndSubIndexForIndex(size_t index) const {
 #if defined(_MSC_VER) || defined(__aarch64__) || defined(_M_ARM64)
     // Branching fast path — benefits MSVC and ARM where branch prediction handles
     // sequential access patterns well, avoiding log2/division for the common case.
@@ -1146,15 +1146,15 @@ class ConcurrentVector {
   // The bucket holding index, without branches or selects: every index below firstBucketLen_ maps
   // to log2(firstBucketLen_ - 1) + 1 - firstBucketShift_ = 0 (firstBucketLen_ is a power of two of
   // at least 2), and index in [firstBucketLen_ << (b - 1), firstBucketLen_ << b) maps to b.
-  DISPENSO_DETAIL_INLINE size_t bucketOf(size_t index) const {
+  DISPENSO_INLINE size_t bucketOf(size_t index) const {
     return detail::log2(index | (firstBucketLen_ - 1)) + 1 - firstBucketShift_;
   }
   // The index of bucket's first element.
-  DISPENSO_DETAIL_INLINE size_t bucketStart(size_t bucket) const {
+  DISPENSO_INLINE size_t bucketStart(size_t bucket) const {
     return bucket == 0 ? 0 : firstBucketLen_ << (bucket - 1);
   }
 
-  DISPENSO_DETAIL_INLINE detail::cv::BucketInfo bucketAndSubIndex(size_t index) const {
+  DISPENSO_INLINE detail::cv::BucketInfo bucketAndSubIndex(size_t index) const {
     size_t l2idx = detail::log2(index | 1);
     size_t bucket = (l2idx + 1) - firstBucketShift_;
     size_t bucketCapacity = size_t{1} << l2idx;
@@ -1363,7 +1363,7 @@ class ConcurrentVector {
 
   alignas(kCacheLineSize) std::atomic<size_t> size_{0};
 
-  DISPENSO_DETAIL_INLINE T* cachedBuffer(size_t bucket) const {
+  DISPENSO_INLINE T* cachedBuffer(size_t bucket) const {
 #if DISPENSO_DETAIL_HAS_CACHED_PTRS
     return cachedPtrs_[bucket];
 #else
@@ -1376,7 +1376,7 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_DETAIL_INLINE void allocateBuffer(const detail::cv::BucketInfo& binfo) {
+  DISPENSO_INLINE void allocateBuffer(const detail::cv::BucketInfo& binfo) {
 #if DISPENSO_DETAIL_HAS_CACHED_PTRS
     buffers_.allocAsNecessaryWith(binfo, [this](size_t b, T* p) { setCachedPtr(b, p); });
 #else
@@ -1384,7 +1384,7 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_DETAIL_INLINE void allocateBufferRange(
+  DISPENSO_INLINE void allocateBufferRange(
       const detail::cv::BucketInfo& binfo,
       ssize_t rangeLen,
       const detail::cv::BucketInfo& bend) {
@@ -1396,7 +1396,7 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_DETAIL_INLINE void initCachedPtrs() {
+  DISPENSO_INLINE void initCachedPtrs() {
 #if DISPENSO_DETAIL_HAS_CACHED_PTRS
     for (size_t i = 0; i < kMaxBuffers; ++i) {
       cachedPtrs_[i] = nullptr;
@@ -1405,7 +1405,7 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_DETAIL_INLINE void setCachedPtr(size_t bucket, T* ptr) {
+  DISPENSO_INLINE void setCachedPtr(size_t bucket, T* ptr) {
 #if DISPENSO_DETAIL_HAS_CACHED_PTRS
     cachedPtrs_[bucket] = ptr;
     biasedPtrs_[bucket] = reinterpret_cast<uintptr_t>(ptr) - bucketStart(bucket) * sizeof(T);
@@ -1415,7 +1415,7 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_DETAIL_INLINE void clearCachedPtr(size_t bucket) {
+  DISPENSO_INLINE void clearCachedPtr(size_t bucket) {
 #if DISPENSO_DETAIL_HAS_CACHED_PTRS
     cachedPtrs_[bucket] = nullptr;
     biasedPtrs_[bucket] = 0;
@@ -1424,7 +1424,7 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_DETAIL_INLINE void moveCachedPtrsFrom(ConcurrentVector& other) {
+  DISPENSO_INLINE void moveCachedPtrsFrom(ConcurrentVector& other) {
 #if DISPENSO_DETAIL_HAS_CACHED_PTRS
     for (size_t i = 0; i < kMaxBuffers; ++i) {
       cachedPtrs_[i] = other.cachedPtrs_[i];
@@ -1437,7 +1437,7 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_DETAIL_INLINE void swapCachedPtrs(ConcurrentVector& other) {
+  DISPENSO_INLINE void swapCachedPtrs(ConcurrentVector& other) {
 #if DISPENSO_DETAIL_HAS_CACHED_PTRS
     for (size_t i = 0; i < kMaxBuffers; ++i) {
       T* cur = cachedPtrs_[i];

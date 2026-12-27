@@ -802,7 +802,7 @@ class ConcurrentTaskSet : public TaskSetBase {
   // Runs what this thread pushed to the set's deque, newest first. Inline, so the per-task indirect
   // call is made from the module the tasks are compiled in: from inside a shared library each one
   // mispredicted (twice the branch misses of a static build).
-  DISPENSO_DETAIL_INLINE void drainOwn() {
+  DISPENSO_INLINE void drainOwn() {
     detail::PerThreadInfo& info = detail::PerPoolPerThreadInfo::current();
     // A task run from the drain drains nothing more of the same set; the outer loop does.
     if (info.drainingSet == this) {
