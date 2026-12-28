@@ -36,7 +36,7 @@ endif()
 
 project(
   Dispenso
-  VERSION 1.8.0
+  VERSION 2.0.0
   DESCRIPTION "Dispenso is a library for working with sets of parallel tasks"
   LANGUAGES CXX)
 

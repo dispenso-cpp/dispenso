@@ -1,5 +1,25 @@
 2.0.0 (unreleased)
 
+dispenso 2.0 requires C++17 and removes what 1.8 deprecated. It is a cleanup release: upgrading from 1.8 takes at most the source changes listed under Migrating from 1.8, most of them for APIs that 1.8 already deprecated. It adds C++20 coroutines, options for a pool's threads, and a version macro. There is no scheduler or performance work in 2.0; that resumes in 2.1, which may also make `kAdaptive` the default chunking of `parallel_for` (pass `ParForChunking::kStatic` explicitly if your code depends on the static split). Code compiled against 1.x must be rebuilt.
+
+### Migrating from 1.8
+* Build at C++17 or newer. 1.8 is the last release that builds as C++14.
+* `ParForChunking::kAuto` is removed: use `ParForChunking::kAdaptive` (the same value and behaviour).
+* `ThreadPool::setSignalingWake()` is removed: replace `setSignalingWake(enable, 0us)` with `setIdleMode(IdleMode::kSpin)` and drop any other call (the default, `IdleMode::kSleep`, is what it selected). The defines `DISPENSO_WAKEUP_ENABLE` and `DISPENSO_POLL_PERIOD_US` and the constants `kDefaultWakeupEnable` and `kDefaultSleepLenUs` are gone.
+* `ThreadPriority`, `setCurrentThreadPriority()` and `getCurrentThreadPriority()` are removed, with `TimedTaskScheduler`'s constructor and `setPriority()` taking a `ThreadPriority`:
+  * `setCurrentThreadPriority(ThreadPriority::kX)` becomes `setCpuPriority(CpuPriority::kX)`, which returns a `CpuPriorityResult` (explicitly convertible to `bool`) and changes only the calling thread on every platform.
+  * `getCurrentThreadPriority()` becomes `cpuPriority().level`, read from the OS.
+  * `TimedTaskScheduler(ThreadPriority::kNormal)` becomes `TimedTaskScheduler()`, which keeps its slight raise (`CpuPriority::kNormal` is plain normal priority); other levels become `TimedTaskScheduler(CpuPriority::kX)`, and likewise for `setPriority()`.
+  * `ThreadPriority::kRealtime` has no replacement level: use the platform's own API.
+* `parentTaskSet()` is internal: `parentTaskSet()->canceled()` becomes `currentTaskCanceled()` and `parentTaskSet()->cancel()` becomes `cancelCurrentTaskSet()`; for anything else, pass the set to the task. `TaskSetBase` can no longer be constructed directly: use `TaskSet` or `ConcurrentTaskSet`.
+* Copying a `ConcurrentObjectArena` is removed: move or `swap()` the arena, or copy its elements yourself.
+* `OpResult<T>` is now an alias of `std::optional<T>`. Its conversion to `bool` is explicit, so write `r.has_value()` (or `static_cast<bool>(r)`) where a `bool` was initialized from it; `if (r)`, `!r` and `r && x` are unchanged. `value()` on an empty result throws `std::bad_optional_access` instead of being undefined.
+* `ThreadPool(size_t)` is explicit, and the pool load multiplier moves into the new `ThreadPoolOptions`: `ThreadPool(n, m)` becomes `ThreadPool(n, options)` with `options.poolLoadMultiplier = m` (in C++20, `ThreadPool(n, {.poolLoadMultiplier = m})`).
+* `ConcurrentTaskSet::schedule()` no longer takes `skipRecheck` or `poolRecursiveLoadFactor`, `kDefaultPoolRecursiveLoadFactor` is gone, and `ConcurrentTaskSetExecutor` no longer takes a load factor: drop the extra arguments. For hand-written recursive fork-join, `parallel_invoke` applies the same treatment.
+* Internal macros are renamed `DISPENSO_DETAIL_*` (for example `DISPENSO_HAS_CONCEPTS`, `DISPENSO_CACHELINE_ALIGNED`, `DISPENSO_TUNE_*`). They were never configuration: code that used them should stop, or use the new names knowing they may change in any release. `DISPENSO_INLINE` and `DISPENSO_NOINLINE` keep their names and are now documented for use in your own code; `docs/building.md` lists the macros you may set.
+* Build configuration: `DISPENSO_ISOLATION_BYTES` and `DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE` are removed (isolation blocks are 4 KB, and graph nodes keep 4 dependents inline). `DISPENSO_NO_SMALL_BUFFER_ALLOCATOR` is removed: build the library with `DISPENSO_SMALL_BUFFER_SLAB_BYTES=0` for the same effect.
+* A few internals that were reachable from the public headers moved into `detail`: `ChunkedRange::calcChunkSize()` (now `detail::calcChunkSize()`), `tsan_annotations.h` (now `dispenso/detail/tsan_annotations.h`, no longer included by `dispenso.h`) and `namespace dispenso::cv` (now `dispenso::detail::cv`; `ConcurrentVector`'s iterator typedefs are unchanged). None was meant for users.
+
 ### New features
 * C++20 coroutines (`coroutine.h`), contributed by [@ForceDrift](https://github.com/ForceDrift), with thanks for a careful series that went through several rounds of review (#202, #234, #235 and #236, landed as #236):
   * `Task<T>` is a lazy, move-only coroutine task. Its body starts when it is awaited (`co_await std::move(task)`, so each task is awaited once and its frame is freed straight after) or detached with `detach()`.
@@ -14,6 +34,18 @@
   * Each `co_await schedule_on(pool)` hop costs about the same as a `Future` continuation on the pool, 0.54 us.
   * dispenso's coroutines were 1.4x to 3.1x faster than libcoro's in every case measured.
   * `sync_wait()` is the slow part for now: it sleeps at once rather than spinning first, so a single task submitted to the pool and waited for takes 5.4 us against 0.48 us with `Future::get()`.
+
+* `ThreadPoolOptions` (`thread_pool.h`), passed to the new `ThreadPool(n, options)` constructor: a CPU priority for the pool's threads (`cpuPriority`, applied with `setCpuPriority()` as each thread starts), and hooks run on each pool thread when it starts and before it exits (`onThreadStart` and `onThreadStop`, given the thread's index), for example to name threads, pin them or set up per-thread state. The constructor and `resize()` return once every new thread has run its start hook.
+* `DISPENSO_VERSION` (`platform.h`): the version as one number, `MAJOR * 10000 + MINOR * 100 + PATCH`, for `#if` checks.
+* Memory budgets for the small buffer allocator, `DISPENSO_SMALL_BUFFER_SLAB_BYTES` and `DISPENSO_SMALL_BUFFER_THREAD_CACHE_BYTES`, read only by the library build (`docs/building.md`, Memory budgets). The defaults keep 1.x's sizes.
+
+### Bug fixes
+* `Future::then()` no longer leaks when registering the continuation fails, and a canceled `TaskSet` no longer leaks the workers it skips of a non-blocking `parallel_for`.
+* `ThreadPool::schedule(f, ForceQueuingTag())` and the placed schedules roll back only an enqueue that failed. The wake that follows is now `noexcept`, so a caller can no longer see an exception for work that was in fact queued (for `schedule_on`, that would have resumed a coroutine twice).
+
+### Internal
+* dispenso's own over-aligned allocations use C++17 aligned `new`, `std::make_unique`, `std::make_shared` and `std::allocator` in place of hand-written aligned allocation, and C++14 fallbacks are gone (`std::invoke_result`, `if constexpr`). `TimedTask` makes one allocation instead of two.
+* Clang sanitizer builds skip UBSan's object-size check, which made some `parallel_for` tests take over an hour to compile with AddressSanitizer (AddressSanitizer already catches what it looks for).
 
 1.8.0 (December 20, 2026)
 

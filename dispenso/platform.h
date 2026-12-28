@@ -27,8 +27,8 @@
 #include <intrin.h>
 #endif
 
-#define DISPENSO_MAJOR_VERSION 1
-#define DISPENSO_MINOR_VERSION 8
+#define DISPENSO_MAJOR_VERSION 2
+#define DISPENSO_MINOR_VERSION 0
 #define DISPENSO_PATCH_VERSION 0
 
 /**
