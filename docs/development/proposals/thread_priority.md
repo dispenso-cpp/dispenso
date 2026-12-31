@@ -436,8 +436,12 @@ replacement tests them separately:
    `TimedTaskScheduler`'s constructor and `setPriority()` taking it, deprecated. No per-thread cache
    of the last level yet: every call is a system call. `ThreadPool` is unchanged.
 3. 2.0: old functions, `ThreadPriority` and the scheduler's `ThreadPriority` overloads removed.
-   Thread start/stop hooks, native thread ids and the opt-in pool level arrive with a C++17
-   `ThreadPoolOptions` (`std::optional<CpuPriority>`).
+   Thread start/stop hooks and the opt-in pool level arrive with a C++17 `ThreadPoolOptions`
+   (`std::optional<CpuPriority> cpuPriority`, `onThreadStart(size_t index)`,
+   `onThreadStop(size_t index)`; the constructor and `resize()` wait for the start hooks). Not in
+   2.0: `IoPriority` for pools, native thread ids passed to the hooks (a hook runs on its thread and
+   can read its own), the applied level's result (`levelResults()`), `setOptions` on a running
+   pool, and options for the global pool.
 4. Later: `ScopedCpuPriority` and `RealtimeScope`, once native restore and the accepted real-time
    backends are settled. Real-time and I/O work get pool types of their own rather than more
    policy in `ThreadPool` (see the roadmap's core scheduling ideas).

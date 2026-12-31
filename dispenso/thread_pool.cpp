@@ -13,6 +13,7 @@
 #include <dispenso/detail/thread_state.h>
 #include <dispenso/detail/timestamp.h>
 #include <dispenso/detail/ws_job.h>
+#include <dispenso/latch.h>
 #include <dispenso/thread_pool.h>
 
 #include <algorithm>
@@ -117,9 +118,15 @@ inline bool ThreadPool::PerThreadData::running() {
   return running_.load(std::memory_order_acquire);
 }
 
-ThreadPool::ThreadPool(size_t n, size_t poolLoadMultiplier)
-    : poolLoadMultiplier_(poolLoadMultiplier),
-      poolLoadFactor_(static_cast<ssize_t>(getAdjustedThreadCount(n) * poolLoadMultiplier)),
+ThreadPool::ThreadPool(size_t n) : ThreadPool(n, ThreadPoolOptions{}) {}
+
+ThreadPool::ThreadPool(size_t n, ThreadPoolOptions options)
+    : poolLoadMultiplier_(options.poolLoadMultiplier),
+      options_(
+          options.cpuPriority || options.onThreadStart || options.onThreadStop
+              ? new ThreadPoolOptions(std::move(options))
+              : nullptr),
+      poolLoadFactor_(static_cast<ssize_t>(getAdjustedThreadCount(n) * poolLoadMultiplier_)),
       numThreads_(static_cast<ssize_t>(getAdjustedThreadCount(n))),
       fjBlock_(sizeof(ForkJoinState)),
       fj_(new(fjBlock_.data()) ForkJoinState()),
@@ -143,15 +150,20 @@ ThreadPool::ThreadPool(size_t n, size_t poolLoadMultiplier)
   numNotWorking_.store(static_cast<int32_t>(adjustedN), std::memory_order_relaxed);
 
   const std::shared_ptr<const NodeSets> nodeSets = processNodeSets();
+  const std::unique_ptr<Latch> started = makeStartLatch(adjustedN);
+  Latch* const latch = started.get();
   for (size_t i = 0; i < adjustedN; ++i) {
     threads_.emplace_back();
     int32_t ringIdx = static_cast<int32_t>(i);
-    threads_.back().setThread(
-        std::thread([this, &back = threads_.back(), ringIdx, nodeSets, numThreads = adjustedN]() {
+    threads_.back().setThread(std::thread(
+        [this, &back = threads_.back(), ringIdx, nodeSets, numThreads = adjustedN, latch]() {
           bindToNode(*nodeSets, static_cast<size_t>(ringIdx), numThreads);
           readTopologyOnFirstThread(ringIdx);
-          threadLoop(back, ringIdx);
+          threadMain(back, ringIdx, latch);
         }));
+  }
+  if (started) {
+    started->wait();
   }
 
   // Wait for the first thread to finish reading the topology (adaptTopology() blocks until it has),
@@ -252,6 +264,31 @@ void ThreadPool::markIdle(bool& isWorking) {
   if (isWorking) {
     numNotWorking_.fetch_add(1, std::memory_order_relaxed);
     isWorking = false;
+  }
+}
+
+std::unique_ptr<Latch> ThreadPool::makeStartLatch(size_t numThreads) const {
+  if (options_ == nullptr || numThreads == 0) {
+    return nullptr;
+  }
+  return std::make_unique<Latch>(static_cast<uint32_t>(numThreads));
+}
+
+void ThreadPool::threadMain(PerThreadData& data, int32_t ringIndex, Latch* started) {
+  const ThreadPoolOptions* options = options_.get();
+  const size_t index = static_cast<size_t>(ringIndex);
+  if (options != nullptr) {
+    if (options->cpuPriority) {
+      (void)setCpuPriority(*options->cpuPriority);
+    }
+    if (options->onThreadStart) {
+      options->onThreadStart(index);
+    }
+    started->count_down();
+  }
+  threadLoop(data, ringIndex);
+  if (options != nullptr && options->onThreadStop) {
+    options->onThreadStop(index);
   }
 }
 

@@ -315,4 +315,5 @@
  * ### Thread priority
  * setCpuPriority() and setIoPriority() in priority.h change the calling thread's priority, and
  * cpuPriority() reads it back; see priority.h for what each level means on each platform.
+ * For a pool's threads, give the level in ThreadPoolOptions::cpuPriority.
  */

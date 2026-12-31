@@ -63,6 +63,22 @@ Every thread of such a pool then uses a full core all the time, idle or not. Don
 the global pool or for a pool that shares its cores with other work. The mode can be changed at
 any time.
 
+`ThreadPoolOptions` sets up a pool's threads: a CPU priority each thread takes when it starts
+(see `setCpuPriority()` in `priority.h`), and hooks that run on each thread when it starts and
+before it exits, with the thread's index in the pool. Use the hooks for what dispenso does not do
+itself, such as naming threads or registering them with the OS:
+
+```cpp
+dispenso::ThreadPoolOptions options;
+options.cpuPriority = dispenso::CpuPriority::kLow;  // background work
+options.onThreadStart = [](size_t index) { /* e.g. name this thread "loader-<index>" */ };
+dispenso::ThreadPool loaders(4, options);
+```
+
+The constructor (and `resize()`) returns once every thread has run its start hook. The level is
+that of the pool's threads, not of its work: a caller that waits for the pool's work may run some
+of it at its own level.
+
 ### Task Sets
 
 A `TaskSet` groups related tasks and provides a way to wait for their completion:
