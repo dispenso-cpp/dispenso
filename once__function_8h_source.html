@@ -123,10 +123,10 @@ $(function(){initNavTree('once__function_8h_source.html',''); initResizable(true
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="keyword">namespace </span>dispenso {</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#if DISPENSO_HAS_CONCEPTS</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CONCEPTS</span></div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="keyword">concept </span>OnceCallableFunc = std::invocable&lt;F&gt;;</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">#endif </span><span class="comment">// DISPENSO_HAS_CONCEPTS</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">#endif </span><span class="comment">// DISPENSO_DETAIL_HAS_CONCEPTS</span></div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="keyword">namespace </span>detail {</div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> Result&gt;</div>
@@ -141,7 +141,7 @@ $(function(){initNavTree('once__function_8h_source.html',''); initResizable(true
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno"><a class="line" href="classdispenso_1_1_once_function.html#a7bec1f15cb5ca710f21145b37783e052">   63</a></span>  <a class="code hl_function" href="classdispenso_1_1_once_function.html#a7bec1f15cb5ca710f21145b37783e052">OnceFunction</a>() : ops_(detail::emptyOps()) {}</div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>  DISPENSO_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno"><a class="line" href="classdispenso_1_1_once_function.html#a2e0014ed0ddc6a59dadf5c73418cea8d">   74</a></span>  <a class="code hl_class" href="classdispenso_1_1_once_function.html">OnceFunction</a>(F&amp;&amp; f) : ops_(detail::createOnceCallable(std::forward&lt;F&gt;(f), buf_)) {}</div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span> </div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>  <a class="code hl_function" href="classdispenso_1_1_once_function.html#a7bec1f15cb5ca710f21145b37783e052">OnceFunction</a>(<span class="keyword">const</span> <a class="code hl_class" href="classdispenso_1_1_once_function.html">OnceFunction</a>&amp; other) = <span class="keyword">delete</span>;</div>
@@ -176,7 +176,7 @@ $(function(){initNavTree('once__function_8h_source.html',''); initResizable(true
 <div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>  <span class="comment">// Moves are a 64-byte memcpy, except for inline functors that are not trivially copyable, which</span></div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>  <span class="comment">// the operations&#39; relocate entry move-constructs into place.</span></div>
 <div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>  <span class="keywordtype">void</span> moveFrom(<a class="code hl_function" href="classdispenso_1_1_once_function.html#a7bec1f15cb5ca710f21145b37783e052">OnceFunction</a>&amp; other) <span class="keyword">noexcept</span> {</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keywordflow">if</span> (DISPENSO_EXPECT(other.ops_-&gt;relocate == <span class="keyword">nullptr</span>, <span class="keyword">true</span>)) {</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keywordflow">if</span> (DISPENSO_DETAIL_EXPECT(other.ops_-&gt;relocate == <span class="keyword">nullptr</span>, <span class="keyword">true</span>)) {</div>
 <div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>      std::memcpy(<span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span>*<span class="keyword">&gt;</span>(<span class="keyword">this</span>), &amp;other, <span class="keyword">sizeof</span>(<a class="code hl_function" href="classdispenso_1_1_once_function.html#a7bec1f15cb5ca710f21145b37783e052">OnceFunction</a>));</div>
 <div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    } <span class="keywordflow">else</span> {</div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>      ops_ = other.ops_;</div>

@@ -144,8 +144,8 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The CPU priority each pool thread sets for itself (<a class="el" href="priority_8h.html#afaef59f33e49220ab52f4462ad8a9fb3">setCpuPriority()</a>) when it starts, before onThreadStart and before it runs any work. A level the OS refuses leaves the thread at the level it had; the thread still runs. Unset (the default): threads keep the level they are created with, and nothing is called.</p>
-<p>It is the level of the pool's threads, not of the pool's work: a caller that waits, or that schedule() runs a task inline, runs the pool's work at its own level. To learn why a level was refused, leave this unset and call <a class="el" href="priority_8h.html#afaef59f33e49220ab52f4462ad8a9fb3">setCpuPriority()</a> in onThreadStart, which returns the result. </p>
+<p>The CPU priority each pool thread sets for itself (<a class="el" href="priority_8h.html#a3343ec08e9a88b5e55168da1dcaef40e">setCpuPriority()</a>) when it starts, before onThreadStart and before it runs any work. A level the OS refuses leaves the thread at the level it had; the thread still runs. Unset (the default): threads keep the level they are created with, and nothing is called.</p>
+<p>It is the level of the pool's threads, not of the pool's work: a caller that waits, or that schedule() runs a task inline, runs the pool's work at its own level. To learn why a level was refused, leave this unset and call <a class="el" href="priority_8h.html#a3343ec08e9a88b5e55168da1dcaef40e">setCpuPriority()</a> in onThreadStart, which returns the result. </p>
 
 <p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00132">132</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 

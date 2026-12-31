@@ -118,90 +118,90 @@ $(function(){initNavTree('classdispenso_1_1_cpu_set.html',''); initResizable(tru
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ae527886d8ac25687410f4147217a3ed3" id="r_ae527886d8ac25687410f4147217a3ed3"><td class="memItemLeft" align="right" valign="top"><a id="ae527886d8ac25687410f4147217a3ed3" name="ae527886d8ac25687410f4147217a3ed3"></a>
-DISPENSO_DLL_ACCESS&#160;</td><td class="memItemRight" valign="bottom"><b>CpuSet</b> ()</td></tr>
-<tr class="memdesc:ae527886d8ac25687410f4147217a3ed3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs an empty CPU set. <br /></td></tr>
-<tr class="separator:ae527886d8ac25687410f4147217a3ed3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8e0e636af9d77507746e9c828112b73a" id="r_a8e0e636af9d77507746e9c828112b73a"><td class="memItemLeft" align="right" valign="top"><a id="a8e0e636af9d77507746e9c828112b73a" name="a8e0e636af9d77507746e9c828112b73a"></a>
-DISPENSO_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><b>clear</b> ()</td></tr>
-<tr class="memdesc:a8e0e636af9d77507746e9c828112b73a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes all CPUs from the set. <br /></td></tr>
-<tr class="separator:a8e0e636af9d77507746e9c828112b73a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a319a6492af2bf8c553749301b7dc4021" id="r_a319a6492af2bf8c553749301b7dc4021"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a319a6492af2bf8c553749301b7dc4021">add</a> (int32_t hardwareThread)</td></tr>
-<tr class="memdesc:a319a6492af2bf8c553749301b7dc4021"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a single CPU to the set.  <br /></td></tr>
-<tr class="separator:a319a6492af2bf8c553749301b7dc4021"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5e88b75b839ed56077e1543af74986d6" id="r_a5e88b75b839ed56077e1543af74986d6"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e88b75b839ed56077e1543af74986d6">addRange</a> (int32_t start, int32_t end)</td></tr>
-<tr class="memdesc:a5e88b75b839ed56077e1543af74986d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a range of CPUs to the set.  <br /></td></tr>
-<tr class="separator:a5e88b75b839ed56077e1543af74986d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af3c048c8ae95f51e2ff4d33cf5934085" id="r_af3c048c8ae95f51e2ff4d33cf5934085"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3c048c8ae95f51e2ff4d33cf5934085">remove</a> (int32_t hardwareThread)</td></tr>
-<tr class="memdesc:af3c048c8ae95f51e2ff4d33cf5934085"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes a single CPU from the set.  <br /></td></tr>
-<tr class="separator:af3c048c8ae95f51e2ff4d33cf5934085"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae81185e391961c1f47af8dbcca84afbc" id="r_ae81185e391961c1f47af8dbcca84afbc"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae81185e391961c1f47af8dbcca84afbc">removeRange</a> (int32_t start, int32_t end)</td></tr>
-<tr class="memdesc:ae81185e391961c1f47af8dbcca84afbc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes a range of CPUs from the set.  <br /></td></tr>
-<tr class="separator:ae81185e391961c1f47af8dbcca84afbc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a44fc4462dc2224593bd3c1660ea2b637" id="r_a44fc4462dc2224593bd3c1660ea2b637"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a44fc4462dc2224593bd3c1660ea2b637">contains</a> (int32_t hardwareThread) const</td></tr>
-<tr class="memdesc:a44fc4462dc2224593bd3c1660ea2b637"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests whether a CPU is in the set.  <br /></td></tr>
-<tr class="separator:a44fc4462dc2224593bd3c1660ea2b637"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4cd045e0712970648279ff2d7f434ed1" id="r_a4cd045e0712970648279ff2d7f434ed1"><td class="memItemLeft" align="right" valign="top"><a id="a4cd045e0712970648279ff2d7f434ed1" name="a4cd045e0712970648279ff2d7f434ed1"></a>
-DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><b>count</b> () const</td></tr>
-<tr class="memdesc:a4cd045e0712970648279ff2d7f434ed1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of CPUs in the set. <br /></td></tr>
-<tr class="separator:a4cd045e0712970648279ff2d7f434ed1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8e2ee94c76fe9d30dc399bcfe2e2680f" id="r_a8e2ee94c76fe9d30dc399bcfe2e2680f"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e2ee94c76fe9d30dc399bcfe2e2680f">bindCurrentThread</a> () const</td></tr>
-<tr class="memdesc:a8e2ee94c76fe9d30dc399bcfe2e2680f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds the calling thread to the CPUs in this set.  <br /></td></tr>
-<tr class="separator:a8e2ee94c76fe9d30dc399bcfe2e2680f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a04edc58f0549a86f21b8b00d4c0607cc" id="r_a04edc58f0549a86f21b8b00d4c0607cc"><td class="memItemLeft" align="right" valign="top"><a id="a04edc58f0549a86f21b8b00d4c0607cc" name="a04edc58f0549a86f21b8b00d4c0607cc"></a>
+DISPENSO_DETAIL_DLL_ACCESS&#160;</td><td class="memItemRight" valign="bottom"><b>CpuSet</b> ()</td></tr>
+<tr class="memdesc:a04edc58f0549a86f21b8b00d4c0607cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs an empty CPU set. <br /></td></tr>
+<tr class="separator:a04edc58f0549a86f21b8b00d4c0607cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a35d7ddcbc9d7f77ffd12ada7c1ef31fa" id="r_a35d7ddcbc9d7f77ffd12ada7c1ef31fa"><td class="memItemLeft" align="right" valign="top"><a id="a35d7ddcbc9d7f77ffd12ada7c1ef31fa" name="a35d7ddcbc9d7f77ffd12ada7c1ef31fa"></a>
+DISPENSO_DETAIL_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><b>clear</b> ()</td></tr>
+<tr class="memdesc:a35d7ddcbc9d7f77ffd12ada7c1ef31fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes all CPUs from the set. <br /></td></tr>
+<tr class="separator:a35d7ddcbc9d7f77ffd12ada7c1ef31fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abfb5f01f08f5a2767525ca41d6786d2f" id="r_abfb5f01f08f5a2767525ca41d6786d2f"><td class="memItemLeft" align="right" valign="top">DISPENSO_DETAIL_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abfb5f01f08f5a2767525ca41d6786d2f">add</a> (int32_t hardwareThread)</td></tr>
+<tr class="memdesc:abfb5f01f08f5a2767525ca41d6786d2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a single CPU to the set.  <br /></td></tr>
+<tr class="separator:abfb5f01f08f5a2767525ca41d6786d2f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a49bb474f45e727a0ef59cba46a323433" id="r_a49bb474f45e727a0ef59cba46a323433"><td class="memItemLeft" align="right" valign="top">DISPENSO_DETAIL_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49bb474f45e727a0ef59cba46a323433">addRange</a> (int32_t start, int32_t end)</td></tr>
+<tr class="memdesc:a49bb474f45e727a0ef59cba46a323433"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a range of CPUs to the set.  <br /></td></tr>
+<tr class="separator:a49bb474f45e727a0ef59cba46a323433"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a84b4885af104523352fa44730da04361" id="r_a84b4885af104523352fa44730da04361"><td class="memItemLeft" align="right" valign="top">DISPENSO_DETAIL_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84b4885af104523352fa44730da04361">remove</a> (int32_t hardwareThread)</td></tr>
+<tr class="memdesc:a84b4885af104523352fa44730da04361"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes a single CPU from the set.  <br /></td></tr>
+<tr class="separator:a84b4885af104523352fa44730da04361"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab3faa1e5573f28f427c37050efa66d83" id="r_ab3faa1e5573f28f427c37050efa66d83"><td class="memItemLeft" align="right" valign="top">DISPENSO_DETAIL_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3faa1e5573f28f427c37050efa66d83">removeRange</a> (int32_t start, int32_t end)</td></tr>
+<tr class="memdesc:ab3faa1e5573f28f427c37050efa66d83"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes a range of CPUs from the set.  <br /></td></tr>
+<tr class="separator:ab3faa1e5573f28f427c37050efa66d83"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae8ffa6d33435ef0177943190a04656db" id="r_ae8ffa6d33435ef0177943190a04656db"><td class="memItemLeft" align="right" valign="top">DISPENSO_DETAIL_DLL_ACCESS bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8ffa6d33435ef0177943190a04656db">contains</a> (int32_t hardwareThread) const</td></tr>
+<tr class="memdesc:ae8ffa6d33435ef0177943190a04656db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tests whether a CPU is in the set.  <br /></td></tr>
+<tr class="separator:ae8ffa6d33435ef0177943190a04656db"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1a34b7d7833930104c5713ce00aed986" id="r_a1a34b7d7833930104c5713ce00aed986"><td class="memItemLeft" align="right" valign="top"><a id="a1a34b7d7833930104c5713ce00aed986" name="a1a34b7d7833930104c5713ce00aed986"></a>
+DISPENSO_DETAIL_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><b>count</b> () const</td></tr>
+<tr class="memdesc:a1a34b7d7833930104c5713ce00aed986"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of CPUs in the set. <br /></td></tr>
+<tr class="separator:a1a34b7d7833930104c5713ce00aed986"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a01a093f8f1a66aeac042578e96df8969" id="r_a01a093f8f1a66aeac042578e96df8969"><td class="memItemLeft" align="right" valign="top">DISPENSO_DETAIL_DLL_ACCESS bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01a093f8f1a66aeac042578e96df8969">bindCurrentThread</a> () const</td></tr>
+<tr class="memdesc:a01a093f8f1a66aeac042578e96df8969"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds the calling thread to the CPUs in this set.  <br /></td></tr>
+<tr class="separator:a01a093f8f1a66aeac042578e96df8969"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:aa2f598c01a9e637ed014aea5a2ad6183" id="r_aa2f598c01a9e637ed014aea5a2ad6183"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa2f598c01a9e637ed014aea5a2ad6183">totalNumaNodes</a> ()</td></tr>
-<tr class="memdesc:aa2f598c01a9e637ed014aea5a2ad6183"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the total number of NUMA nodes detected.  <br /></td></tr>
-<tr class="separator:aa2f598c01a9e637ed014aea5a2ad6183"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad6a94600b8590b37ad14329cf5e58f5b" id="r_ad6a94600b8590b37ad14329cf5e58f5b"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad6a94600b8590b37ad14329cf5e58f5b">currentHardwareThread</a> ()</td></tr>
-<tr class="memdesc:ad6a94600b8590b37ad14329cf5e58f5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the CPU ID of the calling thread's current core.  <br /></td></tr>
-<tr class="separator:ad6a94600b8590b37ad14329cf5e58f5b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a86a724a2c0caae9b8f70c2043308a503" id="r_a86a724a2c0caae9b8f70c2043308a503"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86a724a2c0caae9b8f70c2043308a503">totalNumaNodes</a> ()</td></tr>
+<tr class="memdesc:a86a724a2c0caae9b8f70c2043308a503"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the total number of NUMA nodes detected.  <br /></td></tr>
+<tr class="separator:a86a724a2c0caae9b8f70c2043308a503"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa60e689f6f0b85e504525b31d010fe21" id="r_aa60e689f6f0b85e504525b31d010fe21"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa60e689f6f0b85e504525b31d010fe21">currentHardwareThread</a> ()</td></tr>
+<tr class="memdesc:aa60e689f6f0b85e504525b31d010fe21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the CPU ID of the calling thread's current core.  <br /></td></tr>
+<tr class="separator:aa60e689f6f0b85e504525b31d010fe21"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a244394310798d6a21c5fb92ec9f6d268" id="r_a244394310798d6a21c5fb92ec9f6d268"><td class="memItemLeft" align="right" valign="top">static int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a244394310798d6a21c5fb92ec9f6d268">currentHardwareThreadApprox</a> ()</td></tr>
 <tr class="memdesc:a244394310798d6a21c5fb92ec9f6d268"><td class="mdescLeft">&#160;</td><td class="mdescRight">Approximate CPU ID for the calling thread, refreshed periodically.  <br /></td></tr>
 <tr class="separator:a244394310798d6a21c5fb92ec9f6d268"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9b78c53de50b492a87e0144932b79b2e" id="r_a9b78c53de50b492a87e0144932b79b2e"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b78c53de50b492a87e0144932b79b2e">cpuQueryIsCheap</a> ()</td></tr>
-<tr class="memdesc:a9b78c53de50b492a87e0144932b79b2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="#ad6a94600b8590b37ad14329cf5e58f5b" title="Returns the CPU ID of the calling thread&#39;s current core.">currentHardwareThread()</a> is cheap enough to call on hot paths.  <br /></td></tr>
-<tr class="separator:a9b78c53de50b492a87e0144932b79b2e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1acb395702fe55b05e91c52e0fb7d2b6" id="r_a1acb395702fe55b05e91c52e0fb7d2b6"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1acb395702fe55b05e91c52e0fb7d2b6">cpuQueryIsCheap</a> ()</td></tr>
+<tr class="memdesc:a1acb395702fe55b05e91c52e0fb7d2b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="#aa60e689f6f0b85e504525b31d010fe21" title="Returns the CPU ID of the calling thread&#39;s current core.">currentHardwareThread()</a> is cheap enough to call on hot paths.  <br /></td></tr>
+<tr class="separator:a1acb395702fe55b05e91c52e0fb7d2b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac5e621ad7fa181c92d08fd2cb1c18e86" id="r_ac5e621ad7fa181c92d08fd2cb1c18e86"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5e621ad7fa181c92d08fd2cb1c18e86">proactiveTryCacheCpuId</a> ()</td></tr>
 <tr class="memdesc:ac5e621ad7fa181c92d08fd2cb1c18e86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Refreshes the cached CPU ID behind <a class="el" href="#a244394310798d6a21c5fb92ec9f6d268" title="Approximate CPU ID for the calling thread, refreshed periodically.">currentHardwareThreadApprox()</a> where querying it is expensive.  <br /></td></tr>
 <tr class="separator:ac5e621ad7fa181c92d08fd2cb1c18e86"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aea59ce8df1c9ac97afe8da74ea1e5361" id="r_aea59ce8df1c9ac97afe8da74ea1e5361"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea59ce8df1c9ac97afe8da74ea1e5361">currentNumaNode</a> ()</td></tr>
-<tr class="memdesc:aea59ce8df1c9ac97afe8da74ea1e5361"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the NUMA node of the calling thread's current CPU.  <br /></td></tr>
-<tr class="separator:aea59ce8df1c9ac97afe8da74ea1e5361"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5fd5bde2751a1050ba6af418e7c5fa60" id="r_a5fd5bde2751a1050ba6af418e7c5fa60"><td class="memItemLeft" align="right" valign="top"><a id="a5fd5bde2751a1050ba6af418e7c5fa60" name="a5fd5bde2751a1050ba6af418e7c5fa60"></a>
-static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><b>numaNodeOf</b> (int32_t cpu)</td></tr>
-<tr class="memdesc:a5fd5bde2751a1050ba6af418e7c5fa60"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the index (into <a class="el" href="#a343ea86ffd84c3a02e7a12463f8eccf9" title="Returns the CPU set for a specific NUMA node.">node()</a>) of the NUMA node containing <code>cpu</code>, or -1. <br /></td></tr>
-<tr class="separator:a5fd5bde2751a1050ba6af418e7c5fa60"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a740b96fcdaf7a61442107e2a06ae686d" id="r_a740b96fcdaf7a61442107e2a06ae686d"><td class="memItemLeft" align="right" valign="top"><a id="a740b96fcdaf7a61442107e2a06ae686d" name="a740b96fcdaf7a61442107e2a06ae686d"></a>
-static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><b>l2GroupOf</b> (int32_t cpu)</td></tr>
-<tr class="memdesc:a740b96fcdaf7a61442107e2a06ae686d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the index into <a class="el" href="#ade36eae189944c6217c41b86f8a2c269" title="Returns the L2 cache sharing groups.">l2CacheGroups()</a> of the group containing <code>cpu</code>, or -1. <br /></td></tr>
-<tr class="separator:a740b96fcdaf7a61442107e2a06ae686d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a51157511d1d34adbe6ca8f9d0cce91c6" id="r_a51157511d1d34adbe6ca8f9d0cce91c6"><td class="memItemLeft" align="right" valign="top"><a id="a51157511d1d34adbe6ca8f9d0cce91c6" name="a51157511d1d34adbe6ca8f9d0cce91c6"></a>
-static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><b>l3GroupOf</b> (int32_t cpu)</td></tr>
-<tr class="memdesc:a51157511d1d34adbe6ca8f9d0cce91c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the index into <a class="el" href="#a2c9a3b23cd6b0dcbb4d18cdf0e21d19f" title="Returns the L3 cache sharing groups.">l3CacheGroups()</a> of the group containing <code>cpu</code>, or -1. <br /></td></tr>
-<tr class="separator:a51157511d1d34adbe6ca8f9d0cce91c6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a343ea86ffd84c3a02e7a12463f8eccf9" id="r_a343ea86ffd84c3a02e7a12463f8eccf9"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS const <a class="el" href="classdispenso_1_1_cpu_set.html">CpuSet</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a343ea86ffd84c3a02e7a12463f8eccf9">node</a> (int32_t numaNode)</td></tr>
-<tr class="memdesc:a343ea86ffd84c3a02e7a12463f8eccf9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the CPU set for a specific NUMA node.  <br /></td></tr>
-<tr class="separator:a343ea86ffd84c3a02e7a12463f8eccf9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac6bcca91da0ff91378cc24fc5d8cdb3a" id="r_ac6bcca91da0ff91378cc24fc5d8cdb3a"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS const <a class="el" href="classdispenso_1_1_cpu_set.html">CpuSet</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6bcca91da0ff91378cc24fc5d8cdb3a">all</a> ()</td></tr>
-<tr class="memdesc:ac6bcca91da0ff91378cc24fc5d8cdb3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a CPU set containing all online CPUs.  <br /></td></tr>
-<tr class="separator:ac6bcca91da0ff91378cc24fc5d8cdb3a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a67bc7ccfb41f52b96d827c2011b875f3" id="r_a67bc7ccfb41f52b96d827c2011b875f3"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67bc7ccfb41f52b96d827c2011b875f3">availableCount</a> ()</td></tr>
-<tr class="memdesc:a67bc7ccfb41f52b96d827c2011b875f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of hardware threads available to this process.  <br /></td></tr>
-<tr class="separator:a67bc7ccfb41f52b96d827c2011b875f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ade36eae189944c6217c41b86f8a2c269" id="r_ade36eae189944c6217c41b86f8a2c269"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ade36eae189944c6217c41b86f8a2c269">l2CacheGroups</a> ()</td></tr>
-<tr class="memdesc:ade36eae189944c6217c41b86f8a2c269"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the L2 cache sharing groups.  <br /></td></tr>
-<tr class="separator:ade36eae189944c6217c41b86f8a2c269"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2c9a3b23cd6b0dcbb4d18cdf0e21d19f" id="r_a2c9a3b23cd6b0dcbb4d18cdf0e21d19f"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c9a3b23cd6b0dcbb4d18cdf0e21d19f">l3CacheGroups</a> ()</td></tr>
-<tr class="memdesc:a2c9a3b23cd6b0dcbb4d18cdf0e21d19f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the L3 cache sharing groups.  <br /></td></tr>
-<tr class="separator:a2c9a3b23cd6b0dcbb4d18cdf0e21d19f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a77a41869d48391a0a47a4211db605d9d" id="r_a77a41869d48391a0a47a4211db605d9d"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77a41869d48391a0a47a4211db605d9d">cacheGroups</a> (int level)</td></tr>
-<tr class="memdesc:a77a41869d48391a0a47a4211db605d9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the sharing groups of the data or unified cache at <code>level</code> (1 to 4).  <br /></td></tr>
-<tr class="separator:a77a41869d48391a0a47a4211db605d9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a910287555785d60395d463320f2d5cf5" id="r_a910287555785d60395d463320f2d5cf5"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DLL_ACCESS std::vector&lt; <a class="el" href="structdispenso_1_1_thread_group.html">ThreadGroup</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a910287555785d60395d463320f2d5cf5">buildThreadGroups</a> (int32_t maxGroupSize=kDefaultMaxGroupSize)</td></tr>
-<tr class="memdesc:a910287555785d60395d463320f2d5cf5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds scheduling thread groups from cache topology.  <br /></td></tr>
-<tr class="separator:a910287555785d60395d463320f2d5cf5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4bd1a448ba8ad5ddd8952ea9960e277c" id="r_a4bd1a448ba8ad5ddd8952ea9960e277c"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4bd1a448ba8ad5ddd8952ea9960e277c">currentNumaNode</a> ()</td></tr>
+<tr class="memdesc:a4bd1a448ba8ad5ddd8952ea9960e277c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the NUMA node of the calling thread's current CPU.  <br /></td></tr>
+<tr class="separator:a4bd1a448ba8ad5ddd8952ea9960e277c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae804bf2a6fc4e061716addabc421df1f" id="r_ae804bf2a6fc4e061716addabc421df1f"><td class="memItemLeft" align="right" valign="top"><a id="ae804bf2a6fc4e061716addabc421df1f" name="ae804bf2a6fc4e061716addabc421df1f"></a>
+static DISPENSO_DETAIL_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><b>numaNodeOf</b> (int32_t cpu)</td></tr>
+<tr class="memdesc:ae804bf2a6fc4e061716addabc421df1f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the index (into <a class="el" href="#acf55fcdb7f88d3492ef2c7c59a720e54" title="Returns the CPU set for a specific NUMA node.">node()</a>) of the NUMA node containing <code>cpu</code>, or -1. <br /></td></tr>
+<tr class="separator:ae804bf2a6fc4e061716addabc421df1f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4b3e72aebaab34fdbd76f724c7fb3019" id="r_a4b3e72aebaab34fdbd76f724c7fb3019"><td class="memItemLeft" align="right" valign="top"><a id="a4b3e72aebaab34fdbd76f724c7fb3019" name="a4b3e72aebaab34fdbd76f724c7fb3019"></a>
+static DISPENSO_DETAIL_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><b>l2GroupOf</b> (int32_t cpu)</td></tr>
+<tr class="memdesc:a4b3e72aebaab34fdbd76f724c7fb3019"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the index into <a class="el" href="#a38dbd77ca0624468f22e26f296064628" title="Returns the L2 cache sharing groups.">l2CacheGroups()</a> of the group containing <code>cpu</code>, or -1. <br /></td></tr>
+<tr class="separator:a4b3e72aebaab34fdbd76f724c7fb3019"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1ffd0d16a371d5d90bac6ed60a0c318a" id="r_a1ffd0d16a371d5d90bac6ed60a0c318a"><td class="memItemLeft" align="right" valign="top"><a id="a1ffd0d16a371d5d90bac6ed60a0c318a" name="a1ffd0d16a371d5d90bac6ed60a0c318a"></a>
+static DISPENSO_DETAIL_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><b>l3GroupOf</b> (int32_t cpu)</td></tr>
+<tr class="memdesc:a1ffd0d16a371d5d90bac6ed60a0c318a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the index into <a class="el" href="#ad415a6f9133c5e94978f014b3a3f8e41" title="Returns the L3 cache sharing groups.">l3CacheGroups()</a> of the group containing <code>cpu</code>, or -1. <br /></td></tr>
+<tr class="separator:a1ffd0d16a371d5d90bac6ed60a0c318a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acf55fcdb7f88d3492ef2c7c59a720e54" id="r_acf55fcdb7f88d3492ef2c7c59a720e54"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS const <a class="el" href="classdispenso_1_1_cpu_set.html">CpuSet</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf55fcdb7f88d3492ef2c7c59a720e54">node</a> (int32_t numaNode)</td></tr>
+<tr class="memdesc:acf55fcdb7f88d3492ef2c7c59a720e54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the CPU set for a specific NUMA node.  <br /></td></tr>
+<tr class="separator:acf55fcdb7f88d3492ef2c7c59a720e54"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7f375f289559dfa5ec20c864bec0b8ff" id="r_a7f375f289559dfa5ec20c864bec0b8ff"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS const <a class="el" href="classdispenso_1_1_cpu_set.html">CpuSet</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f375f289559dfa5ec20c864bec0b8ff">all</a> ()</td></tr>
+<tr class="memdesc:a7f375f289559dfa5ec20c864bec0b8ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a CPU set containing all online CPUs.  <br /></td></tr>
+<tr class="separator:a7f375f289559dfa5ec20c864bec0b8ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1518d45e98dbd1aaf27847ba87685f19" id="r_a1518d45e98dbd1aaf27847ba87685f19"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1518d45e98dbd1aaf27847ba87685f19">availableCount</a> ()</td></tr>
+<tr class="memdesc:a1518d45e98dbd1aaf27847ba87685f19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of hardware threads available to this process.  <br /></td></tr>
+<tr class="separator:a1518d45e98dbd1aaf27847ba87685f19"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a38dbd77ca0624468f22e26f296064628" id="r_a38dbd77ca0624468f22e26f296064628"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38dbd77ca0624468f22e26f296064628">l2CacheGroups</a> ()</td></tr>
+<tr class="memdesc:a38dbd77ca0624468f22e26f296064628"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the L2 cache sharing groups.  <br /></td></tr>
+<tr class="separator:a38dbd77ca0624468f22e26f296064628"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad415a6f9133c5e94978f014b3a3f8e41" id="r_ad415a6f9133c5e94978f014b3a3f8e41"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad415a6f9133c5e94978f014b3a3f8e41">l3CacheGroups</a> ()</td></tr>
+<tr class="memdesc:ad415a6f9133c5e94978f014b3a3f8e41"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the L3 cache sharing groups.  <br /></td></tr>
+<tr class="separator:ad415a6f9133c5e94978f014b3a3f8e41"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acd8184b557489b37d501c3e77a4e5167" id="r_acd8184b557489b37d501c3e77a4e5167"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd8184b557489b37d501c3e77a4e5167">cacheGroups</a> (int level)</td></tr>
+<tr class="memdesc:acd8184b557489b37d501c3e77a4e5167"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the sharing groups of the data or unified cache at <code>level</code> (1 to 4).  <br /></td></tr>
+<tr class="separator:acd8184b557489b37d501c3e77a4e5167"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ace611bda80a21ff3f2db5f86798e3de9" id="r_ace611bda80a21ff3f2db5f86798e3de9"><td class="memItemLeft" align="right" valign="top">static DISPENSO_DETAIL_DLL_ACCESS std::vector&lt; <a class="el" href="structdispenso_1_1_thread_group.html">ThreadGroup</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace611bda80a21ff3f2db5f86798e3de9">buildThreadGroups</a> (int32_t maxGroupSize=kDefaultMaxGroupSize)</td></tr>
+<tr class="memdesc:ace611bda80a21ff3f2db5f86798e3de9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds scheduling thread groups from cache topology.  <br /></td></tr>
+<tr class="separator:ace611bda80a21ff3f2db5f86798e3de9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A set of CPU IDs for affinity manipulation and topology queries. </p>
@@ -211,42 +211,42 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 <li>Topology queries: NUMA node enumeration, cache sharing groups</li>
 </ul>
 <h2>Thread Safety</h2>
-<p><a class="el" href="classdispenso_1_1_cpu_set.html" title="A set of CPU IDs for affinity manipulation and topology queries.">CpuSet</a> instances are NOT thread-safe. Static query methods (<a class="el" href="#aa2f598c01a9e637ed014aea5a2ad6183" title="Returns the total number of NUMA nodes detected.">totalNumaNodes()</a>, <a class="el" href="#a343ea86ffd84c3a02e7a12463f8eccf9" title="Returns the CPU set for a specific NUMA node.">node()</a>, <a class="el" href="#ac6bcca91da0ff91378cc24fc5d8cdb3a" title="Returns a CPU set containing all online CPUs.">all()</a>, etc.) are safe to call from any thread after static initialization.</p>
+<p><a class="el" href="classdispenso_1_1_cpu_set.html" title="A set of CPU IDs for affinity manipulation and topology queries.">CpuSet</a> instances are NOT thread-safe. Static query methods (<a class="el" href="#a86a724a2c0caae9b8f70c2043308a503" title="Returns the total number of NUMA nodes detected.">totalNumaNodes()</a>, <a class="el" href="#acf55fcdb7f88d3492ef2c7c59a720e54" title="Returns the CPU set for a specific NUMA node.">node()</a>, <a class="el" href="#a7f375f289559dfa5ec20c864bec0b8ff" title="Returns a CPU set containing all online CPUs.">all()</a>, etc.) are safe to call from any thread after static initialization.</p>
 <h2>Capacity</h2>
-<p>A <a class="el" href="classdispenso_1_1_cpu_set.html" title="A set of CPU IDs for affinity manipulation and topology queries.">CpuSet</a> represents CPU IDs in [0, 1024): the Linux/FreeBSD backing is a fixed cpu_set_t (CPU_SETSIZE, typically 1024) and the portable Windows/macOS backing is a 1024-bit array. CPU IDs at or beyond that bound are silently ignored by <a class="el" href="#a319a6492af2bf8c553749301b7dc4021" title="Adds a single CPU to the set.">add()</a> / <a class="el" href="#a5e88b75b839ed56077e1543af74986d6" title="Adds a range of CPUs to the set.">addRange()</a> / <a class="el" href="#a44fc4462dc2224593bd3c1660ea2b637" title="Tests whether a CPU is in the set.">contains()</a> (never undefined behavior), so the library degrades gracefully on machines with &gt;= 1024 logical CPUs or sparse IDs that high: such CPUs simply are not bound or grouped. CpuSets are allocated only at startup (topology singletons, per-ThreadGroup masks), so raising the limit later (dynamic cpu_set_t on Linux via CPU_ALLOC, a wider bitset elsewhere) would be cheap; it is tracked in the roadmap rather than done now since no current hardware approaches it.</p>
+<p>A <a class="el" href="classdispenso_1_1_cpu_set.html" title="A set of CPU IDs for affinity manipulation and topology queries.">CpuSet</a> represents CPU IDs in [0, 1024): the Linux/FreeBSD backing is a fixed cpu_set_t (CPU_SETSIZE, typically 1024) and the portable Windows/macOS backing is a 1024-bit array. CPU IDs at or beyond that bound are silently ignored by <a class="el" href="#abfb5f01f08f5a2767525ca41d6786d2f" title="Adds a single CPU to the set.">add()</a> / <a class="el" href="#a49bb474f45e727a0ef59cba46a323433" title="Adds a range of CPUs to the set.">addRange()</a> / <a class="el" href="#ae8ffa6d33435ef0177943190a04656db" title="Tests whether a CPU is in the set.">contains()</a> (never undefined behavior), so the library degrades gracefully on machines with &gt;= 1024 logical CPUs or sparse IDs that high: such CPUs simply are not bound or grouped. CpuSets are allocated only at startup (topology singletons, per-ThreadGroup masks), so raising the limit later (dynamic cpu_set_t on Linux via CPU_ALLOC, a wider bitset elsewhere) would be cheap; it is tracked in the roadmap rather than done now since no current hardware approaches it.</p>
 <h2>Example</h2>
 <div class="fragment"><div class="line"><span class="comment">// Pin current thread to CPUs 0-7</span></div>
 <div class="line"><a class="code hl_class" href="classdispenso_1_1_cpu_set.html">dispenso::CpuSet</a> set;</div>
-<div class="line">set.<a class="code hl_function" href="#a5e88b75b839ed56077e1543af74986d6">addRange</a>(0, 8);</div>
-<div class="line">set.<a class="code hl_function" href="#a8e2ee94c76fe9d30dc399bcfe2e2680f">bindCurrentThread</a>();</div>
+<div class="line">set.<a class="code hl_function" href="#a49bb474f45e727a0ef59cba46a323433">addRange</a>(0, 8);</div>
+<div class="line">set.<a class="code hl_function" href="#a01a093f8f1a66aeac042578e96df8969">bindCurrentThread</a>();</div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// Query NUMA topology</span></div>
-<div class="line"><span class="keywordtype">int</span> nodes = <a class="code hl_function" href="#aa2f598c01a9e637ed014aea5a2ad6183">dispenso::CpuSet::totalNumaNodes</a>();</div>
+<div class="line"><span class="keywordtype">int</span> nodes = <a class="code hl_function" href="#a86a724a2c0caae9b8f70c2043308a503">dispenso::CpuSet::totalNumaNodes</a>();</div>
 <div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; nodes; ++i) {</div>
-<div class="line">    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; nodeSet = <a class="code hl_function" href="#a343ea86ffd84c3a02e7a12463f8eccf9">dispenso::CpuSet::node</a>(i);</div>
+<div class="line">    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; nodeSet = <a class="code hl_function" href="#acf55fcdb7f88d3492ef2c7c59a720e54">dispenso::CpuSet::node</a>(i);</div>
 <div class="line">    <span class="comment">// nodeSet contains CPUs on NUMA node i</span></div>
 <div class="line">}</div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// Query L3 cache groups for thread group assignment</span></div>
-<div class="line"><span class="keyword">auto</span> l3Groups = <a class="code hl_function" href="#a2c9a3b23cd6b0dcbb4d18cdf0e21d19f">dispenso::CpuSet::l3CacheGroups</a>();</div>
+<div class="line"><span class="keyword">auto</span> l3Groups = <a class="code hl_function" href="#ad415a6f9133c5e94978f014b3a3f8e41">dispenso::CpuSet::l3CacheGroups</a>();</div>
 <div class="line"><span class="comment">// Each group contains CPUs sharing an L3 cache (CCD on AMD, tile on Intel)</span></div>
 <div class="ttc" id="aclassdispenso_1_1_cpu_set_html"><div class="ttname"><a href="classdispenso_1_1_cpu_set.html">dispenso::CpuSet</a></div><div class="ttdoc">A set of CPU IDs for affinity manipulation and topology queries.</div><div class="ttdef"><b>Definition</b> <a href="cpu__set_8h_source.html#l00151">cpu_set.h:151</a></div></div>
-<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_a2c9a3b23cd6b0dcbb4d18cdf0e21d19f"><div class="ttname"><a href="#a2c9a3b23cd6b0dcbb4d18cdf0e21d19f">dispenso::CpuSet::l3CacheGroups</a></div><div class="ttdeci">static DISPENSO_DLL_ACCESS const std::vector&lt; CacheGroup &gt; &amp; l3CacheGroups()</div><div class="ttdoc">Returns the L3 cache sharing groups.</div></div>
-<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_a343ea86ffd84c3a02e7a12463f8eccf9"><div class="ttname"><a href="#a343ea86ffd84c3a02e7a12463f8eccf9">dispenso::CpuSet::node</a></div><div class="ttdeci">static DISPENSO_DLL_ACCESS const CpuSet &amp; node(int32_t numaNode)</div><div class="ttdoc">Returns the CPU set for a specific NUMA node.</div></div>
-<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_a5e88b75b839ed56077e1543af74986d6"><div class="ttname"><a href="#a5e88b75b839ed56077e1543af74986d6">dispenso::CpuSet::addRange</a></div><div class="ttdeci">DISPENSO_DLL_ACCESS void addRange(int32_t start, int32_t end)</div><div class="ttdoc">Adds a range of CPUs to the set.</div></div>
-<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_a8e2ee94c76fe9d30dc399bcfe2e2680f"><div class="ttname"><a href="#a8e2ee94c76fe9d30dc399bcfe2e2680f">dispenso::CpuSet::bindCurrentThread</a></div><div class="ttdeci">DISPENSO_DLL_ACCESS bool bindCurrentThread() const</div><div class="ttdoc">Binds the calling thread to the CPUs in this set.</div></div>
-<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_aa2f598c01a9e637ed014aea5a2ad6183"><div class="ttname"><a href="#aa2f598c01a9e637ed014aea5a2ad6183">dispenso::CpuSet::totalNumaNodes</a></div><div class="ttdeci">static DISPENSO_DLL_ACCESS int32_t totalNumaNodes()</div><div class="ttdoc">Returns the total number of NUMA nodes detected.</div></div>
+<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_a01a093f8f1a66aeac042578e96df8969"><div class="ttname"><a href="#a01a093f8f1a66aeac042578e96df8969">dispenso::CpuSet::bindCurrentThread</a></div><div class="ttdeci">DISPENSO_DETAIL_DLL_ACCESS bool bindCurrentThread() const</div><div class="ttdoc">Binds the calling thread to the CPUs in this set.</div></div>
+<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_a49bb474f45e727a0ef59cba46a323433"><div class="ttname"><a href="#a49bb474f45e727a0ef59cba46a323433">dispenso::CpuSet::addRange</a></div><div class="ttdeci">DISPENSO_DETAIL_DLL_ACCESS void addRange(int32_t start, int32_t end)</div><div class="ttdoc">Adds a range of CPUs to the set.</div></div>
+<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_a86a724a2c0caae9b8f70c2043308a503"><div class="ttname"><a href="#a86a724a2c0caae9b8f70c2043308a503">dispenso::CpuSet::totalNumaNodes</a></div><div class="ttdeci">static DISPENSO_DETAIL_DLL_ACCESS int32_t totalNumaNodes()</div><div class="ttdoc">Returns the total number of NUMA nodes detected.</div></div>
+<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_acf55fcdb7f88d3492ef2c7c59a720e54"><div class="ttname"><a href="#acf55fcdb7f88d3492ef2c7c59a720e54">dispenso::CpuSet::node</a></div><div class="ttdeci">static DISPENSO_DETAIL_DLL_ACCESS const CpuSet &amp; node(int32_t numaNode)</div><div class="ttdoc">Returns the CPU set for a specific NUMA node.</div></div>
+<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_ad415a6f9133c5e94978f014b3a3f8e41"><div class="ttname"><a href="#ad415a6f9133c5e94978f014b3a3f8e41">dispenso::CpuSet::l3CacheGroups</a></div><div class="ttdeci">static DISPENSO_DETAIL_DLL_ACCESS const std::vector&lt; CacheGroup &gt; &amp; l3CacheGroups()</div><div class="ttdoc">Returns the L3 cache sharing groups.</div></div>
 </div><!-- fragment --> 
 <p class="definition">Definition at line <a class="el" href="cpu__set_8h_source.html#l00151">151</a> of file <a class="el" href="cpu__set_8h_source.html">cpu_set.h</a>.</p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
-<a id="a319a6492af2bf8c553749301b7dc4021" name="a319a6492af2bf8c553749301b7dc4021"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a319a6492af2bf8c553749301b7dc4021">&#9670;&#160;</a></span>add()</h2>
+<a id="abfb5f01f08f5a2767525ca41d6786d2f" name="abfb5f01f08f5a2767525ca41d6786d2f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abfb5f01f08f5a2767525ca41d6786d2f">&#9670;&#160;</a></span>add()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">DISPENSO_DLL_ACCESS void dispenso::CpuSet::add </td>
+          <td class="memname">DISPENSO_DETAIL_DLL_ACCESS void dispenso::CpuSet::add </td>
           <td>(</td>
           <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>hardwareThread</em></span></td><td>)</td>
           <td></td>
@@ -264,14 +264,14 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="a5e88b75b839ed56077e1543af74986d6" name="a5e88b75b839ed56077e1543af74986d6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5e88b75b839ed56077e1543af74986d6">&#9670;&#160;</a></span>addRange()</h2>
+<a id="a49bb474f45e727a0ef59cba46a323433" name="a49bb474f45e727a0ef59cba46a323433"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49bb474f45e727a0ef59cba46a323433">&#9670;&#160;</a></span>addRange()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">DISPENSO_DLL_ACCESS void dispenso::CpuSet::addRange </td>
+          <td class="memname">DISPENSO_DETAIL_DLL_ACCESS void dispenso::CpuSet::addRange </td>
           <td>(</td>
           <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
         </tr>
@@ -294,8 +294,8 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="ac6bcca91da0ff91378cc24fc5d8cdb3a" name="ac6bcca91da0ff91378cc24fc5d8cdb3a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac6bcca91da0ff91378cc24fc5d8cdb3a">&#9670;&#160;</a></span>all()</h2>
+<a id="a7f375f289559dfa5ec20c864bec0b8ff" name="a7f375f289559dfa5ec20c864bec0b8ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f375f289559dfa5ec20c864bec0b8ff">&#9670;&#160;</a></span>all()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -304,7 +304,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS const <a class="el" href="classdispenso_1_1_cpu_set.html">CpuSet</a> &amp; dispenso::CpuSet::all </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS const <a class="el" href="classdispenso_1_1_cpu_set.html">CpuSet</a> &amp; dispenso::CpuSet::all </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -322,8 +322,8 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="a67bc7ccfb41f52b96d827c2011b875f3" name="a67bc7ccfb41f52b96d827c2011b875f3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a67bc7ccfb41f52b96d827c2011b875f3">&#9670;&#160;</a></span>availableCount()</h2>
+<a id="a1518d45e98dbd1aaf27847ba87685f19" name="a1518d45e98dbd1aaf27847ba87685f19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1518d45e98dbd1aaf27847ba87685f19">&#9670;&#160;</a></span>availableCount()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -332,7 +332,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS int32_t dispenso::CpuSet::availableCount </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS int32_t dispenso::CpuSet::availableCount </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -350,14 +350,14 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="a8e2ee94c76fe9d30dc399bcfe2e2680f" name="a8e2ee94c76fe9d30dc399bcfe2e2680f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8e2ee94c76fe9d30dc399bcfe2e2680f">&#9670;&#160;</a></span>bindCurrentThread()</h2>
+<a id="a01a093f8f1a66aeac042578e96df8969" name="a01a093f8f1a66aeac042578e96df8969"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01a093f8f1a66aeac042578e96df8969">&#9670;&#160;</a></span>bindCurrentThread()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">DISPENSO_DLL_ACCESS bool dispenso::CpuSet::bindCurrentThread </td>
+          <td class="memname">DISPENSO_DETAIL_DLL_ACCESS bool dispenso::CpuSet::bindCurrentThread </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -372,8 +372,8 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="a910287555785d60395d463320f2d5cf5" name="a910287555785d60395d463320f2d5cf5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a910287555785d60395d463320f2d5cf5">&#9670;&#160;</a></span>buildThreadGroups()</h2>
+<a id="ace611bda80a21ff3f2db5f86798e3de9" name="ace611bda80a21ff3f2db5f86798e3de9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace611bda80a21ff3f2db5f86798e3de9">&#9670;&#160;</a></span>buildThreadGroups()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -382,7 +382,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS std::vector&lt; <a class="el" href="structdispenso_1_1_thread_group.html">ThreadGroup</a> &gt; dispenso::CpuSet::buildThreadGroups </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS std::vector&lt; <a class="el" href="structdispenso_1_1_thread_group.html">ThreadGroup</a> &gt; dispenso::CpuSet::buildThreadGroups </td>
           <td>(</td>
           <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>maxGroupSize</em></span><span class="paramdefsep"> = </span><span class="paramdefval">kDefaultMaxGroupSize</span></td><td>)</td>
           <td></td>
@@ -411,19 +411,19 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector of ThreadGroups, sorted by first CPU ID in each group.</dd></dl>
 <h2>Example</h2>
-<div class="fragment"><div class="line"><span class="keyword">auto</span> groups = <a class="code hl_function" href="#a910287555785d60395d463320f2d5cf5">dispenso::CpuSet::buildThreadGroups</a>();</div>
+<div class="fragment"><div class="line"><span class="keyword">auto</span> groups = <a class="code hl_function" href="#ace611bda80a21ff3f2db5f86798e3de9">dispenso::CpuSet::buildThreadGroups</a>();</div>
 <div class="line"><span class="comment">// On a 192-thread dual-socket EPYC (12 CCDs x 16 threads):</span></div>
 <div class="line"><span class="comment">// groups.size() == 12, each with 16 CPUs matching a CCD</span></div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// Custom group size for finer-grained waking:</span></div>
-<div class="line"><span class="keyword">auto</span> smallGroups = <a class="code hl_function" href="#a910287555785d60395d463320f2d5cf5">dispenso::CpuSet::buildThreadGroups</a>(8);</div>
+<div class="line"><span class="keyword">auto</span> smallGroups = <a class="code hl_function" href="#ace611bda80a21ff3f2db5f86798e3de9">dispenso::CpuSet::buildThreadGroups</a>(8);</div>
 <div class="line"><span class="comment">// groups.size() == 24, each with 8 CPUs (4 cores)</span></div>
-<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_a910287555785d60395d463320f2d5cf5"><div class="ttname"><a href="#a910287555785d60395d463320f2d5cf5">dispenso::CpuSet::buildThreadGroups</a></div><div class="ttdeci">static DISPENSO_DLL_ACCESS std::vector&lt; ThreadGroup &gt; buildThreadGroups(int32_t maxGroupSize=kDefaultMaxGroupSize)</div><div class="ttdoc">Builds scheduling thread groups from cache topology.</div></div>
+<div class="ttc" id="aclassdispenso_1_1_cpu_set_html_ace611bda80a21ff3f2db5f86798e3de9"><div class="ttname"><a href="#ace611bda80a21ff3f2db5f86798e3de9">dispenso::CpuSet::buildThreadGroups</a></div><div class="ttdeci">static DISPENSO_DETAIL_DLL_ACCESS std::vector&lt; ThreadGroup &gt; buildThreadGroups(int32_t maxGroupSize=kDefaultMaxGroupSize)</div><div class="ttdoc">Builds scheduling thread groups from cache topology.</div></div>
 </div><!-- fragment --> 
 </div>
 </div>
-<a id="a77a41869d48391a0a47a4211db605d9d" name="a77a41869d48391a0a47a4211db605d9d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a77a41869d48391a0a47a4211db605d9d">&#9670;&#160;</a></span>cacheGroups()</h2>
+<a id="acd8184b557489b37d501c3e77a4e5167" name="acd8184b557489b37d501c3e77a4e5167"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd8184b557489b37d501c3e77a4e5167">&#9670;&#160;</a></span>cacheGroups()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -432,7 +432,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp; dispenso::CpuSet::cacheGroups </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp; dispenso::CpuSet::cacheGroups </td>
           <td>(</td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>level</em></span></td><td>)</td>
           <td></td>
@@ -446,20 +446,20 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 </div><div class="memdoc">
 
 <p>Returns the sharing groups of the data or unified cache at <code>level</code> (1 to 4). </p>
-<p>Each group contains the CPU IDs that share one instance of that cache: for level 1, usually the SMT siblings of a core (or, on POWER, of half a core); for level 4, e.g. an eDRAM cache. <a class="el" href="#ade36eae189944c6217c41b86f8a2c269" title="Returns the L2 cache sharing groups.">l2CacheGroups()</a> and <a class="el" href="#a2c9a3b23cd6b0dcbb4d18cdf0e21d19f" title="Returns the L3 cache sharing groups.">l3CacheGroups()</a> are cacheGroups(2) and cacheGroups(3).</p>
+<p>Each group contains the CPU IDs that share one instance of that cache: for level 1, usually the SMT siblings of a core (or, on POWER, of half a core); for level 4, e.g. an eDRAM cache. <a class="el" href="#a38dbd77ca0624468f22e26f296064628" title="Returns the L2 cache sharing groups.">l2CacheGroups()</a> and <a class="el" href="#ad415a6f9133c5e94978f014b3a3f8e41" title="Returns the L3 cache sharing groups.">l3CacheGroups()</a> are cacheGroups(2) and cacheGroups(3).</p>
 <p>The groups are sorted by their first CPU ID.</p>
 <dl class="section return"><dt>Returns</dt><dd>A reference to the cached vector of groups. Empty for other levels, for a level the machine does not have, or if detection is not supported on the current platform. </dd></dl>
 
 </div>
 </div>
-<a id="a44fc4462dc2224593bd3c1660ea2b637" name="a44fc4462dc2224593bd3c1660ea2b637"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a44fc4462dc2224593bd3c1660ea2b637">&#9670;&#160;</a></span>contains()</h2>
+<a id="ae8ffa6d33435ef0177943190a04656db" name="ae8ffa6d33435ef0177943190a04656db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8ffa6d33435ef0177943190a04656db">&#9670;&#160;</a></span>contains()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">DISPENSO_DLL_ACCESS bool dispenso::CpuSet::contains </td>
+          <td class="memname">DISPENSO_DETAIL_DLL_ACCESS bool dispenso::CpuSet::contains </td>
           <td>(</td>
           <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>hardwareThread</em></span></td><td>)</td>
           <td> const</td>
@@ -478,8 +478,8 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="a9b78c53de50b492a87e0144932b79b2e" name="a9b78c53de50b492a87e0144932b79b2e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9b78c53de50b492a87e0144932b79b2e">&#9670;&#160;</a></span>cpuQueryIsCheap()</h2>
+<a id="a1acb395702fe55b05e91c52e0fb7d2b6" name="a1acb395702fe55b05e91c52e0fb7d2b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1acb395702fe55b05e91c52e0fb7d2b6">&#9670;&#160;</a></span>cpuQueryIsCheap()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -488,7 +488,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS bool dispenso::CpuSet::cpuQueryIsCheap </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS bool dispenso::CpuSet::cpuQueryIsCheap </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -501,13 +501,13 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 </table>
 </div><div class="memdoc">
 
-<p>Whether <a class="el" href="#ad6a94600b8590b37ad14329cf5e58f5b" title="Returns the CPU ID of the calling thread&#39;s current core.">currentHardwareThread()</a> is cheap enough to call on hot paths. </p>
+<p>Whether <a class="el" href="#aa60e689f6f0b85e504525b31d010fe21" title="Returns the CPU ID of the calling thread&#39;s current core.">currentHardwareThread()</a> is cheap enough to call on hot paths. </p>
 <p>True where the query is a plain memory read or close to it: Linux with the C library's rseq registration (the kernel keeps the current CPU in a per-thread area), and macOS. False where it is a syscall or unavailable (e.g. FreeBSD, Linux without rseq), where callers should use the cached <a class="el" href="#a244394310798d6a21c5fb92ec9f6d268" title="Approximate CPU ID for the calling thread, refreshed periodically.">currentHardwareThreadApprox()</a> and refresh it with <a class="el" href="#ac5e621ad7fa181c92d08fd2cb1c18e86" title="Refreshes the cached CPU ID behind currentHardwareThreadApprox() where querying it is expensive.">proactiveTryCacheCpuId()</a>. </p>
 
 </div>
 </div>
-<a id="ad6a94600b8590b37ad14329cf5e58f5b" name="ad6a94600b8590b37ad14329cf5e58f5b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad6a94600b8590b37ad14329cf5e58f5b">&#9670;&#160;</a></span>currentHardwareThread()</h2>
+<a id="aa60e689f6f0b85e504525b31d010fe21" name="aa60e689f6f0b85e504525b31d010fe21"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa60e689f6f0b85e504525b31d010fe21">&#9670;&#160;</a></span>currentHardwareThread()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -516,7 +516,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS int32_t dispenso::CpuSet::currentHardwareThread </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS int32_t dispenso::CpuSet::currentHardwareThread </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -559,7 +559,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 </div><div class="memdoc">
 
 <p>Approximate CPU ID for the calling thread, refreshed periodically. </p>
-<p>Caches the result of <a class="el" href="#ad6a94600b8590b37ad14329cf5e58f5b" title="Returns the CPU ID of the calling thread&#39;s current core.">currentHardwareThread()</a> in a thread-local and re-queries every kRefreshPeriod calls. Designed for hot paths that want locality hints without paying the ~15ns vDSO cost per call: the cached path is a single TLS read + increment + branch (~1-2ns).</p>
+<p>Caches the result of <a class="el" href="#aa60e689f6f0b85e504525b31d010fe21" title="Returns the CPU ID of the calling thread&#39;s current core.">currentHardwareThread()</a> in a thread-local and re-queries every kRefreshPeriod calls. Designed for hot paths that want locality hints without paying the ~15ns vDSO cost per call: the cached path is a single TLS read + increment + branch (~1-2ns).</p>
 <p>Trade-off: between refreshes the returned CPU is stale if the OS has migrated the thread. With kRefreshPeriod=32 and a typical OS time-slice of 1-10ms, staleness is bounded to a small fraction of a slice.</p>
 <dl class="section return"><dt>Returns</dt><dd>A possibly-stale CPU ID, or -1 if the platform doesn't support CPU queries. </dd></dl>
 
@@ -567,8 +567,8 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="aea59ce8df1c9ac97afe8da74ea1e5361" name="aea59ce8df1c9ac97afe8da74ea1e5361"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aea59ce8df1c9ac97afe8da74ea1e5361">&#9670;&#160;</a></span>currentNumaNode()</h2>
+<a id="a4bd1a448ba8ad5ddd8952ea9960e277c" name="a4bd1a448ba8ad5ddd8952ea9960e277c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4bd1a448ba8ad5ddd8952ea9960e277c">&#9670;&#160;</a></span>currentNumaNode()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -577,7 +577,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS int32_t dispenso::CpuSet::currentNumaNode </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS int32_t dispenso::CpuSet::currentNumaNode </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -595,8 +595,8 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="ade36eae189944c6217c41b86f8a2c269" name="ade36eae189944c6217c41b86f8a2c269"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ade36eae189944c6217c41b86f8a2c269">&#9670;&#160;</a></span>l2CacheGroups()</h2>
+<a id="a38dbd77ca0624468f22e26f296064628" name="a38dbd77ca0624468f22e26f296064628"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a38dbd77ca0624468f22e26f296064628">&#9670;&#160;</a></span>l2CacheGroups()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -605,7 +605,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp; dispenso::CpuSet::l2CacheGroups </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp; dispenso::CpuSet::l2CacheGroups </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -625,8 +625,8 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="a2c9a3b23cd6b0dcbb4d18cdf0e21d19f" name="a2c9a3b23cd6b0dcbb4d18cdf0e21d19f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2c9a3b23cd6b0dcbb4d18cdf0e21d19f">&#9670;&#160;</a></span>l3CacheGroups()</h2>
+<a id="ad415a6f9133c5e94978f014b3a3f8e41" name="ad415a6f9133c5e94978f014b3a3f8e41"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad415a6f9133c5e94978f014b3a3f8e41">&#9670;&#160;</a></span>l3CacheGroups()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -635,7 +635,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp; dispenso::CpuSet::l3CacheGroups </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS const std::vector&lt; <a class="el" href="structdispenso_1_1_cache_group.html">CacheGroup</a> &gt; &amp; dispenso::CpuSet::l3CacheGroups </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -655,8 +655,8 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="a343ea86ffd84c3a02e7a12463f8eccf9" name="a343ea86ffd84c3a02e7a12463f8eccf9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a343ea86ffd84c3a02e7a12463f8eccf9">&#9670;&#160;</a></span>node()</h2>
+<a id="acf55fcdb7f88d3492ef2c7c59a720e54" name="acf55fcdb7f88d3492ef2c7c59a720e54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf55fcdb7f88d3492ef2c7c59a720e54">&#9670;&#160;</a></span>node()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -665,7 +665,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS const <a class="el" href="classdispenso_1_1_cpu_set.html">CpuSet</a> &amp; dispenso::CpuSet::node </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS const <a class="el" href="classdispenso_1_1_cpu_set.html">CpuSet</a> &amp; dispenso::CpuSet::node </td>
           <td>(</td>
           <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>numaNode</em></span></td><td>)</td>
           <td></td>
@@ -681,7 +681,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 <p>Returns the CPU set for a specific NUMA node. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">numaNode</td><td>The NUMA node index (0 to <a class="el" href="#aa2f598c01a9e637ed014aea5a2ad6183" title="Returns the total number of NUMA nodes detected.">totalNumaNodes()</a>-1). </td></tr>
+    <tr><td class="paramname">numaNode</td><td>The NUMA node index (0 to <a class="el" href="#a86a724a2c0caae9b8f70c2043308a503" title="Returns the total number of NUMA nodes detected.">totalNumaNodes()</a>-1). </td></tr>
   </table>
   </dd>
 </dl>
@@ -713,20 +713,20 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 </div><div class="memdoc">
 
 <p>Refreshes the cached CPU ID behind <a class="el" href="#a244394310798d6a21c5fb92ec9f6d268" title="Approximate CPU ID for the calling thread, refreshed periodically.">currentHardwareThreadApprox()</a> where querying it is expensive. </p>
-<p>A no-op where <a class="el" href="#a9b78c53de50b492a87e0144932b79b2e" title="Whether currentHardwareThread() is cheap enough to call on hot paths.">cpuQueryIsCheap()</a> is true (there the periodic refresh is already cheap). Meant for natural points where a thread may have moved: after waking from sleep, after a yield, or every so many idle spins. </p>
+<p>A no-op where <a class="el" href="#a1acb395702fe55b05e91c52e0fb7d2b6" title="Whether currentHardwareThread() is cheap enough to call on hot paths.">cpuQueryIsCheap()</a> is true (there the periodic refresh is already cheap). Meant for natural points where a thread may have moved: after waking from sleep, after a yield, or every so many idle spins. </p>
 
 <p class="definition">Definition at line <a class="el" href="cpu__set_8h_source.html#l00278">278</a> of file <a class="el" href="cpu__set_8h_source.html">cpu_set.h</a>.</p>
 
 </div>
 </div>
-<a id="af3c048c8ae95f51e2ff4d33cf5934085" name="af3c048c8ae95f51e2ff4d33cf5934085"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af3c048c8ae95f51e2ff4d33cf5934085">&#9670;&#160;</a></span>remove()</h2>
+<a id="a84b4885af104523352fa44730da04361" name="a84b4885af104523352fa44730da04361"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84b4885af104523352fa44730da04361">&#9670;&#160;</a></span>remove()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">DISPENSO_DLL_ACCESS void dispenso::CpuSet::remove </td>
+          <td class="memname">DISPENSO_DETAIL_DLL_ACCESS void dispenso::CpuSet::remove </td>
           <td>(</td>
           <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>hardwareThread</em></span></td><td>)</td>
           <td></td>
@@ -744,14 +744,14 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="ae81185e391961c1f47af8dbcca84afbc" name="ae81185e391961c1f47af8dbcca84afbc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae81185e391961c1f47af8dbcca84afbc">&#9670;&#160;</a></span>removeRange()</h2>
+<a id="ab3faa1e5573f28f427c37050efa66d83" name="ab3faa1e5573f28f427c37050efa66d83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3faa1e5573f28f427c37050efa66d83">&#9670;&#160;</a></span>removeRange()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">DISPENSO_DLL_ACCESS void dispenso::CpuSet::removeRange </td>
+          <td class="memname">DISPENSO_DETAIL_DLL_ACCESS void dispenso::CpuSet::removeRange </td>
           <td>(</td>
           <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
         </tr>
@@ -774,8 +774,8 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
 
 </div>
 </div>
-<a id="aa2f598c01a9e637ed014aea5a2ad6183" name="aa2f598c01a9e637ed014aea5a2ad6183"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa2f598c01a9e637ed014aea5a2ad6183">&#9670;&#160;</a></span>totalNumaNodes()</h2>
+<a id="a86a724a2c0caae9b8f70c2043308a503" name="a86a724a2c0caae9b8f70c2043308a503"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a86a724a2c0caae9b8f70c2043308a503">&#9670;&#160;</a></span>totalNumaNodes()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -784,7 +784,7 @@ static DISPENSO_DLL_ACCESS int32_t&#160;</td><td class="memItemRight" valign="bo
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">static DISPENSO_DLL_ACCESS int32_t dispenso::CpuSet::totalNumaNodes </td>
+          <td class="memname">static DISPENSO_DETAIL_DLL_ACCESS int32_t dispenso::CpuSet::totalNumaNodes </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>

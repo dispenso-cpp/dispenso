@@ -129,14 +129,14 @@ $(function(){initNavTree('chase__lev__deque_8h_source.html',''); initResizable(t
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="keyword">namespace </span>dispenso {</div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keywordtype">size_t</span> Capacity = 32&gt;</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="preprocessor">#if DISPENSO_HAS_CONCEPTS</span></div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CONCEPTS</span></div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  <span class="keyword">requires</span> std::is_trivially_copyable_v&lt;T&gt;</div>
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="preprocessor">#endif</span></div>
 <div class="foldopen" id="foldopen00102" data-start="{" data-end="};">
 <div class="line"><a id="l00102" name="l00102"></a><span class="lineno"><a class="line" href="classdispenso_1_1_chase_lev_deque.html">  102</a></span><span class="keyword">class </span><a class="code hl_class" href="classdispenso_1_1_chase_lev_deque.html">ChaseLevDeque</a> {</div>
 <div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  <span class="keyword">static_assert</span>(Capacity &gt;= 1, <span class="stringliteral">&quot;ChaseLevDeque capacity must be at least 1&quot;</span>);</div>
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>  <span class="keyword">static_assert</span>((Capacity &amp; (Capacity - 1)) == 0, <span class="stringliteral">&quot;ChaseLevDeque capacity must be a power of two&quot;</span>);</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="preprocessor">#if !DISPENSO_HAS_CONCEPTS</span></div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="preprocessor">#if !DISPENSO_DETAIL_HAS_CONCEPTS</span></div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>  <span class="keyword">static_assert</span>(</div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>      std::is_trivially_copyable&lt;T&gt;::value,</div>
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>      <span class="stringliteral">&quot;ChaseLevDeque requires a trivially copyable element type. &quot;</span></div>
@@ -347,7 +347,7 @@ $(function(){initNavTree('chase__lev__deque_8h_source.html',''); initResizable(t
 <div class="ttc" id="aclassdispenso_1_1_chase_lev_deque_html_acf3e56a5d9a663b899be477f7defb4a3"><div class="ttname"><a href="classdispenso_1_1_chase_lev_deque.html#acf3e56a5d9a663b899be477f7defb4a3">dispenso::ChaseLevDeque::size</a></div><div class="ttdeci">size_type size() const</div><div class="ttdoc">Returns the apparent number of elements in the deque.</div><div class="ttdef"><b>Definition</b> <a href="#l00279">chase_lev_deque.h:279</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_chase_lev_deque_html_afa74f001484803bfde8561d8cf3a6fc5"><div class="ttname"><a href="classdispenso_1_1_chase_lev_deque.html#afa74f001484803bfde8561d8cf3a6fc5">dispenso::ChaseLevDeque::try_push</a></div><div class="ttdeci">bool try_push(const T &amp;item)</div><div class="ttdoc">Pushes an element onto the bottom of the deque (owner-only).</div><div class="ttdef"><b>Definition</b> <a href="#l00159">chase_lev_deque.h:159</a></div></div>
 <div class="ttc" id="aplatform_8h_html"><div class="ttname"><a href="platform_8h.html">platform.h</a></div></div>
-<div class="ttc" id="aplatform_8h_html_ae54d1f01822e49385f244d7c5b59df31"><div class="ttname"><a href="platform_8h.html#ae54d1f01822e49385f244d7c5b59df31">dispenso::kDestructiveInterferenceSize</a></div><div class="ttdeci">constexpr size_t kDestructiveInterferenceSize</div><div class="ttdoc">The minimum distance (and alignment) between data written by different threads that keeps them from s...</div><div class="ttdef"><b>Definition</b> <a href="platform_8h_source.html#l00194">platform.h:194</a></div></div>
+<div class="ttc" id="aplatform_8h_html_ae54d1f01822e49385f244d7c5b59df31"><div class="ttname"><a href="platform_8h.html#ae54d1f01822e49385f244d7c5b59df31">dispenso::kDestructiveInterferenceSize</a></div><div class="ttdeci">constexpr size_t kDestructiveInterferenceSize</div><div class="ttdoc">The minimum distance (and alignment) between data written by different threads that keeps them from s...</div><div class="ttdef"><b>Definition</b> <a href="platform_8h_source.html#l00203">platform.h:203</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->

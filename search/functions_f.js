@@ -2,12 +2,12 @@ var searchData=
 [
   ['task_0',['Task',['../classdispenso_1_1_task.html#a9a80eb5ae2e4ddd345e0ce678cc7e788',1,'dispenso::Task']]],
   ['taskset_1',['TaskSet',['../classdispenso_1_1_task_set.html#acf2fa200d57c597d9df06f95825d0f08',1,'dispenso::TaskSet::TaskSet(ThreadPool &amp;p, ParentCascadeCancel registerForParentCancel, ssize_t stealingLoadMultiplier=kDefaultStealingMultiplier)'],['../classdispenso_1_1_task_set.html#ae2d95692c1fddea054ae0922ece6fb19',1,'dispenso::TaskSet::TaskSet(ThreadPool &amp;p)'],['../classdispenso_1_1_task_set.html#a1934b529a710107bb0c5f030fe261199',1,'dispenso::TaskSet::TaskSet(ThreadPool &amp;p, ssize_t stealingLoadMultiplier)']]],
-  ['threadid_2',['threadId',['../thread__id_8h.html#a56e5109c9414c72fbb1b1b6eb042e0d1',1,'dispenso']]],
-  ['threadpool_3',['ThreadPool',['../classdispenso_1_1_thread_pool.html#a21da860eb6b994800d0814c27dd8f10c',1,'dispenso::ThreadPool::ThreadPool(size_t n)'],['../classdispenso_1_1_thread_pool.html#aba0ebd6ef42b0801e9275fb8b4f8c95b',1,'dispenso::ThreadPool::ThreadPool(size_t n, ThreadPoolOptions options)']]],
+  ['threadid_2',['threadId',['../thread__id_8h.html#a284b3a605bffa9471a327f0a4e800be1',1,'dispenso']]],
+  ['threadpool_3',['ThreadPool',['../classdispenso_1_1_thread_pool.html#a68a13bca95d279a922c971ae2fe854e1',1,'dispenso::ThreadPool::ThreadPool(size_t n)'],['../classdispenso_1_1_thread_pool.html#a6644020fe4e59e4d281462a2d2ef667c',1,'dispenso::ThreadPool::ThreadPool(size_t n, ThreadPoolOptions options)']]],
   ['timedtask_4',['TimedTask',['../classdispenso_1_1_timed_task.html#a5dbcec6915db0ff2080c49022c08ceda',1,'dispenso::TimedTask']]],
-  ['timedtaskscheduler_5',['TimedTaskScheduler',['../classdispenso_1_1_timed_task_scheduler.html#afdc128e3b66ce8233c330198a8c0f911',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler()'],['../classdispenso_1_1_timed_task_scheduler.html#a7db5cb7a5e7b0c8816c4673df56b50ed',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler(CpuPriority priority)']]],
+  ['timedtaskscheduler_5',['TimedTaskScheduler',['../classdispenso_1_1_timed_task_scheduler.html#a96f47d8698f27ce1b0b261ac3f5ee54c',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler()'],['../classdispenso_1_1_timed_task_scheduler.html#aea7402b3d4cf05232b58d465224bc71e',1,'dispenso::TimedTaskScheduler::TimedTaskScheduler(CpuPriority priority)']]],
   ['totalchunkcapacity_6',['totalChunkCapacity',['../classdispenso_1_1_pool_allocator_t.html#a811782e39e4b441b960bc35757af59c1',1,'dispenso::PoolAllocatorT']]],
-  ['totalnumanodes_7',['totalNumaNodes',['../classdispenso_1_1_cpu_set.html#aa2f598c01a9e637ed014aea5a2ad6183',1,'dispenso::CpuSet']]],
+  ['totalnumanodes_7',['totalNumaNodes',['../classdispenso_1_1_cpu_set.html#a86a724a2c0caae9b8f70c2043308a503',1,'dispenso::CpuSet']]],
   ['try_5femplace_8',['try_emplace',['../classdispenso_1_1_mpmc_ring_buffer.html#a175b1bd11b6707ad5ff8fedb693b6192',1,'dispenso::MpmcRingBuffer::try_emplace()'],['../classdispenso_1_1_s_p_s_c_ring_buffer.html#aa66db857adebaa5dd9a9461e7515b3cd',1,'dispenso::SPSCRingBuffer::try_emplace()']]],
   ['try_5flock_9',['try_lock',['../classdispenso_1_1_distributed_r_w_lock.html#a4da76a23305e6ec33d1929d779e811eb',1,'dispenso::DistributedRWLock']]],
   ['try_5flock_5fshared_10',['try_lock_shared',['../classdispenso_1_1_distributed_r_w_lock.html#a0d1faa2c4817e827c7d3c1c59d1a812c',1,'dispenso::DistributedRWLock']]],
@@ -20,5 +20,5 @@ var searchData=
   ['try_5fsteal_5finto_17',['try_steal_into',['../classdispenso_1_1_chase_lev_deque.html#a3889243c36977f9f6c78384857448195',1,'dispenso::ChaseLevDeque']]],
   ['try_5fwait_18',['try_wait',['../classdispenso_1_1_latch.html#abe26b747c7ddb5620585faad089b2d3f',1,'dispenso::Latch']]],
   ['tryemplaceupdate_19',['tryEmplaceUpdate',['../classdispenso_1_1_async_request.html#a4fc2ef79cd8d2efd6cbab96b0ca8ef1d',1,'dispenso::AsyncRequest']]],
-  ['trywait_20',['tryWait',['../classdispenso_1_1_task_set.html#aa616383111fae3c385840bfc677e7ffa',1,'dispenso::TaskSet::tryWait()'],['../classdispenso_1_1_concurrent_task_set.html#affdda0f9e4d3108ccacece7d26860753',1,'dispenso::ConcurrentTaskSet::tryWait()']]]
+  ['trywait_20',['tryWait',['../classdispenso_1_1_task_set.html#ab17f1ed4de3e2631cd0e30d5d3ee9a51',1,'dispenso::TaskSet::tryWait()'],['../classdispenso_1_1_concurrent_task_set.html#a710bac06cf6a5822c4cc364ab717afa0',1,'dispenso::ConcurrentTaskSet::tryWait()']]]
 ];

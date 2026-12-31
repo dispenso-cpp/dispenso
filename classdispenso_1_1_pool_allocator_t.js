@@ -1,7 +1,7 @@
 var classdispenso_1_1_pool_allocator_t =
 [
-    [ "PoolAllocatorT", "classdispenso_1_1_pool_allocator_t.html#aca4e28eddba3aac2339563d8ab1624b7", null ],
-    [ "~PoolAllocatorT", "classdispenso_1_1_pool_allocator_t.html#a398ebb8db23ef7dea42fc779ded87cd9", null ],
-    [ "clear", "classdispenso_1_1_pool_allocator_t.html#ac933f368108448400731469a2c921f02", null ],
+    [ "PoolAllocatorT", "classdispenso_1_1_pool_allocator_t.html#a7f404061a42e7ab9f6f0f894a61bd86c", null ],
+    [ "~PoolAllocatorT", "classdispenso_1_1_pool_allocator_t.html#aca9c8f0b690ee3a487aa6c9f815a7db3", null ],
+    [ "clear", "classdispenso_1_1_pool_allocator_t.html#af2f106c75a20aa8a1e80940fc47de545", null ],
     [ "totalChunkCapacity", "classdispenso_1_1_pool_allocator_t.html#a811782e39e4b441b960bc35757af59c1", null ]
 ];

@@ -20,7 +20,7 @@ var priority_8h =
       [ "kRealtimePolicy", "priority_8h.html#aec770175ea2759cd0cd460ac158bfb05a357bafb37f0c1684342042246c1839a3", null ],
       [ "kFailed", "priority_8h.html#aec770175ea2759cd0cd460ac158bfb05ab62fa3c9492b6dae76c23d6dfa466611", null ]
     ] ],
-    [ "cpuPriority", "priority_8h.html#a43484815a61996126df21628bf140311", null ],
-    [ "setCpuPriority", "priority_8h.html#afaef59f33e49220ab52f4462ad8a9fb3", null ],
-    [ "setIoPriority", "priority_8h.html#a2d9f4fb0762e3ef50a4a0be4c576842b", null ]
+    [ "cpuPriority", "priority_8h.html#a11b6d2412d4b2420b200e27c6e54878e", null ],
+    [ "setCpuPriority", "priority_8h.html#a3343ec08e9a88b5e55168da1dcaef40e", null ],
+    [ "setIoPriority", "priority_8h.html#a60725aef0f5ac106a2af1f8798a02d27", null ]
 ];

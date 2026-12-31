@@ -331,7 +331,7 @@ $(function(){initNavTree('future_8h_source.html',''); initResizable(true); });
 <div class="line"><a id="l00376" name="l00376"></a><span class="lineno"><a class="line" href="classdispenso_1_1_future_3_01void_01_4.html#a8227256748e0deb461e4ffecbef65cdb">  376</a></span>  <a class="code hl_function" href="classdispenso_1_1_future_3_01void_01_4.html#a8227256748e0deb461e4ffecbef65cdb">Future</a>(<span class="keyword">const</span> <a class="code hl_class" href="classdispenso_1_1_future.html">Future</a>&amp; f) noexcept : Base(f) {}</div>
 <div class="line"><a id="l00378" name="l00378"></a><span class="lineno"><a class="line" href="classdispenso_1_1_future_3_01void_01_4.html#a3a12285a44643ec286761bb2774ea4b0">  378</a></span>  <a class="code hl_function" href="classdispenso_1_1_future_3_01void_01_4.html#a3a12285a44643ec286761bb2774ea4b0">Future</a>(<span class="keyword">const</span> Base&amp; f) noexcept : Base(f) {}</div>
 <div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F, <span class="keyword">typename</span> Schedulable&gt;</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>  DISPENSO_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
 <div class="foldopen" id="foldopen00383" data-start="{" data-end="}">
 <div class="line"><a id="l00383" name="l00383"></a><span class="lineno"><a class="line" href="classdispenso_1_1_future_3_01void_01_4.html#a9fa9938ce9ca8b422a2bf091abd11856">  383</a></span>  <a class="code hl_class" href="classdispenso_1_1_future.html">Future</a>(</div>
 <div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>      F&amp;&amp; f,</div>
@@ -404,7 +404,7 @@ $(function(){initNavTree('future_8h_source.html',''); initResizable(true); });
 <div class="foldopen" id="foldopen00460" data-start="{" data-end="}">
 <div class="line"><a id="l00460" name="l00460"></a><span class="lineno"><a class="line" href="future_8h.html#a1e26a81b8ac83022faf9be5fa9116944">  460</a></span><span class="keyword">inline</span> <a class="code hl_class" href="classdispenso_1_1_future.html">Future</a>&lt;detail::ResultOf&lt;F, Args...&gt;&gt; <a class="code hl_function" href="future_8h.html#a1e26a81b8ac83022faf9be5fa9116944">async</a>(std::launch policy, F&amp;&amp; f, Args&amp;&amp;... args) {</div>
 <div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span>  <span class="keywordflow">return</span> <a class="code hl_class" href="classdispenso_1_1_future.html">Future</a>&lt;detail::ResultOf&lt;F, Args...&gt;&gt;(</div>
-<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>      std::bind(std::forward&lt;F&gt;(f), std::forward&lt;Args&gt;(args)...), <a class="code hl_function" href="thread__pool_8h.html#a482a36a8ab5d9a9c8667474bf0ec92d8">globalThreadPool</a>(), policy);</div>
+<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>      std::bind(std::forward&lt;F&gt;(f), std::forward&lt;Args&gt;(args)...), <a class="code hl_function" href="thread__pool_8h.html#ae739e559fb0a2fcd95e0082119d7e7b0">globalThreadPool</a>(), policy);</div>
 <div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>}</div>
 </div>
 <div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span> </div>
@@ -588,7 +588,7 @@ $(function(){initNavTree('future_8h_source.html',''); initResizable(true); });
 <div class="ttc" id="afuture_8h_html_a8421f24280762e7f0fc576158306ebac"><div class="ttname"><a href="future_8h.html#a8421f24280762e7f0fc576158306ebac">dispenso::kNotAsync</a></div><div class="ttdeci">constexpr std::launch kNotAsync</div><div class="ttdef"><b>Definition</b> <a href="#l00038">future.h:38</a></div></div>
 <div class="ttc" id="afuture_8h_html_a945a27b88a64b1cf58ee4f7ef62f5e31"><div class="ttname"><a href="future_8h.html#a945a27b88a64b1cf58ee4f7ef62f5e31">dispenso::kNotDeferred</a></div><div class="ttdeci">constexpr std::launch kNotDeferred</div><div class="ttdef"><b>Definition</b> <a href="#l00044">future.h:44</a></div></div>
 <div class="ttc" id="aschedulable_8h_html"><div class="ttname"><a href="schedulable_8h.html">schedulable.h</a></div></div>
-<div class="ttc" id="athread__pool_8h_html_a482a36a8ab5d9a9c8667474bf0ec92d8"><div class="ttname"><a href="thread__pool_8h.html#a482a36a8ab5d9a9c8667474bf0ec92d8">dispenso::globalThreadPool</a></div><div class="ttdeci">DISPENSO_DLL_ACCESS ThreadPool &amp; globalThreadPool()</div></div>
+<div class="ttc" id="athread__pool_8h_html_ae739e559fb0a2fcd95e0082119d7e7b0"><div class="ttname"><a href="thread__pool_8h.html#ae739e559fb0a2fcd95e0082119d7e7b0">dispenso::globalThreadPool</a></div><div class="ttdeci">DISPENSO_DETAIL_DLL_ACCESS ThreadPool &amp; globalThreadPool()</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->

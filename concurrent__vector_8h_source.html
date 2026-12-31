@@ -134,11 +134,11 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="comment">// Disabled on ARM where cache-line writes on every growth operation cause store buffer</span></div>
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="comment">// pressure that exceeds the read-path benefit (acquire loads are effectively free for</span></div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="comment">// sequential access patterns on ARM).</span></div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="preprocessor">#if !defined(DISPENSO_HAS_CACHED_PTRS)</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="preprocessor">#if !defined(DISPENSO_DETAIL_HAS_CACHED_PTRS)</span></div>
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">#if !defined(__aarch64__) &amp;&amp; !defined(_M_ARM64)</span></div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="preprocessor">#define DISPENSO_HAS_CACHED_PTRS 1</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="preprocessor">#define DISPENSO_DETAIL_HAS_CACHED_PTRS 1</span></div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="preprocessor">#define DISPENSO_HAS_CACHED_PTRS 0</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="preprocessor">#define DISPENSO_DETAIL_HAS_CACHED_PTRS 0</span></div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> </div>
@@ -402,7 +402,7 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="foldopen" id="foldopen00456" data-start="{" data-end="}">
 <div class="line"><a id="l00456" name="l00456"></a><span class="lineno"><a class="line" href="classdispenso_1_1_concurrent_vector.html#ae3f8595a52183e3a145cf8f4213250b1">  456</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classdispenso_1_1_concurrent_vector.html#ae3f8595a52183e3a145cf8f4213250b1">clear</a>() {</div>
 <div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span><span class="preprocessor">#if defined(__cpp_exceptions)</span></div>
-<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>    <span class="keywordflow">if</span> (DISPENSO_EXPECT(gaps_.load(std::memory_order_relaxed) != <span class="keyword">nullptr</span>, <span class="keyword">false</span>)) {</div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>    <span class="keywordflow">if</span> (DISPENSO_DETAIL_EXPECT(gaps_.load(std::memory_order_relaxed) != <span class="keyword">nullptr</span>, <span class="keyword">false</span>)) {</div>
 <div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>      clearWithGaps();</div>
 <div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>      <span class="keywordflow">return</span>;</div>
 <div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span>    }</div>
@@ -657,7 +657,7 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 </div>
 <div class="line"><a id="l00783" name="l00783"></a><span class="lineno">  783</span> </div>
 <div class="line"><a id="l00792" name="l00792"></a><span class="lineno">  792</span>  <span class="keyword">const</span> T&amp; operator[](size_type index)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00793" name="l00793"></a><span class="lineno">  793</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l00793" name="l00793"></a><span class="lineno">  793</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l00794" name="l00794"></a><span class="lineno">  794</span>    <span class="keywordflow">return</span> *<span class="keyword">reinterpret_cast&lt;</span>T*<span class="keyword">&gt;</span>(biasedPtrs_[bucketOf(index)] + index * <span class="keyword">sizeof</span>(T));</div>
 <div class="line"><a id="l00795" name="l00795"></a><span class="lineno">  795</span><span class="preprocessor">#else</span></div>
 <div class="line"><a id="l00796" name="l00796"></a><span class="lineno">  796</span>    <span class="keyword">auto</span> binfo = bucketAndSubIndexForIndex(index);</div>
@@ -667,7 +667,7 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l00800" name="l00800"></a><span class="lineno">  800</span>  }</div>
 <div class="line"><a id="l00801" name="l00801"></a><span class="lineno">  801</span> </div>
 <div class="line"><a id="l00810" name="l00810"></a><span class="lineno">  810</span>  T&amp; operator[](size_type index) {</div>
-<div class="line"><a id="l00811" name="l00811"></a><span class="lineno">  811</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l00811" name="l00811"></a><span class="lineno">  811</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l00812" name="l00812"></a><span class="lineno">  812</span>    <span class="keywordflow">return</span> *<span class="keyword">reinterpret_cast&lt;</span>T*<span class="keyword">&gt;</span>(biasedPtrs_[bucketOf(index)] + index * <span class="keyword">sizeof</span>(T));</div>
 <div class="line"><a id="l00813" name="l00813"></a><span class="lineno">  813</span><span class="preprocessor">#else</span></div>
 <div class="line"><a id="l00814" name="l00814"></a><span class="lineno">  814</span>    <span class="keyword">auto</span> binfo = bucketAndSubIndexForIndex(index);</div>
@@ -890,7 +890,7 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l01123" name="l01123"></a><span class="lineno"> 1123</span>        std::random_access_iterator_tag{});</div>
 <div class="line"><a id="l01124" name="l01124"></a><span class="lineno"> 1124</span>  }</div>
 <div class="line"><a id="l01125" name="l01125"></a><span class="lineno"> 1125</span> </div>
-<div class="line"><a id="l01126" name="l01126"></a><span class="lineno"> 1126</span>  DISPENSO_INLINE cv::BucketInfo bucketAndSubIndexForIndex(<span class="keywordtype">size_t</span> index)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01126" name="l01126"></a><span class="lineno"> 1126</span>  DISPENSO_DETAIL_INLINE cv::BucketInfo bucketAndSubIndexForIndex(<span class="keywordtype">size_t</span> index)<span class="keyword"> const </span>{</div>
 <div class="line"><a id="l01127" name="l01127"></a><span class="lineno"> 1127</span><span class="preprocessor">#if defined(_MSC_VER) || defined(__aarch64__) || defined(_M_ARM64)</span></div>
 <div class="line"><a id="l01128" name="l01128"></a><span class="lineno"> 1128</span>    <span class="comment">// Branching fast path — benefits MSVC and ARM where branch prediction handles</span></div>
 <div class="line"><a id="l01129" name="l01129"></a><span class="lineno"> 1129</span>    <span class="comment">// sequential access patterns well, avoiding log2/division for the common case.</span></div>
@@ -912,15 +912,15 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l01145" name="l01145"></a><span class="lineno"> 1145</span>  <span class="comment">// The bucket holding index, without branches or selects: every index below firstBucketLen_ maps</span></div>
 <div class="line"><a id="l01146" name="l01146"></a><span class="lineno"> 1146</span>  <span class="comment">// to log2(firstBucketLen_ - 1) + 1 - firstBucketShift_ = 0 (firstBucketLen_ is a power of two of</span></div>
 <div class="line"><a id="l01147" name="l01147"></a><span class="lineno"> 1147</span>  <span class="comment">// at least 2), and index in [firstBucketLen_ &lt;&lt; (b - 1), firstBucketLen_ &lt;&lt; b) maps to b.</span></div>
-<div class="line"><a id="l01148" name="l01148"></a><span class="lineno"> 1148</span>  DISPENSO_INLINE <span class="keywordtype">size_t</span> bucketOf(<span class="keywordtype">size_t</span> index)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01148" name="l01148"></a><span class="lineno"> 1148</span>  DISPENSO_DETAIL_INLINE <span class="keywordtype">size_t</span> bucketOf(<span class="keywordtype">size_t</span> index)<span class="keyword"> const </span>{</div>
 <div class="line"><a id="l01149" name="l01149"></a><span class="lineno"> 1149</span>    <span class="keywordflow">return</span> detail::log2(index | (firstBucketLen_ - 1)) + 1 - firstBucketShift_;</div>
 <div class="line"><a id="l01150" name="l01150"></a><span class="lineno"> 1150</span>  }</div>
 <div class="line"><a id="l01151" name="l01151"></a><span class="lineno"> 1151</span>  <span class="comment">// The index of bucket&#39;s first element.</span></div>
-<div class="line"><a id="l01152" name="l01152"></a><span class="lineno"> 1152</span>  DISPENSO_INLINE <span class="keywordtype">size_t</span> bucketStart(<span class="keywordtype">size_t</span> bucket)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01152" name="l01152"></a><span class="lineno"> 1152</span>  DISPENSO_DETAIL_INLINE <span class="keywordtype">size_t</span> bucketStart(<span class="keywordtype">size_t</span> bucket)<span class="keyword"> const </span>{</div>
 <div class="line"><a id="l01153" name="l01153"></a><span class="lineno"> 1153</span>    <span class="keywordflow">return</span> bucket == 0 ? 0 : firstBucketLen_ &lt;&lt; (bucket - 1);</div>
 <div class="line"><a id="l01154" name="l01154"></a><span class="lineno"> 1154</span>  }</div>
 <div class="line"><a id="l01155" name="l01155"></a><span class="lineno"> 1155</span> </div>
-<div class="line"><a id="l01156" name="l01156"></a><span class="lineno"> 1156</span>  DISPENSO_INLINE cv::BucketInfo bucketAndSubIndex(<span class="keywordtype">size_t</span> index)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01156" name="l01156"></a><span class="lineno"> 1156</span>  DISPENSO_DETAIL_INLINE cv::BucketInfo bucketAndSubIndex(<span class="keywordtype">size_t</span> index)<span class="keyword"> const </span>{</div>
 <div class="line"><a id="l01157" name="l01157"></a><span class="lineno"> 1157</span>    <span class="keywordtype">size_t</span> l2idx = detail::log2(index | 1);</div>
 <div class="line"><a id="l01158" name="l01158"></a><span class="lineno"> 1158</span>    <span class="keywordtype">size_t</span> bucket = (l2idx + 1) - firstBucketShift_;</div>
 <div class="line"><a id="l01159" name="l01159"></a><span class="lineno"> 1159</span>    <span class="keywordtype">size_t</span> bucketCapacity = <span class="keywordtype">size_t</span>{1} &lt;&lt; l2idx;</div>
@@ -1106,7 +1106,7 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l01339" name="l01339"></a><span class="lineno"> 1339</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> kMaxBuffers =</div>
 <div class="line"><a id="l01340" name="l01340"></a><span class="lineno"> 1340</span>      detail::log2const(SizeTraits::kMaxVectorSize / (SizeTraits::kDefaultCapacity / 2)) + 1;</div>
 <div class="line"><a id="l01341" name="l01341"></a><span class="lineno"> 1341</span> </div>
-<div class="line"><a id="l01342" name="l01342"></a><span class="lineno"> 1342</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l01342" name="l01342"></a><span class="lineno"> 1342</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l01343" name="l01343"></a><span class="lineno"> 1343</span>  <span class="comment">// Non-atomic cache of buffer pointers for read-hot paths. Buffer pointers are write-once</span></div>
 <div class="line"><a id="l01344" name="l01344"></a><span class="lineno"> 1344</span>  <span class="comment">// (never change after allocation) and are stored here BEFORE the release store to buffers_[],</span></div>
 <div class="line"><a id="l01345" name="l01345"></a><span class="lineno"> 1345</span>  <span class="comment">// so any thread that acquires from buffers_[] is guaranteed to see the cached value.</span></div>
@@ -1129,8 +1129,8 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l01362" name="l01362"></a><span class="lineno"> 1362</span> </div>
 <div class="line"><a id="l01363" name="l01363"></a><span class="lineno"> 1363</span>  <span class="keyword">alignas</span>(<a class="code hl_variable" href="platform_8h.html#aa5eab74b2c430b4ed8c30dacf8738cef">kCacheLineSize</a>) std::atomic&lt;size_t&gt; size_{0};</div>
 <div class="line"><a id="l01364" name="l01364"></a><span class="lineno"> 1364</span> </div>
-<div class="line"><a id="l01365" name="l01365"></a><span class="lineno"> 1365</span>  DISPENSO_INLINE T* cachedBuffer(<span class="keywordtype">size_t</span> bucket)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01366" name="l01366"></a><span class="lineno"> 1366</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l01365" name="l01365"></a><span class="lineno"> 1365</span>  DISPENSO_DETAIL_INLINE T* cachedBuffer(<span class="keywordtype">size_t</span> bucket)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01366" name="l01366"></a><span class="lineno"> 1366</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l01367" name="l01367"></a><span class="lineno"> 1367</span>    <span class="keywordflow">return</span> cachedPtrs_[bucket];</div>
 <div class="line"><a id="l01368" name="l01368"></a><span class="lineno"> 1368</span><span class="preprocessor">#else</span></div>
 <div class="line"><a id="l01369" name="l01369"></a><span class="lineno"> 1369</span>    <span class="comment">// Relaxed is sufficient: callers only access indices that have been fully constructed, which</span></div>
@@ -1142,17 +1142,17 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l01375" name="l01375"></a><span class="lineno"> 1375</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l01376" name="l01376"></a><span class="lineno"> 1376</span>  }</div>
 <div class="line"><a id="l01377" name="l01377"></a><span class="lineno"> 1377</span> </div>
-<div class="line"><a id="l01378" name="l01378"></a><span class="lineno"> 1378</span>  DISPENSO_INLINE <span class="keywordtype">void</span> allocateBuffer(<span class="keyword">const</span> cv::BucketInfo&amp; binfo) {</div>
-<div class="line"><a id="l01379" name="l01379"></a><span class="lineno"> 1379</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l01378" name="l01378"></a><span class="lineno"> 1378</span>  DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span> allocateBuffer(<span class="keyword">const</span> cv::BucketInfo&amp; binfo) {</div>
+<div class="line"><a id="l01379" name="l01379"></a><span class="lineno"> 1379</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l01380" name="l01380"></a><span class="lineno"> 1380</span>    buffers_.allocAsNecessaryWith(binfo, [<span class="keyword">this</span>](<span class="keywordtype">size_t</span> b, T* p) { setCachedPtr(b, p); });</div>
 <div class="line"><a id="l01381" name="l01381"></a><span class="lineno"> 1381</span><span class="preprocessor">#else</span></div>
 <div class="line"><a id="l01382" name="l01382"></a><span class="lineno"> 1382</span>    buffers_.allocAsNecessary(binfo);</div>
 <div class="line"><a id="l01383" name="l01383"></a><span class="lineno"> 1383</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l01384" name="l01384"></a><span class="lineno"> 1384</span>  }</div>
 <div class="line"><a id="l01385" name="l01385"></a><span class="lineno"> 1385</span> </div>
-<div class="line"><a id="l01386" name="l01386"></a><span class="lineno"> 1386</span>  DISPENSO_INLINE <span class="keywordtype">void</span></div>
+<div class="line"><a id="l01386" name="l01386"></a><span class="lineno"> 1386</span>  DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span></div>
 <div class="line"><a id="l01387" name="l01387"></a><span class="lineno"> 1387</span>  allocateBufferRange(<span class="keyword">const</span> cv::BucketInfo&amp; binfo, ssize_t rangeLen, <span class="keyword">const</span> cv::BucketInfo&amp; bend) {</div>
-<div class="line"><a id="l01388" name="l01388"></a><span class="lineno"> 1388</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l01388" name="l01388"></a><span class="lineno"> 1388</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l01389" name="l01389"></a><span class="lineno"> 1389</span>    buffers_.allocAsNecessaryWith(</div>
 <div class="line"><a id="l01390" name="l01390"></a><span class="lineno"> 1390</span>        binfo, rangeLen, bend, [<span class="keyword">this</span>](<span class="keywordtype">size_t</span> b, T* p) { setCachedPtr(b, p); });</div>
 <div class="line"><a id="l01391" name="l01391"></a><span class="lineno"> 1391</span><span class="preprocessor">#else</span></div>
@@ -1160,8 +1160,8 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l01393" name="l01393"></a><span class="lineno"> 1393</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l01394" name="l01394"></a><span class="lineno"> 1394</span>  }</div>
 <div class="line"><a id="l01395" name="l01395"></a><span class="lineno"> 1395</span> </div>
-<div class="line"><a id="l01396" name="l01396"></a><span class="lineno"> 1396</span>  DISPENSO_INLINE <span class="keywordtype">void</span> initCachedPtrs() {</div>
-<div class="line"><a id="l01397" name="l01397"></a><span class="lineno"> 1397</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l01396" name="l01396"></a><span class="lineno"> 1396</span>  DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span> initCachedPtrs() {</div>
+<div class="line"><a id="l01397" name="l01397"></a><span class="lineno"> 1397</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l01398" name="l01398"></a><span class="lineno"> 1398</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; kMaxBuffers; ++i) {</div>
 <div class="line"><a id="l01399" name="l01399"></a><span class="lineno"> 1399</span>      cachedPtrs_[i] = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l01400" name="l01400"></a><span class="lineno"> 1400</span>      biasedPtrs_[i] = 0;</div>
@@ -1169,8 +1169,8 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l01402" name="l01402"></a><span class="lineno"> 1402</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l01403" name="l01403"></a><span class="lineno"> 1403</span>  }</div>
 <div class="line"><a id="l01404" name="l01404"></a><span class="lineno"> 1404</span> </div>
-<div class="line"><a id="l01405" name="l01405"></a><span class="lineno"> 1405</span>  DISPENSO_INLINE <span class="keywordtype">void</span> setCachedPtr(<span class="keywordtype">size_t</span> bucket, T* ptr) {</div>
-<div class="line"><a id="l01406" name="l01406"></a><span class="lineno"> 1406</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l01405" name="l01405"></a><span class="lineno"> 1405</span>  DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span> setCachedPtr(<span class="keywordtype">size_t</span> bucket, T* ptr) {</div>
+<div class="line"><a id="l01406" name="l01406"></a><span class="lineno"> 1406</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l01407" name="l01407"></a><span class="lineno"> 1407</span>    cachedPtrs_[bucket] = ptr;</div>
 <div class="line"><a id="l01408" name="l01408"></a><span class="lineno"> 1408</span>    biasedPtrs_[bucket] = <span class="keyword">reinterpret_cast&lt;</span>uintptr_t<span class="keyword">&gt;</span>(ptr) - bucketStart(bucket) * <span class="keyword">sizeof</span>(T);</div>
 <div class="line"><a id="l01409" name="l01409"></a><span class="lineno"> 1409</span><span class="preprocessor">#else</span></div>
@@ -1179,8 +1179,8 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l01412" name="l01412"></a><span class="lineno"> 1412</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l01413" name="l01413"></a><span class="lineno"> 1413</span>  }</div>
 <div class="line"><a id="l01414" name="l01414"></a><span class="lineno"> 1414</span> </div>
-<div class="line"><a id="l01415" name="l01415"></a><span class="lineno"> 1415</span>  DISPENSO_INLINE <span class="keywordtype">void</span> clearCachedPtr(<span class="keywordtype">size_t</span> bucket) {</div>
-<div class="line"><a id="l01416" name="l01416"></a><span class="lineno"> 1416</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l01415" name="l01415"></a><span class="lineno"> 1415</span>  DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span> clearCachedPtr(<span class="keywordtype">size_t</span> bucket) {</div>
+<div class="line"><a id="l01416" name="l01416"></a><span class="lineno"> 1416</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l01417" name="l01417"></a><span class="lineno"> 1417</span>    cachedPtrs_[bucket] = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l01418" name="l01418"></a><span class="lineno"> 1418</span>    biasedPtrs_[bucket] = 0;</div>
 <div class="line"><a id="l01419" name="l01419"></a><span class="lineno"> 1419</span><span class="preprocessor">#else</span></div>
@@ -1188,8 +1188,8 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l01421" name="l01421"></a><span class="lineno"> 1421</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l01422" name="l01422"></a><span class="lineno"> 1422</span>  }</div>
 <div class="line"><a id="l01423" name="l01423"></a><span class="lineno"> 1423</span> </div>
-<div class="line"><a id="l01424" name="l01424"></a><span class="lineno"> 1424</span>  DISPENSO_INLINE <span class="keywordtype">void</span> moveCachedPtrsFrom(<a class="code hl_function" href="classdispenso_1_1_concurrent_vector.html#a479d98beb884647f48dcd11226b9db80">ConcurrentVector</a>&amp; other) {</div>
-<div class="line"><a id="l01425" name="l01425"></a><span class="lineno"> 1425</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l01424" name="l01424"></a><span class="lineno"> 1424</span>  DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span> moveCachedPtrsFrom(<a class="code hl_function" href="classdispenso_1_1_concurrent_vector.html#a479d98beb884647f48dcd11226b9db80">ConcurrentVector</a>&amp; other) {</div>
+<div class="line"><a id="l01425" name="l01425"></a><span class="lineno"> 1425</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l01426" name="l01426"></a><span class="lineno"> 1426</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; kMaxBuffers; ++i) {</div>
 <div class="line"><a id="l01427" name="l01427"></a><span class="lineno"> 1427</span>      cachedPtrs_[i] = other.cachedPtrs_[i];</div>
 <div class="line"><a id="l01428" name="l01428"></a><span class="lineno"> 1428</span>      other.cachedPtrs_[i] = <span class="keyword">nullptr</span>;</div>
@@ -1201,8 +1201,8 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="line"><a id="l01434" name="l01434"></a><span class="lineno"> 1434</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l01435" name="l01435"></a><span class="lineno"> 1435</span>  }</div>
 <div class="line"><a id="l01436" name="l01436"></a><span class="lineno"> 1436</span> </div>
-<div class="line"><a id="l01437" name="l01437"></a><span class="lineno"> 1437</span>  DISPENSO_INLINE <span class="keywordtype">void</span> swapCachedPtrs(<a class="code hl_function" href="classdispenso_1_1_concurrent_vector.html#a479d98beb884647f48dcd11226b9db80">ConcurrentVector</a>&amp; other) {</div>
-<div class="line"><a id="l01438" name="l01438"></a><span class="lineno"> 1438</span><span class="preprocessor">#if DISPENSO_HAS_CACHED_PTRS</span></div>
+<div class="line"><a id="l01437" name="l01437"></a><span class="lineno"> 1437</span>  DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span> swapCachedPtrs(<a class="code hl_function" href="classdispenso_1_1_concurrent_vector.html#a479d98beb884647f48dcd11226b9db80">ConcurrentVector</a>&amp; other) {</div>
+<div class="line"><a id="l01438" name="l01438"></a><span class="lineno"> 1438</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_CACHED_PTRS</span></div>
 <div class="line"><a id="l01439" name="l01439"></a><span class="lineno"> 1439</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; kMaxBuffers; ++i) {</div>
 <div class="line"><a id="l01440" name="l01440"></a><span class="lineno"> 1440</span>      T* cur = cachedPtrs_[i];</div>
 <div class="line"><a id="l01441" name="l01441"></a><span class="lineno"> 1441</span>      cachedPtrs_[i] = other.cachedPtrs_[i];</div>
@@ -1333,7 +1333,7 @@ $(function(){initNavTree('concurrent__vector_8h_source.html',''); initResizable(
 <div class="ttc" id="aconcurrent__vector_8h_html_a518efeed78979c40a2292c8796b19e77"><div class="ttname"><a href="concurrent__vector_8h.html#a518efeed78979c40a2292c8796b19e77">dispenso::ConcurrentVectorReallocStrategy</a></div><div class="ttdeci">ConcurrentVectorReallocStrategy</div><div class="ttdef"><b>Definition</b> <a href="#l00105">concurrent_vector.h:105</a></div></div>
 <div class="ttc" id="aconcurrent__vector_8h_html_ad1fd37ed3358d0c441b10e30f073d317"><div class="ttname"><a href="concurrent__vector_8h.html#ad1fd37ed3358d0c441b10e30f073d317">dispenso::ReserveTag</a></div><div class="ttdeci">constexpr ReserveTagS ReserveTag</div><div class="ttdef"><b>Definition</b> <a href="#l00112">concurrent_vector.h:112</a></div></div>
 <div class="ttc" id="aplatform_8h_html"><div class="ttname"><a href="platform_8h.html">platform.h</a></div></div>
-<div class="ttc" id="aplatform_8h_html_aa5eab74b2c430b4ed8c30dacf8738cef"><div class="ttname"><a href="platform_8h.html#aa5eab74b2c430b4ed8c30dacf8738cef">dispenso::kCacheLineSize</a></div><div class="ttdeci">constexpr size_t kCacheLineSize</div><div class="ttdoc">The cache line size: the unit to size and align data that should fit in one line.</div><div class="ttdef"><b>Definition</b> <a href="platform_8h_source.html#l00178">platform.h:178</a></div></div>
+<div class="ttc" id="aplatform_8h_html_aa5eab74b2c430b4ed8c30dacf8738cef"><div class="ttname"><a href="platform_8h.html#aa5eab74b2c430b4ed8c30dacf8738cef">dispenso::kCacheLineSize</a></div><div class="ttdeci">constexpr size_t kCacheLineSize</div><div class="ttdoc">The cache line size: the unit to size and align data that should fit in one line.</div><div class="ttdef"><b>Definition</b> <a href="platform_8h_source.html#l00187">platform.h:187</a></div></div>
 <div class="ttc" id="astructdispenso_1_1_default_concurrent_vector_size_traits_html"><div class="ttname"><a href="structdispenso_1_1_default_concurrent_vector_size_traits.html">dispenso::DefaultConcurrentVectorSizeTraits</a></div><div class="ttdef"><b>Definition</b> <a href="#l00122">concurrent_vector.h:122</a></div></div>
 <div class="ttc" id="astructdispenso_1_1_default_concurrent_vector_size_traits_html_a20c558ad1856b97184329c2adb19f1ba"><div class="ttname"><a href="structdispenso_1_1_default_concurrent_vector_size_traits.html#a20c558ad1856b97184329c2adb19f1ba">dispenso::DefaultConcurrentVectorSizeTraits::kMaxVectorSize</a></div><div class="ttdeci">static constexpr size_t kMaxVectorSize</div><div class="ttdoc">The maximum possible size for the vector.</div><div class="ttdef"><b>Definition</b> <a href="#l00136">concurrent_vector.h:136</a></div></div>
 <div class="ttc" id="astructdispenso_1_1_default_concurrent_vector_traits_html"><div class="ttname"><a href="structdispenso_1_1_default_concurrent_vector_traits.html">dispenso::DefaultConcurrentVectorTraits</a></div><div class="ttdef"><b>Definition</b> <a href="#l00145">concurrent_vector.h:145</a></div></div>

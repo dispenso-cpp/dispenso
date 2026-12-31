@@ -125,60 +125,61 @@ $(function(){initNavTree('parallel__invoke_8h_source.html',''); initResizable(tr
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">namespace </span>dispenso {</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>DISPENSO_INLINE <span class="keywordtype">void</span> parallel_invoke(ConcurrentTaskSet&amp; <span class="comment">/*tasks*/</span>, F&amp;&amp; f) {</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span> parallel_invoke(ConcurrentTaskSet&amp; <span class="comment">/*tasks*/</span>, F&amp;&amp; f) {</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  <span class="comment">// Single-functor base case: run inline.</span></div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  std::forward&lt;F&gt;(f)();</div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>}</div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F1, <span class="keyword">typename</span> F2, <span class="keyword">typename</span>... Fs&gt;</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>DISPENSO_INLINE <span class="keywordtype">void</span> parallel_invoke(ConcurrentTaskSet&amp; tasks, F1&amp;&amp; f1, F2&amp;&amp; f2, Fs&amp;&amp;... fs) {</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  <span class="comment">// skipRecheck=true: the per-call inline gate&#39;s TaskSet check is enough; the</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <span class="comment">// pool-level recheck is redundant when the caller is in a fork-join</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  <span class="comment">// pattern.</span></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  tasks.schedule(std::forward&lt;F1&gt;(f1), <span class="comment">/*skipRecheck=*/</span><span class="keyword">true</span>);</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  parallel_invoke(tasks, std::forward&lt;F2&gt;(f2), std::forward&lt;Fs&gt;(fs)...);</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>}</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="keyword">namespace </span>detail {</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>DISPENSO_INLINE <span class="keywordtype">void</span> invokeSpawnRest(F&amp;&amp; f) {</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  std::forward&lt;F&gt;(f)();</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>}</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F1, <span class="keyword">typename</span> F2, <span class="keyword">typename</span>... Fs&gt;</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>DISPENSO_INLINE <span class="keywordtype">void</span> invokeSpawnRest(F1&amp;&amp; f1, F2&amp;&amp; f2, Fs&amp;&amp;... fs) {</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  <span class="comment">// Captured by reference: the enclosing region or scope waits for the spawn.</span></div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  jobSpawn([&amp;f1]() { f1(); });</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  invokeSpawnRest(std::forward&lt;F2&gt;(f2), std::forward&lt;Fs&gt;(fs)...);</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>}</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="keyword">using </span>IsInvokeTarget = std::integral_constant&lt;</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    bool,</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    !std::is_base_of&lt;ThreadPool, std::decay_t&lt;T&gt;&gt;::value &amp;&amp;</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        !std::is_base_of&lt;ConcurrentTaskSet, std::decay_t&lt;T&gt;&gt;::value &amp;&amp;</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        !std::is_base_of&lt;TaskSet, std::decay_t&lt;T&gt;&gt;::value&gt;;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>} <span class="comment">// namespace detail</span></div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span> </div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Fs&gt;</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="keywordtype">void</span> parallel_invoke(ThreadPool&amp; pool, Fs&amp;&amp;... fs) {</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>  <span class="keyword">static_assert</span>(<span class="keyword">sizeof</span>...(Fs) &gt;= 1, <span class="stringliteral">&quot;parallel_invoke needs at least one functor&quot;</span>);</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  <span class="keywordflow">if</span> (<span class="keyword">sizeof</span>...(Fs) == 1) {</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    detail::invokeSpawnRest(std::forward&lt;Fs&gt;(fs)...);</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>  }</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>  detail::jobRegion(pool, [&amp;]() { detail::invokeSpawnRest(std::forward&lt;Fs&gt;(fs)...); });</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>}</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span> </div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F, <span class="keyword">typename</span>... Fs, <span class="keyword">typename</span> = std::enable_if_t&lt;detail::IsInvokeTarget&lt;F&gt;::value&gt;&gt;</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="keywordtype">void</span> parallel_invoke(F&amp;&amp; f, Fs&amp;&amp;... fs) {</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>  parallel_invoke(<a class="code hl_function" href="thread__pool_8h.html#a482a36a8ab5d9a9c8667474bf0ec92d8">globalThreadPool</a>(), std::forward&lt;F&gt;(f), std::forward&lt;Fs&gt;(fs)...);</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>}</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>} <span class="comment">// namespace dispenso</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>parallel_invoke(ConcurrentTaskSet&amp; tasks, F1&amp;&amp; f1, F2&amp;&amp; f2, Fs&amp;&amp;... fs) {</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <span class="comment">// skipRecheck=true: the per-call inline gate&#39;s TaskSet check is enough; the</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  <span class="comment">// pool-level recheck is redundant when the caller is in a fork-join</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  <span class="comment">// pattern.</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  tasks.schedule(std::forward&lt;F1&gt;(f1), <span class="comment">/*skipRecheck=*/</span><span class="keyword">true</span>);</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  parallel_invoke(tasks, std::forward&lt;F2&gt;(f2), std::forward&lt;Fs&gt;(fs)...);</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>}</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="keyword">namespace </span>detail {</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span> invokeSpawnRest(F&amp;&amp; f) {</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  std::forward&lt;F&gt;(f)();</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>}</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F1, <span class="keyword">typename</span> F2, <span class="keyword">typename</span>... Fs&gt;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span> invokeSpawnRest(F1&amp;&amp; f1, F2&amp;&amp; f2, Fs&amp;&amp;... fs) {</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  <span class="comment">// Captured by reference: the enclosing region or scope waits for the spawn.</span></div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  jobSpawn([&amp;f1]() { f1(); });</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  invokeSpawnRest(std::forward&lt;F2&gt;(f2), std::forward&lt;Fs&gt;(fs)...);</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>}</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="keyword">using </span>IsInvokeTarget = std::integral_constant&lt;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    bool,</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    !std::is_base_of&lt;ThreadPool, std::decay_t&lt;T&gt;&gt;::value &amp;&amp;</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        !std::is_base_of&lt;ConcurrentTaskSet, std::decay_t&lt;T&gt;&gt;::value &amp;&amp;</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        !std::is_base_of&lt;TaskSet, std::decay_t&lt;T&gt;&gt;::value&gt;;</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>} <span class="comment">// namespace detail</span></div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span> </div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Fs&gt;</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="keywordtype">void</span> parallel_invoke(ThreadPool&amp; pool, Fs&amp;&amp;... fs) {</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  <span class="keyword">static_assert</span>(<span class="keyword">sizeof</span>...(Fs) &gt;= 1, <span class="stringliteral">&quot;parallel_invoke needs at least one functor&quot;</span>);</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>  <span class="keywordflow">if</span> (<span class="keyword">sizeof</span>...(Fs) == 1) {</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    detail::invokeSpawnRest(std::forward&lt;Fs&gt;(fs)...);</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>  }</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>  detail::jobRegion(pool, [&amp;]() { detail::invokeSpawnRest(std::forward&lt;Fs&gt;(fs)...); });</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>}</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F, <span class="keyword">typename</span>... Fs, <span class="keyword">typename</span> = std::enable_if_t&lt;detail::IsInvokeTarget&lt;F&gt;::value&gt;&gt;</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="keywordtype">void</span> parallel_invoke(F&amp;&amp; f, Fs&amp;&amp;... fs) {</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>  parallel_invoke(<a class="code hl_function" href="thread__pool_8h.html#ae739e559fb0a2fcd95e0082119d7e7b0">globalThreadPool</a>(), std::forward&lt;F&gt;(f), std::forward&lt;Fs&gt;(fs)...);</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>}</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span> </div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>} <span class="comment">// namespace dispenso</span></div>
 <div class="ttc" id="aplatform_8h_html"><div class="ttname"><a href="platform_8h.html">platform.h</a></div></div>
 <div class="ttc" id="atask__set_8h_html"><div class="ttname"><a href="task__set_8h.html">task_set.h</a></div></div>
-<div class="ttc" id="athread__pool_8h_html_a482a36a8ab5d9a9c8667474bf0ec92d8"><div class="ttname"><a href="thread__pool_8h.html#a482a36a8ab5d9a9c8667474bf0ec92d8">dispenso::globalThreadPool</a></div><div class="ttdeci">DISPENSO_DLL_ACCESS ThreadPool &amp; globalThreadPool()</div></div>
+<div class="ttc" id="athread__pool_8h_html_ae739e559fb0a2fcd95e0082119d7e7b0"><div class="ttname"><a href="thread__pool_8h.html#ae739e559fb0a2fcd95e0082119d7e7b0">dispenso::globalThreadPool</a></div><div class="ttdeci">DISPENSO_DETAIL_DLL_ACCESS ThreadPool &amp; globalThreadPool()</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->

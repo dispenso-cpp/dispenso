@@ -143,14 +143,14 @@ $(function(){initNavTree('completion__event_8h_source.html',''); initResizable(t
 <div class="foldopen" id="foldopen00054" data-start="{" data-end="}">
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="classdispenso_1_1_completion_event.html#aadf4486fc37923878b4d732f0a7f47f4">   54</a></span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classdispenso_1_1_completion_event.html#aadf4486fc37923878b4d732f0a7f47f4">completed</a>()<span class="keyword"> const </span>{</div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> done = impl_.intrusiveStatus().load(std::memory_order_acquire);</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="preprocessor">#if DISPENSO_HAS_TSAN</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="preprocessor">#if DISPENSO_DETAIL_HAS_TSAN</span></div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="comment">// Callers often poll this in a loop. Under TSAN every atomic access to the event goes through</span></div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="comment">// the sanitizer&#39;s own lock for its address, and enough pollers can starve the notifier&#39;s</span></div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="comment">// compare-exchange indefinitely, so back off there (as ConcurrentVector&#39;s spinners do).</span></div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <span class="keywordflow">if</span> (!done) {</div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>      std::this_thread::sleep_for(std::chrono::microseconds(1));</div>
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    }</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="preprocessor">#endif </span><span class="comment">// DISPENSO_HAS_TSAN</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="preprocessor">#endif </span><span class="comment">// DISPENSO_DETAIL_HAS_TSAN</span></div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keywordflow">return</span> done;</div>
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>  }</div>
 </div>

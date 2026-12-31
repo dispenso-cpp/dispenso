@@ -159,10 +159,10 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>  <a class="code hl_class" href="classdispenso_1_1_task_set.html">TaskSet</a>&amp; operator=(<a class="code hl_class" href="classdispenso_1_1_task_set.html">TaskSet</a>&amp;&amp; other) = <span class="keyword">delete</span>;</div>
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
 <div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>  DISPENSO_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
 <div class="foldopen" id="foldopen00126" data-start="{" data-end="}">
 <div class="line"><a id="l00126" name="l00126"></a><span class="lineno"><a class="line" href="classdispenso_1_1_task_set.html#a4ceb7a54821d9e649090f17449bfc400">  126</a></span>  void <a class="code hl_function" href="classdispenso_1_1_task_set.html#a4ceb7a54821d9e649090f17449bfc400">schedule</a>(F&amp;&amp; f) {</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keywordflow">if</span> (DISPENSO_EXPECT(<a class="code hl_function" href="classdispenso_1_1_task_set.html#aaa78e80f5277f1d3ed7132a41a87e913">canceled</a>(), <span class="keyword">false</span>)) {</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keywordflow">if</span> (DISPENSO_DETAIL_EXPECT(<a class="code hl_function" href="classdispenso_1_1_task_set.html#aaa78e80f5277f1d3ed7132a41a87e913">canceled</a>(), <span class="keyword">false</span>)) {</div>
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>      <span class="keywordflow">return</span>;</div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    }</div>
 <div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keywordflow">if</span> (outstandingOver(taskSetLoadFactor_)) {</div>
@@ -180,7 +180,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 </div>
 <div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span> </div>
 <div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>  DISPENSO_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
 <div class="foldopen" id="foldopen00157" data-start="{" data-end="}">
 <div class="line"><a id="l00157" name="l00157"></a><span class="lineno"><a class="line" href="classdispenso_1_1_task_set.html#aa6d01bd26f44e6547108e6c588ff454e">  157</a></span>  void <a class="code hl_function" href="classdispenso_1_1_task_set.html#a4ceb7a54821d9e649090f17449bfc400">schedule</a>(F&amp;&amp; f, ForceQueuingTag fq) {</div>
 <div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    publishTask&lt;true&gt;(</div>
@@ -222,7 +222,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>  }</div>
 </div>
 <div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span> </div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno"><a class="line" href="classdispenso_1_1_task_set.html#aa616383111fae3c385840bfc677e7ffa">  232</a></span>  DISPENSO_DLL_ACCESS <span class="keywordtype">bool</span> <a class="code hl_function" href="classdispenso_1_1_task_set.html#aa616383111fae3c385840bfc677e7ffa">tryWait</a>(<span class="keywordtype">size_t</span> maxToExecute);</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno"><a class="line" href="classdispenso_1_1_task_set.html#ab17f1ed4de3e2631cd0e30d5d3ee9a51">  232</a></span>  DISPENSO_DETAIL_DLL_ACCESS <span class="keywordtype">bool</span> <a class="code hl_function" href="classdispenso_1_1_task_set.html#ab17f1ed4de3e2631cd0e30d5d3ee9a51">tryWait</a>(<span class="keywordtype">size_t</span> maxToExecute);</div>
 <div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span> </div>
 <div class="foldopen" id="foldopen00239" data-start="{" data-end="}">
 <div class="line"><a id="l00239" name="l00239"></a><span class="lineno"><a class="line" href="classdispenso_1_1_task_set.html#adaf78b774cf53f55332f6708f988fc02">  239</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classdispenso_1_1_task_set.html#adaf78b774cf53f55332f6708f988fc02">cancel</a>() {</div>
@@ -248,10 +248,10 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 </div>
 <div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span> </div>
 <div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span> <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>  DISPENSO_DLL_ACCESS moodycamel::ProducerToken makeToken(</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>  DISPENSO_DETAIL_DLL_ACCESS moodycamel::ProducerToken makeToken(</div>
 <div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>      moodycamel::ConcurrentQueue&lt;OnceFunction&gt;&amp; pool);</div>
 <div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span> </div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>  DISPENSO_DLL_ACCESS <span class="keywordtype">bool</span> waitSlow();</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>  DISPENSO_DETAIL_DLL_ACCESS <span class="keywordtype">bool</span> waitSlow();</div>
 <div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span> </div>
 <div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>  <span class="comment">// On a pool thread, pushes f onto the thread&#39;s deque in the pool&#39;s shared work-stealing job (or</span></div>
 <div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>  <span class="comment">// runs it inline once 16 of the thread&#39;s pushes are still waiting there), instead of the pool&#39;s</span></div>
@@ -355,7 +355,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>  <span class="comment">// fork-join job (a blocking static parallel_for) never queues anything.</span></div>
 <div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>  moodycamel::ProducerToken&amp; token() {</div>
 <div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>    detail::TaskSetOwnerState&amp; own = owner();</div>
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>    <span class="keywordflow">if</span> (DISPENSO_EXPECT(!own.hasToken, <span class="keyword">false</span>)) {</div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>    <span class="keywordflow">if</span> (DISPENSO_DETAIL_EXPECT(!own.hasToken, <span class="keyword">false</span>)) {</div>
 <div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>      <span class="keyword">new</span> (own.tokenStorage) moodycamel::ProducerToken(makeToken(pool_.work_));</div>
 <div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>      own.hasToken = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>    }</div>
@@ -412,7 +412,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>  <a class="code hl_class" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a>&amp; operator=(<a class="code hl_class" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a>&amp;&amp; other) = <span class="keyword">delete</span>;</div>
 <div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span> </div>
 <div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>  DISPENSO_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
+<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
 <div class="foldopen" id="foldopen00470" data-start="{" data-end="}">
 <div class="line"><a id="l00470" name="l00470"></a><span class="lineno"><a class="line" href="classdispenso_1_1_concurrent_task_set.html#a0fa9f5439135d62f4c2c4ef22555552a">  470</a></span>  void <a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#a0fa9f5439135d62f4c2c4ef22555552a">schedule</a>(</div>
 <div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>      F&amp;&amp; f,</div>
@@ -445,7 +445,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00497" name="l00497"></a><span class="lineno">  497</span>    <span class="comment">// 3. Pool global: non-recursive callers inline at the loose poolLoadFactor_</span></div>
 <div class="line"><a id="l00498" name="l00498"></a><span class="lineno">  498</span>    <span class="comment">// After this check, use ForceQueuingTag to skip the redundant check</span></div>
 <div class="line"><a id="l00499" name="l00499"></a><span class="lineno">  499</span>    <span class="comment">// in ThreadPool::schedule.</span></div>
-<div class="line"><a id="l00500" name="l00500"></a><span class="lineno">  500</span>    <span class="keywordflow">if</span> (outstandingOver(taskSetLoadFactor_) &amp;&amp; DISPENSO_EXPECT(!<a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#a7b03e6239e7982f2d3cdc504606c6165">canceled</a>(), <span class="keyword">true</span>) &amp;&amp;</div>
+<div class="line"><a id="l00500" name="l00500"></a><span class="lineno">  500</span>    <span class="keywordflow">if</span> (outstandingOver(taskSetLoadFactor_) &amp;&amp; DISPENSO_DETAIL_EXPECT(!<a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#a7b03e6239e7982f2d3cdc504606c6165">canceled</a>(), <span class="keyword">true</span>) &amp;&amp;</div>
 <div class="line"><a id="l00501" name="l00501"></a><span class="lineno">  501</span>        detail::PerPoolPerThreadInfo::canInlineSchedule()) {</div>
 <div class="line"><a id="l00502" name="l00502"></a><span class="lineno">  502</span>      detail::InlineDepthGuard depthGuard;</div>
 <div class="line"><a id="l00503" name="l00503"></a><span class="lineno">  503</span>      f();</div>
@@ -475,7 +475,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00527" name="l00527"></a><span class="lineno">  527</span> </div>
 <div class="line"><a id="l00528" name="l00528"></a><span class="lineno">  528</span> <span class="keyword">public</span>:</div>
 <div class="line"><a id="l00541" name="l00541"></a><span class="lineno">  541</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l00542" name="l00542"></a><span class="lineno">  542</span>  DISPENSO_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
+<div class="line"><a id="l00542" name="l00542"></a><span class="lineno">  542</span>  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
 <div class="foldopen" id="foldopen00543" data-start="{" data-end="}">
 <div class="line"><a id="l00543" name="l00543"></a><span class="lineno"><a class="line" href="classdispenso_1_1_concurrent_task_set.html#a23cd5112fabde1f473d482ac41e3616f">  543</a></span>  void <a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#a0fa9f5439135d62f4c2c4ef22555552a">schedule</a>(F&amp;&amp; f, ForceQueuingTag fq) {</div>
 <div class="line"><a id="l00544" name="l00544"></a><span class="lineno">  544</span>    <span class="keywordflow">if</span> (cost_ == TaskCost::kHeavy) {</div>
@@ -528,7 +528,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00614" name="l00614"></a><span class="lineno">  614</span>  }</div>
 </div>
 <div class="line"><a id="l00615" name="l00615"></a><span class="lineno">  615</span> </div>
-<div class="line"><a id="l00629" name="l00629"></a><span class="lineno"><a class="line" href="classdispenso_1_1_concurrent_task_set.html#affdda0f9e4d3108ccacece7d26860753">  629</a></span>  DISPENSO_DLL_ACCESS <span class="keywordtype">bool</span> <a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#affdda0f9e4d3108ccacece7d26860753">tryWait</a>(<span class="keywordtype">size_t</span> maxToExecute);</div>
+<div class="line"><a id="l00629" name="l00629"></a><span class="lineno"><a class="line" href="classdispenso_1_1_concurrent_task_set.html#a710bac06cf6a5822c4cc364ab717afa0">  629</a></span>  DISPENSO_DETAIL_DLL_ACCESS <span class="keywordtype">bool</span> <a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#a710bac06cf6a5822c4cc364ab717afa0">tryWait</a>(<span class="keywordtype">size_t</span> maxToExecute);</div>
 <div class="line"><a id="l00630" name="l00630"></a><span class="lineno">  630</span> </div>
 <div class="foldopen" id="foldopen00637" data-start="{" data-end="}">
 <div class="line"><a id="l00637" name="l00637"></a><span class="lineno"><a class="line" href="classdispenso_1_1_concurrent_task_set.html#ad50be57caee21bdd81ca59fb1f62d4c7">  637</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#ad50be57caee21bdd81ca59fb1f62d4c7">cancel</a>() {</div>
@@ -552,7 +552,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 </div>
 <div class="line"><a id="l00664" name="l00664"></a><span class="lineno">  664</span> </div>
 <div class="line"><a id="l00665" name="l00665"></a><span class="lineno">  665</span> <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00666" name="l00666"></a><span class="lineno">  666</span>  DISPENSO_DLL_ACCESS <span class="keywordtype">bool</span> waitSlow();</div>
+<div class="line"><a id="l00666" name="l00666"></a><span class="lineno">  666</span>  DISPENSO_DETAIL_DLL_ACCESS <span class="keywordtype">bool</span> waitSlow();</div>
 <div class="line"><a id="l00667" name="l00667"></a><span class="lineno">  667</span> </div>
 <div class="line"><a id="l00668" name="l00668"></a><span class="lineno">  668</span>  <span class="keywordtype">bool</span> tryExecuteNext() {</div>
 <div class="line"><a id="l00669" name="l00669"></a><span class="lineno">  669</span>    <span class="keywordflow">return</span> pool_.tryExecuteNext();</div>
@@ -577,7 +577,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00688" name="l00688"></a><span class="lineno">  688</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
 <div class="line"><a id="l00689" name="l00689"></a><span class="lineno">  689</span>  <span class="keywordtype">bool</span> spawnLocal(F&amp; f) {</div>
 <div class="line"><a id="l00690" name="l00690"></a><span class="lineno">  690</span>    <span class="keyword">const</span> int32_t ring = detail::PerPoolPerThreadInfo::ringIndex(&amp;pool_);</div>
-<div class="line"><a id="l00691" name="l00691"></a><span class="lineno">  691</span>    <span class="keywordflow">if</span> (ring &lt; 0 || DISPENSO_EXPECT(<a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#a7b03e6239e7982f2d3cdc504606c6165">canceled</a>(), <span class="keyword">false</span>)) {</div>
+<div class="line"><a id="l00691" name="l00691"></a><span class="lineno">  691</span>    <span class="keywordflow">if</span> (ring &lt; 0 || DISPENSO_DETAIL_EXPECT(<a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#a7b03e6239e7982f2d3cdc504606c6165">canceled</a>(), <span class="keyword">false</span>)) {</div>
 <div class="line"><a id="l00692" name="l00692"></a><span class="lineno">  692</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00693" name="l00693"></a><span class="lineno">  693</span>    }</div>
 <div class="line"><a id="l00694" name="l00694"></a><span class="lineno">  694</span>    detail::WsJob* ws = wsJob();</div>
@@ -691,7 +691,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00802" name="l00802"></a><span class="lineno">  802</span>  <span class="comment">// Runs what this thread pushed to the set&#39;s deque, newest first. Inline, so the per-task indirect</span></div>
 <div class="line"><a id="l00803" name="l00803"></a><span class="lineno">  803</span>  <span class="comment">// call is made from the module the tasks are compiled in: from inside a shared library each one</span></div>
 <div class="line"><a id="l00804" name="l00804"></a><span class="lineno">  804</span>  <span class="comment">// mispredicted (twice the branch misses of a static build).</span></div>
-<div class="line"><a id="l00805" name="l00805"></a><span class="lineno">  805</span>  DISPENSO_INLINE <span class="keywordtype">void</span> drainOwn() {</div>
+<div class="line"><a id="l00805" name="l00805"></a><span class="lineno">  805</span>  DISPENSO_DETAIL_INLINE <span class="keywordtype">void</span> drainOwn() {</div>
 <div class="line"><a id="l00806" name="l00806"></a><span class="lineno">  806</span>    detail::PerThreadInfo&amp; info = detail::PerPoolPerThreadInfo::current();</div>
 <div class="line"><a id="l00807" name="l00807"></a><span class="lineno">  807</span>    <span class="comment">// A task run from the drain drains nothing more of the same set; the outer loop does.</span></div>
 <div class="line"><a id="l00808" name="l00808"></a><span class="lineno">  808</span>    <span class="keywordflow">if</span> (info.drainingSet == <span class="keyword">this</span>) {</div>
@@ -709,20 +709,20 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00820" name="l00820"></a><span class="lineno">  820</span>    }</div>
 <div class="line"><a id="l00821" name="l00821"></a><span class="lineno">  821</span>    info.drainingSet = saved;</div>
 <div class="line"><a id="l00822" name="l00822"></a><span class="lineno">  822</span>  }</div>
-<div class="line"><a id="l00823" name="l00823"></a><span class="lineno">  823</span>  DISPENSO_DLL_ACCESS <span class="keywordtype">void</span> armToken(detail::WsJob* ws);</div>
-<div class="line"><a id="l00824" name="l00824"></a><span class="lineno">  824</span>  DISPENSO_DLL_ACCESS <span class="keywordtype">void</span> runToken(detail::WsJob* ws);</div>
+<div class="line"><a id="l00823" name="l00823"></a><span class="lineno">  823</span>  DISPENSO_DETAIL_DLL_ACCESS <span class="keywordtype">void</span> armToken(detail::WsJob* ws);</div>
+<div class="line"><a id="l00824" name="l00824"></a><span class="lineno">  824</span>  DISPENSO_DETAIL_DLL_ACCESS <span class="keywordtype">void</span> runToken(detail::WsJob* ws);</div>
 <div class="line"><a id="l00825" name="l00825"></a><span class="lineno">  825</span>  <span class="comment">// Runs tasks from the deques (own first) until none is found; for waiters. Other threads&#39; deques</span></div>
 <div class="line"><a id="l00826" name="l00826"></a><span class="lineno">  826</span>  <span class="comment">// holding fewer than minSize tasks are left to their owners.</span></div>
-<div class="line"><a id="l00827" name="l00827"></a><span class="lineno">  827</span>  DISPENSO_DLL_ACCESS <span class="keywordtype">bool</span> helpFromDeques(<span class="keywordtype">size_t</span> minSize = 1);</div>
+<div class="line"><a id="l00827" name="l00827"></a><span class="lineno">  827</span>  DISPENSO_DETAIL_DLL_ACCESS <span class="keywordtype">bool</span> helpFromDeques(<span class="keywordtype">size_t</span> minSize = 1);</div>
 <div class="line"><a id="l00828" name="l00828"></a><span class="lineno">  828</span> </div>
 <div class="line"><a id="l00829" name="l00829"></a><span class="lineno">  829</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l00830" name="l00830"></a><span class="lineno">  830</span>  DISPENSO_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
+<div class="line"><a id="l00830" name="l00830"></a><span class="lineno">  830</span>  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
 <div class="line"><a id="l00831" name="l00831"></a><span class="lineno">  831</span>  <span class="keywordtype">void</span> schedulePlaced(</div>
 <div class="line"><a id="l00832" name="l00832"></a><span class="lineno">  832</span>      F&amp;&amp; f,</div>
 <div class="line"><a id="l00833" name="l00833"></a><span class="lineno">  833</span>      <span class="keywordtype">bool</span> skipRecheck = <span class="keyword">false</span>,</div>
 <div class="line"><a id="l00834" name="l00834"></a><span class="lineno">  834</span>      <span class="keywordtype">float</span> poolRecursiveLoadFactor = kDefaultPoolRecursiveLoadFactor) {</div>
 <div class="line"><a id="l00835" name="l00835"></a><span class="lineno">  835</span>    ssize_t placedThreshold = std::max(pool_.numThreads() + 1, taskSetLoadFactor_ / 2);</div>
-<div class="line"><a id="l00836" name="l00836"></a><span class="lineno">  836</span>    <span class="keywordflow">if</span> (outstandingOver(placedThreshold) &amp;&amp; DISPENSO_EXPECT(!<a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#a7b03e6239e7982f2d3cdc504606c6165">canceled</a>(), <span class="keyword">true</span>) &amp;&amp;</div>
+<div class="line"><a id="l00836" name="l00836"></a><span class="lineno">  836</span>    <span class="keywordflow">if</span> (outstandingOver(placedThreshold) &amp;&amp; DISPENSO_DETAIL_EXPECT(!<a class="code hl_function" href="classdispenso_1_1_concurrent_task_set.html#a7b03e6239e7982f2d3cdc504606c6165">canceled</a>(), <span class="keyword">true</span>) &amp;&amp;</div>
 <div class="line"><a id="l00837" name="l00837"></a><span class="lineno">  837</span>        detail::PerPoolPerThreadInfo::canInlineSchedule()) {</div>
 <div class="line"><a id="l00838" name="l00838"></a><span class="lineno">  838</span>      detail::InlineDepthGuard depthGuard;</div>
 <div class="line"><a id="l00839" name="l00839"></a><span class="lineno">  839</span>      f();</div>
@@ -751,7 +751,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span>  }</div>
 <div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span> </div>
 <div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span>  <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span>  DISPENSO_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
+<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span>  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc&lt;F&gt;)</div>
 <div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span>  <span class="keywordtype">void</span> schedulePlaced(F&amp;&amp; f, ForceQueuingTag) {</div>
 <div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>    publishQueued(std::forward&lt;F&gt;(f), [&amp;](<span class="keyword">auto</span>&amp;&amp; task) {</div>
 <div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>      pool_.schedulePlaced(std::move(task), ForceQueuingTag());</div>
@@ -810,6 +810,7 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a0fa9f5439135d62f4c2c4ef22555552a"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a0fa9f5439135d62f4c2c4ef22555552a">dispenso::ConcurrentTaskSet::schedule</a></div><div class="ttdeci">void schedule(F &amp;&amp;f, bool skipRecheck=false, float poolRecursiveLoadFactor=kDefaultPoolRecursiveLoadFactor)</div><div class="ttdef"><b>Definition</b> <a href="#l00470">task_set.h:470</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a248cfe647d470b481b062b4d7f531151"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a248cfe647d470b481b062b4d7f531151">dispenso::ConcurrentTaskSet::ConcurrentTaskSet</a></div><div class="ttdeci">ConcurrentTaskSet(ThreadPool &amp;p, ssize_t stealingLoadMultiplier)</div><div class="ttdef"><b>Definition</b> <a href="#l00439">task_set.h:439</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a60a0472be135c058a7bbe34274786790"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a60a0472be135c058a7bbe34274786790">dispenso::ConcurrentTaskSet::ConcurrentTaskSet</a></div><div class="ttdeci">ConcurrentTaskSet(ThreadPool &amp;pool, ParentCascadeCancel registerForParentCancel, ssize_t stealingLoadMultiplier=kDefaultStealingMultiplier, TaskCost cost=TaskCost::kHeavy)</div><div class="ttdef"><b>Definition</b> <a href="#l00413">task_set.h:413</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a710bac06cf6a5822c4cc364ab717afa0"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a710bac06cf6a5822c4cc364ab717afa0">dispenso::ConcurrentTaskSet::tryWait</a></div><div class="ttdeci">DISPENSO_DETAIL_DLL_ACCESS bool tryWait(size_t maxToExecute)</div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a72ff3af1484a7104e364d564b6ef63ae"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a72ff3af1484a7104e364d564b6ef63ae">dispenso::ConcurrentTaskSet::wait</a></div><div class="ttdeci">bool wait()</div><div class="ttdef"><b>Definition</b> <a href="#l00608">task_set.h:608</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_a7b03e6239e7982f2d3cdc504606c6165"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#a7b03e6239e7982f2d3cdc504606c6165">dispenso::ConcurrentTaskSet::canceled</a></div><div class="ttdeci">bool canceled() const</div><div class="ttdef"><b>Definition</b> <a href="#l00646">task_set.h:646</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_aa0963d05833a814e605c8ef7d4a7e251"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#aa0963d05833a814e605c8ef7d4a7e251">dispenso::ConcurrentTaskSet::ConcurrentTaskSet</a></div><div class="ttdeci">ConcurrentTaskSet(ThreadPool &amp;p, TaskCost cost)</div><div class="ttdef"><b>Definition</b> <a href="#l00435">task_set.h:435</a></div></div>
@@ -819,21 +820,20 @@ $(function(){initNavTree('task__set_8h_source.html',''); initResizable(true); })
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_acb022ccd94e9af3c06ef15554be1bb1d"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#acb022ccd94e9af3c06ef15554be1bb1d">dispenso::ConcurrentTaskSet::scheduleBulk</a></div><div class="ttdeci">void scheduleBulk(size_t count, Generator &amp;&amp;gen)</div><div class="ttdef"><b>Definition</b> <a href="#l00565">task_set.h:565</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_ad50be57caee21bdd81ca59fb1f62d4c7"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#ad50be57caee21bdd81ca59fb1f62d4c7">dispenso::ConcurrentTaskSet::cancel</a></div><div class="ttdeci">void cancel()</div><div class="ttdef"><b>Definition</b> <a href="#l00637">task_set.h:637</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_ad594abbb3f6399eaaa121c829157296a"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#ad594abbb3f6399eaaa121c829157296a">dispenso::ConcurrentTaskSet::ConcurrentTaskSet</a></div><div class="ttdeci">ConcurrentTaskSet(ThreadPool &amp;p)</div><div class="ttdef"><b>Definition</b> <a href="#l00431">task_set.h:431</a></div></div>
-<div class="ttc" id="aclassdispenso_1_1_concurrent_task_set_html_affdda0f9e4d3108ccacece7d26860753"><div class="ttname"><a href="classdispenso_1_1_concurrent_task_set.html#affdda0f9e4d3108ccacece7d26860753">dispenso::ConcurrentTaskSet::tryWait</a></div><div class="ttdeci">DISPENSO_DLL_ACCESS bool tryWait(size_t maxToExecute)</div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html"><div class="ttname"><a href="classdispenso_1_1_task_set.html">dispenso::TaskSet</a></div><div class="ttdef"><b>Definition</b> <a href="#l00085">task_set.h:85</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_a1934b529a710107bb0c5f030fe261199"><div class="ttname"><a href="classdispenso_1_1_task_set.html#a1934b529a710107bb0c5f030fe261199">dispenso::TaskSet::TaskSet</a></div><div class="ttdeci">TaskSet(ThreadPool &amp;p, ssize_t stealingLoadMultiplier)</div><div class="ttdef"><b>Definition</b> <a href="#l00105">task_set.h:105</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_a2fbdd27aa8ffcb216e51f45aad709f12"><div class="ttname"><a href="classdispenso_1_1_task_set.html#a2fbdd27aa8ffcb216e51f45aad709f12">dispenso::TaskSet::~TaskSet</a></div><div class="ttdeci">~TaskSet()</div><div class="ttdef"><b>Definition</b> <a href="#l00260">task_set.h:260</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_a422828f7619de80efcdd865b4aadfe81"><div class="ttname"><a href="classdispenso_1_1_task_set.html#a422828f7619de80efcdd865b4aadfe81">dispenso::TaskSet::scheduleBulk</a></div><div class="ttdeci">void scheduleBulk(size_t count, Generator &amp;&amp;gen)</div><div class="ttdef"><b>Definition</b> <a href="#l00175">task_set.h:175</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_a4ceb7a54821d9e649090f17449bfc400"><div class="ttname"><a href="classdispenso_1_1_task_set.html#a4ceb7a54821d9e649090f17449bfc400">dispenso::TaskSet::schedule</a></div><div class="ttdeci">void schedule(F &amp;&amp;f)</div><div class="ttdef"><b>Definition</b> <a href="#l00126">task_set.h:126</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_a581c877e44900e62ceacf4281d477ffd"><div class="ttname"><a href="classdispenso_1_1_task_set.html#a581c877e44900e62ceacf4281d477ffd">dispenso::TaskSet::scheduleBulk</a></div><div class="ttdeci">void scheduleBulk(size_t count, Generator &amp;&amp;gen, ForceQueuingTag)</div><div class="ttdef"><b>Definition</b> <a href="#l00188">task_set.h:188</a></div></div>
-<div class="ttc" id="aclassdispenso_1_1_task_set_html_aa616383111fae3c385840bfc677e7ffa"><div class="ttname"><a href="classdispenso_1_1_task_set.html#aa616383111fae3c385840bfc677e7ffa">dispenso::TaskSet::tryWait</a></div><div class="ttdeci">DISPENSO_DLL_ACCESS bool tryWait(size_t maxToExecute)</div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_aaa78e80f5277f1d3ed7132a41a87e913"><div class="ttname"><a href="classdispenso_1_1_task_set.html#aaa78e80f5277f1d3ed7132a41a87e913">dispenso::TaskSet::canceled</a></div><div class="ttdeci">bool canceled() const</div><div class="ttdef"><b>Definition</b> <a href="#l00248">task_set.h:248</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_task_set_html_ab17f1ed4de3e2631cd0e30d5d3ee9a51"><div class="ttname"><a href="classdispenso_1_1_task_set.html#ab17f1ed4de3e2631cd0e30d5d3ee9a51">dispenso::TaskSet::tryWait</a></div><div class="ttdeci">DISPENSO_DETAIL_DLL_ACCESS bool tryWait(size_t maxToExecute)</div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_acf2fa200d57c597d9df06f95825d0f08"><div class="ttname"><a href="classdispenso_1_1_task_set.html#acf2fa200d57c597d9df06f95825d0f08">dispenso::TaskSet::TaskSet</a></div><div class="ttdeci">TaskSet(ThreadPool &amp;p, ParentCascadeCancel registerForParentCancel, ssize_t stealingLoadMultiplier=kDefaultStealingMultiplier)</div><div class="ttdef"><b>Definition</b> <a href="#l00095">task_set.h:95</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_adaf78b774cf53f55332f6708f988fc02"><div class="ttname"><a href="classdispenso_1_1_task_set.html#adaf78b774cf53f55332f6708f988fc02">dispenso::TaskSet::cancel</a></div><div class="ttdeci">void cancel()</div><div class="ttdef"><b>Definition</b> <a href="#l00239">task_set.h:239</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_ae2d95692c1fddea054ae0922ece6fb19"><div class="ttname"><a href="classdispenso_1_1_task_set.html#ae2d95692c1fddea054ae0922ece6fb19">dispenso::TaskSet::TaskSet</a></div><div class="ttdeci">TaskSet(ThreadPool &amp;p)</div><div class="ttdef"><b>Definition</b> <a href="#l00102">task_set.h:102</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_task_set_html_aeb89ca02444f82497b0ed81543ab4d4b"><div class="ttname"><a href="classdispenso_1_1_task_set.html#aeb89ca02444f82497b0ed81543ab4d4b">dispenso::TaskSet::wait</a></div><div class="ttdeci">bool wait()</div><div class="ttdef"><b>Definition</b> <a href="#l00209">task_set.h:209</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_thread_pool_html"><div class="ttname"><a href="classdispenso_1_1_thread_pool.html">dispenso::ThreadPool</a></div><div class="ttdef"><b>Definition</b> <a href="thread__pool_8h_source.html#l00184">thread_pool.h:184</a></div></div>
-<div class="ttc" id="aplatform_8h_html_ae54d1f01822e49385f244d7c5b59df31"><div class="ttname"><a href="platform_8h.html#ae54d1f01822e49385f244d7c5b59df31">dispenso::kDestructiveInterferenceSize</a></div><div class="ttdeci">constexpr size_t kDestructiveInterferenceSize</div><div class="ttdoc">The minimum distance (and alignment) between data written by different threads that keeps them from s...</div><div class="ttdef"><b>Definition</b> <a href="platform_8h_source.html#l00194">platform.h:194</a></div></div>
+<div class="ttc" id="aplatform_8h_html_ae54d1f01822e49385f244d7c5b59df31"><div class="ttname"><a href="platform_8h.html#ae54d1f01822e49385f244d7c5b59df31">dispenso::kDestructiveInterferenceSize</a></div><div class="ttdeci">constexpr size_t kDestructiveInterferenceSize</div><div class="ttdoc">The minimum distance (and alignment) between data written by different threads that keeps them from s...</div><div class="ttdef"><b>Definition</b> <a href="platform_8h_source.html#l00203">platform.h:203</a></div></div>
 <div class="ttc" id="asmall__buffer__allocator_8h_html"><div class="ttname"><a href="small__buffer__allocator_8h.html">small_buffer_allocator.h</a></div></div>
 <div class="ttc" id="atask__set_8h_html_a52c2043af468d8544e92cd1a22833535"><div class="ttname"><a href="task__set_8h.html#a52c2043af468d8544e92cd1a22833535">dispenso::TaskCost</a></div><div class="ttdeci">TaskCost</div><div class="ttdef"><b>Definition</b> <a href="#l00060">task_set.h:60</a></div></div>
 <div class="ttc" id="atask__set_8h_html_a628f16bca60510e40fe98592c1d088dd"><div class="ttname"><a href="task__set_8h.html#a628f16bca60510e40fe98592c1d088dd">dispenso::currentTaskCanceled</a></div><div class="ttdeci">bool currentTaskCanceled()</div><div class="ttdef"><b>Definition</b> <a href="#l00914">task_set.h:914</a></div></div>

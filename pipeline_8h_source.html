@@ -161,7 +161,7 @@ $(function(){initNavTree('pipeline_8h_source.html',''); initResizable(true); });
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Stages&gt;</div>
 <div class="foldopen" id="foldopen00134" data-start="{" data-end="}">
 <div class="line"><a id="l00134" name="l00134"></a><span class="lineno"><a class="line" href="pipeline_8h.html#a9a0289cbbb678c03532bdf458da1401b">  134</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="pipeline_8h.html#a5438114dce2544c8cdab8100309478ab">pipeline</a>(Stages&amp;&amp;... sIn) {</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>  <a class="code hl_function" href="pipeline_8h.html#a5438114dce2544c8cdab8100309478ab">pipeline</a>(<a class="code hl_function" href="thread__pool_8h.html#a482a36a8ab5d9a9c8667474bf0ec92d8">globalThreadPool</a>(), std::forward&lt;Stages&gt;(sIn)...);</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>  <a class="code hl_function" href="pipeline_8h.html#a5438114dce2544c8cdab8100309478ab">pipeline</a>(<a class="code hl_function" href="thread__pool_8h.html#ae739e559fb0a2fcd95e0082119d7e7b0">globalThreadPool</a>(), std::forward&lt;Stages&gt;(sIn)...);</div>
 <div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>}</div>
 </div>
 <div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span> </div>
@@ -171,7 +171,7 @@ $(function(){initNavTree('pipeline_8h_source.html',''); initResizable(true); });
 <div class="ttc" id="apipeline_8h_html_a360af299cbfaa8e0069ec014f87d1ddb"><div class="ttname"><a href="pipeline_8h.html#a360af299cbfaa8e0069ec014f87d1ddb">dispenso::stage</a></div><div class="ttdeci">auto stage(F &amp;&amp;f, ssize_t limit)</div><div class="ttdef"><b>Definition</b> <a href="#l00045">pipeline.h:45</a></div></div>
 <div class="ttc" id="apipeline_8h_html_a5438114dce2544c8cdab8100309478ab"><div class="ttname"><a href="pipeline_8h.html#a5438114dce2544c8cdab8100309478ab">dispenso::pipeline</a></div><div class="ttdeci">void pipeline(ThreadPool &amp;pool, Stages &amp;&amp;... sIn)</div><div class="ttdef"><b>Definition</b> <a href="#l00103">pipeline.h:103</a></div></div>
 <div class="ttc" id="apipeline_8h_html_aa1d380eb639cdbd92330b96253a68e4a"><div class="ttname"><a href="pipeline_8h.html#aa1d380eb639cdbd92330b96253a68e4a">dispenso::kStageNoLimit</a></div><div class="ttdeci">constexpr ssize_t kStageNoLimit</div><div class="ttdef"><b>Definition</b> <a href="#l00028">pipeline.h:28</a></div></div>
-<div class="ttc" id="athread__pool_8h_html_a482a36a8ab5d9a9c8667474bf0ec92d8"><div class="ttname"><a href="thread__pool_8h.html#a482a36a8ab5d9a9c8667474bf0ec92d8">dispenso::globalThreadPool</a></div><div class="ttdeci">DISPENSO_DLL_ACCESS ThreadPool &amp; globalThreadPool()</div></div>
+<div class="ttc" id="athread__pool_8h_html_ae739e559fb0a2fcd95e0082119d7e7b0"><div class="ttname"><a href="thread__pool_8h.html#ae739e559fb0a2fcd95e0082119d7e7b0">dispenso::globalThreadPool</a></div><div class="ttdeci">DISPENSO_DETAIL_DLL_ACCESS ThreadPool &amp; globalThreadPool()</div></div>
 <div class="ttc" id="autil_8h_html"><div class="ttname"><a href="util_8h.html">util.h</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

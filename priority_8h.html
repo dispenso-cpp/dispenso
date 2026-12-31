@@ -146,12 +146,12 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:afaef59f33e49220ab52f4462ad8a9fb3" id="r_afaef59f33e49220ab52f4462ad8a9fb3"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS <a class="el" href="structdispenso_1_1_cpu_priority_result.html">CpuPriorityResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afaef59f33e49220ab52f4462ad8a9fb3">dispenso::setCpuPriority</a> (<a class="el" href="#a1d013c01d6fd941926c69f30139f2baf">CpuPriority</a> level)</td></tr>
-<tr class="separator:afaef59f33e49220ab52f4462ad8a9fb3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2d9f4fb0762e3ef50a4a0be4c576842b" id="r_a2d9f4fb0762e3ef50a4a0be4c576842b"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS <a class="el" href="structdispenso_1_1_io_priority_result.html">IoPriorityResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d9f4fb0762e3ef50a4a0be4c576842b">dispenso::setIoPriority</a> (<a class="el" href="#a51aa6699cb96cc6a7d966427cd633479">IoPriority</a> io)</td></tr>
-<tr class="separator:a2d9f4fb0762e3ef50a4a0be4c576842b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a43484815a61996126df21628bf140311" id="r_a43484815a61996126df21628bf140311"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS <a class="el" href="structdispenso_1_1_cpu_priority_state.html">CpuPriorityState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43484815a61996126df21628bf140311">dispenso::cpuPriority</a> ()</td></tr>
-<tr class="separator:a43484815a61996126df21628bf140311"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3343ec08e9a88b5e55168da1dcaef40e" id="r_a3343ec08e9a88b5e55168da1dcaef40e"><td class="memItemLeft" align="right" valign="top">DISPENSO_DETAIL_DLL_ACCESS <a class="el" href="structdispenso_1_1_cpu_priority_result.html">CpuPriorityResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3343ec08e9a88b5e55168da1dcaef40e">dispenso::setCpuPriority</a> (<a class="el" href="#a1d013c01d6fd941926c69f30139f2baf">CpuPriority</a> level)</td></tr>
+<tr class="separator:a3343ec08e9a88b5e55168da1dcaef40e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a60725aef0f5ac106a2af1f8798a02d27" id="r_a60725aef0f5ac106a2af1f8798a02d27"><td class="memItemLeft" align="right" valign="top">DISPENSO_DETAIL_DLL_ACCESS <a class="el" href="structdispenso_1_1_io_priority_result.html">IoPriorityResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a60725aef0f5ac106a2af1f8798a02d27">dispenso::setIoPriority</a> (<a class="el" href="#a51aa6699cb96cc6a7d966427cd633479">IoPriority</a> io)</td></tr>
+<tr class="separator:a60725aef0f5ac106a2af1f8798a02d27"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a11b6d2412d4b2420b200e27c6e54878e" id="r_a11b6d2412d4b2420b200e27c6e54878e"><td class="memItemLeft" align="right" valign="top">DISPENSO_DETAIL_DLL_ACCESS <a class="el" href="structdispenso_1_1_cpu_priority_state.html">CpuPriorityState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11b6d2412d4b2420b200e27c6e54878e">dispenso::cpuPriority</a> ()</td></tr>
+<tr class="separator:a11b6d2412d4b2420b200e27c6e54878e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Setting the calling thread's CPU priority (setCpuPriority(), cpuPriority()) and I/O priority (setIoPriority()).</p>
@@ -269,7 +269,7 @@ New threads inherit their creator's level on Linux (nice value, scheduling polic
 </td></tr>
 <tr><td class="fieldname"><a id="aec770175ea2759cd0cd460ac158bfb05a8554ab1ea5f616650e23048f5b7aef43" name="aec770175ea2759cd0cd460ac158bfb05a8554ab1ea5f616650e23048f5b7aef43"></a>kUnsupported&#160;</td><td class="fielddoc"><p>This platform has no per-thread way to apply the priority, or (macOS) the thread is under a Mach scheduling policy, which takes it out of QoS for good (see <a class="el" href="priority_8h.html">priority.h</a>). </p>
 </td></tr>
-<tr><td class="fieldname"><a id="aec770175ea2759cd0cd460ac158bfb05a357bafb37f0c1684342042246c1839a3" name="aec770175ea2759cd0cd460ac158bfb05a357bafb37f0c1684342042246c1839a3"></a>kRealtimePolicy&#160;</td><td class="fielddoc"><p>The thread is under a real-time policy, which <a class="el" href="#afaef59f33e49220ab52f4462ad8a9fb3">setCpuPriority()</a> does not replace; leave it with the platform's API first. </p>
+<tr><td class="fieldname"><a id="aec770175ea2759cd0cd460ac158bfb05a357bafb37f0c1684342042246c1839a3" name="aec770175ea2759cd0cd460ac158bfb05a357bafb37f0c1684342042246c1839a3"></a>kRealtimePolicy&#160;</td><td class="fielddoc"><p>The thread is under a real-time policy, which <a class="el" href="#a3343ec08e9a88b5e55168da1dcaef40e">setCpuPriority()</a> does not replace; leave it with the platform's API first. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="aec770175ea2759cd0cd460ac158bfb05ab62fa3c9492b6dae76c23d6dfa466611" name="aec770175ea2759cd0cd460ac158bfb05ab62fa3c9492b6dae76c23d6dfa466611"></a>kFailed&#160;</td><td class="fielddoc"><p>The OS refused for another reason; the result's osError says which. </p>
 </td></tr>
@@ -280,14 +280,14 @@ New threads inherit their creator's level on Linux (nice value, scheduling polic
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
-<a id="a43484815a61996126df21628bf140311" name="a43484815a61996126df21628bf140311"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a43484815a61996126df21628bf140311">&#9670;&#160;</a></span>cpuPriority()</h2>
+<a id="a11b6d2412d4b2420b200e27c6e54878e" name="a11b6d2412d4b2420b200e27c6e54878e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11b6d2412d4b2420b200e27c6e54878e">&#9670;&#160;</a></span>cpuPriority()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">DISPENSO_DLL_ACCESS CpuPriorityState dispenso::cpuPriority </td>
+          <td class="memname">DISPENSO_DETAIL_DLL_ACCESS CpuPriorityState dispenso::cpuPriority </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -298,14 +298,14 @@ New threads inherit their creator's level on Linux (nice value, scheduling polic
 
 </div>
 </div>
-<a id="afaef59f33e49220ab52f4462ad8a9fb3" name="afaef59f33e49220ab52f4462ad8a9fb3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afaef59f33e49220ab52f4462ad8a9fb3">&#9670;&#160;</a></span>setCpuPriority()</h2>
+<a id="a3343ec08e9a88b5e55168da1dcaef40e" name="a3343ec08e9a88b5e55168da1dcaef40e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3343ec08e9a88b5e55168da1dcaef40e">&#9670;&#160;</a></span>setCpuPriority()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">DISPENSO_DLL_ACCESS CpuPriorityResult dispenso::setCpuPriority </td>
+          <td class="memname">DISPENSO_DETAIL_DLL_ACCESS CpuPriorityResult dispenso::setCpuPriority </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="#a1d013c01d6fd941926c69f30139f2baf">CpuPriority</a></td>          <td class="paramname"><span class="paramname"><em>level</em></span></td><td>)</td>
           <td></td>
@@ -324,14 +324,14 @@ New threads inherit their creator's level on Linux (nice value, scheduling polic
 
 </div>
 </div>
-<a id="a2d9f4fb0762e3ef50a4a0be4c576842b" name="a2d9f4fb0762e3ef50a4a0be4c576842b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2d9f4fb0762e3ef50a4a0be4c576842b">&#9670;&#160;</a></span>setIoPriority()</h2>
+<a id="a60725aef0f5ac106a2af1f8798a02d27" name="a60725aef0f5ac106a2af1f8798a02d27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a60725aef0f5ac106a2af1f8798a02d27">&#9670;&#160;</a></span>setIoPriority()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">DISPENSO_DLL_ACCESS IoPriorityResult dispenso::setIoPriority </td>
+          <td class="memname">DISPENSO_DETAIL_DLL_ACCESS IoPriorityResult dispenso::setIoPriority </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="#a51aa6699cb96cc6a7d966427cd633479">IoPriority</a></td>          <td class="paramname"><span class="paramname"><em>io</em></span></td><td>)</td>
           <td></td>

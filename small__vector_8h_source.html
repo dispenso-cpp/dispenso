@@ -555,10 +555,10 @@ $(function(){initNavTree('small__vector_8h_source.html',''); initResizable(true)
 <div class="line"><a id="l00507" name="l00507"></a><span class="lineno">  507</span>    <span class="comment">// x86-32, aarch64, riscv32 and riscv64, which is not what a genuine logic</span></div>
 <div class="line"><a id="l00508" name="l00508"></a><span class="lineno">  508</span>    <span class="comment">// error would look like. Simplifying the move paths to a single size_</span></div>
 <div class="line"><a id="l00509" name="l00509"></a><span class="lineno">  509</span>    <span class="comment">// assignment did not change its mind either.</span></div>
-<div class="line"><a id="l00510" name="l00510"></a><span class="lineno">  510</span>    DISPENSO_DISABLE_WARNING_PUSH</div>
-<div class="line"><a id="l00511" name="l00511"></a><span class="lineno">  511</span>    DISPENSO_DISABLE_WARNING_FREE_NONHEAP_OBJECT</div>
+<div class="line"><a id="l00510" name="l00510"></a><span class="lineno">  510</span>    DISPENSO_DETAIL_DISABLE_WARNING_PUSH</div>
+<div class="line"><a id="l00511" name="l00511"></a><span class="lineno">  511</span>    DISPENSO_DETAIL_DISABLE_WARNING_FREE_NONHEAP_OBJECT</div>
 <div class="line"><a id="l00512" name="l00512"></a><span class="lineno">  512</span>    std::allocator&lt;T&gt;().deallocate(ptr, count);</div>
-<div class="line"><a id="l00513" name="l00513"></a><span class="lineno">  513</span>    DISPENSO_DISABLE_WARNING_POP</div>
+<div class="line"><a id="l00513" name="l00513"></a><span class="lineno">  513</span>    DISPENSO_DETAIL_DISABLE_WARNING_POP</div>
 <div class="line"><a id="l00514" name="l00514"></a><span class="lineno">  514</span>  }</div>
 <div class="line"><a id="l00515" name="l00515"></a><span class="lineno">  515</span> </div>
 <div class="line"><a id="l00516" name="l00516"></a><span class="lineno">  516</span>  <span class="comment">// Grow to heap storage with the specified capacity.</span></div>

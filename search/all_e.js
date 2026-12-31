@@ -12,7 +12,7 @@ var searchData=
   ['platform_2eh_9',['platform.h',['../platform_8h.html',1,'']]],
   ['pool_5fallocator_2eh_10',['pool_allocator.h',['../pool__allocator_8h.html',1,'']]],
   ['poolallocator_11',['PoolAllocator',['../pool__allocator_8h.html#ad5408f27675c858d8df6a3d46b789b67',1,'dispenso']]],
-  ['poolallocatort_12',['PoolAllocatorT',['../classdispenso_1_1_pool_allocator_t.html',1,'dispenso::PoolAllocatorT&lt; kThreadSafe &gt;'],['../classdispenso_1_1_pool_allocator_t.html#aca4e28eddba3aac2339563d8ab1624b7',1,'dispenso::PoolAllocatorT::PoolAllocatorT()']]],
+  ['poolallocatort_12',['PoolAllocatorT',['../classdispenso_1_1_pool_allocator_t.html',1,'dispenso::PoolAllocatorT&lt; kThreadSafe &gt;'],['../classdispenso_1_1_pool_allocator_t.html#a7f404061a42e7ab9f6f0f894a61bd86c',1,'dispenso::PoolAllocatorT::PoolAllocatorT()']]],
   ['poolloadmultiplier_13',['poolLoadMultiplier',['../structdispenso_1_1_thread_pool_options.html#a82f6f05a7038da75db78e073937fef9b',1,'dispenso::ThreadPoolOptions']]],
   ['pop_5fback_14',['pop_back',['../classdispenso_1_1_concurrent_vector.html#a6df17279a0127ce60af3abb56121678b',1,'dispenso::ConcurrentVector::pop_back()'],['../classdispenso_1_1_small_vector.html#a6457f104e34ac4cd494f0d3a73e370c5',1,'dispenso::SmallVector::pop_back()']]],
   ['priority_2eh_15',['priority.h',['../priority_8h.html',1,'']]],
