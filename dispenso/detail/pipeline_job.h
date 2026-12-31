@@ -262,20 +262,6 @@ inline void relaxFor(uint64_t units) {
   } while (FastClock::now() < end);
 }
 
-// Rings are over-aligned (their slots are padded to cache lines), and plain new does not honour
-// extended alignment before C++17; lanes and node counts use makeAlignedArray for the same reason.
-template <typename T>
-T* newAligned() {
-  return new (::dispenso::detail::alignedMallocOrThrow(sizeof(T), alignof(T))) T();
-}
-template <typename T>
-void deleteAligned(T* p) noexcept {
-  if (p) {
-    p->~T();
-    ::dispenso::detail::alignedFree(p);
-  }
-}
-
 // A queued item and its tag, as a lane slot holds it. has is false in an empty slot, and in one
 // whose item threw while moving in or out.
 template <typename In>
@@ -448,18 +434,18 @@ struct StageGate {
     std::atomic<ssize_t> queued{0};
     std::atomic<Ring*> ring{nullptr};
     ~Lane() {
-      deleteAligned(ring.load(std::memory_order_relaxed));
+      delete ring.load(std::memory_order_relaxed);
     }
     Ring& get() {
       Ring* q = ring.load(std::memory_order_acquire);
       if (q) {
         return *q;
       }
-      Ring* made = newAligned<Ring>();
+      Ring* made = new Ring();
       if (ring.compare_exchange_strong(q, made, std::memory_order_acq_rel)) {
         return *made;
       }
-      deleteAligned(made);
+      delete made;
       return *q;
     }
   };
@@ -474,8 +460,8 @@ struct StageGate {
         permits(std::min(limit, capIn)),
         map(LaneMap::get()),
         numLanes(map.numLanes),
-        lanes(makeAlignedArray<Lane>(static_cast<size_t>(numLanes))),
-        nodes(makeAlignedArray<NodeCount>(static_cast<size_t>(map.numNodes))) {}
+        lanes(std::make_unique<Lane[]>(static_cast<size_t>(numLanes))),
+        nodes(std::make_unique<NodeCount[]>(static_cast<size_t>(map.numNodes))) {}
 
   int32_t laneOf(int32_t cpu) const {
     return map.laneOf(cpu);
@@ -679,8 +665,8 @@ struct StageGate {
   alignas(kDestructiveInterferenceSize) std::atomic<uint32_t> downNs{kUnmeasured};
   const LaneMap& map;
   const int32_t numLanes;
-  std::unique_ptr<Lane[], AlignedArrayFreeDeleter<Lane>> lanes;
-  std::unique_ptr<NodeCount[], AlignedArrayFreeDeleter<NodeCount>> nodes;
+  std::unique_ptr<Lane[]> lanes;
+  std::unique_ptr<NodeCount[]> nodes;
 };
 
 // For a serial stage, wait a little for the permit instead of queueing the item: the holder would
@@ -850,21 +836,20 @@ struct StageNode<In, S, S2, Rest...> {
   // Runs the stage on x (tagged tag). Returns whether it produced an item for the next stage (in
   // out), and its tag in outTag.
   bool runStage(PipelineRun& run, In&& x, int32_t tag, std::optional<Out>& out, int32_t& outTag) {
-    bool have = runStageImpl(run, std::move(x), out, std::integral_constant<bool, kFilters>());
+    (void)run;
+    bool have = true;
+    if constexpr (kFilters) {
+      auto r = stage(std::move(x));
+      if (r) {
+        out.emplace(std::move(*r));
+      } else {
+        have = false;
+      }
+    } else {
+      out.emplace(stage(std::move(x)));
+    }
     outTag = gate.serial ? tag : ItemTag::now();
     return have;
-  }
-  bool runStageImpl(PipelineRun& /*run*/, In&& x, std::optional<Out>& out, std::true_type) {
-    auto r = stage(std::move(x));
-    if (!r) {
-      return false;
-    }
-    out.emplace(std::move(r.value()));
-    return true;
-  }
-  bool runStageImpl(PipelineRun& /*run*/, In&& x, std::optional<Out>& out, std::false_type) {
-    out.emplace(stage(std::move(x)));
-    return true;
   }
 
   // Runs x holding a permit. While items wait at a limited stage, keeps the permit and takes the

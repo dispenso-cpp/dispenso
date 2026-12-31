@@ -489,30 +489,16 @@ class SmallVector {
       ptr[i].~T();
     }
     if (!isInline()) {
-      deallocate(storage_.heap_.ptr);
+      deallocate(storage_.heap_.ptr, storage_.heap_.capacity);
     }
   }
 
-  // Heap storage for over-aligned T must honour alignof(T). An untyped ::operator new(size) call
-  // only guarantees the default new alignment, in every standard: C++17's over-aligned allocation
-  // applies to new-expressions, not to direct calls like these. Over-aligned T therefore goes
-  // through dispenso's aligned allocation.
-  // TODO: Once C++17 is the minimum, std::allocator<T> (which honours over-alignment since C++17)
-  // can replace both branches of allocate() and deallocate().
-  static constexpr bool kOverAligned = alignof(T) > alignof(std::max_align_t);
-
+  // Heap storage; std::allocator honours alignof(T), over-aligned T included.
   static T* allocate(size_type count) {
-    if (kOverAligned) {
-      return static_cast<T*>(detail::alignedMallocOrThrow(count * sizeof(T), alignof(T)));
-    }
-    return static_cast<T*>(::operator new(count * sizeof(T)));
+    return std::allocator<T>().allocate(count);
   }
 
-  static void deallocate(T* ptr) noexcept {
-    if (kOverAligned) {
-      detail::alignedFree(ptr);
-      return;
-    }
+  static void deallocate(T* ptr, size_type count) noexcept {
     // GCC on 32-bit ARM reports this, called from destroyAll(), as freeing the
     // inline buffer. It is a false positive: the heap bit lives inside size_
     // and the buffer is a union member aliasing heap_.ptr, and across the
@@ -523,7 +509,7 @@ class SmallVector {
     // assignment did not change its mind either.
     DISPENSO_DISABLE_WARNING_PUSH
     DISPENSO_DISABLE_WARNING_FREE_NONHEAP_OBJECT
-    ::operator delete(ptr);
+    std::allocator<T>().deallocate(ptr, count);
     DISPENSO_DISABLE_WARNING_POP
   }
 
@@ -536,7 +522,7 @@ class SmallVector {
     try {
       transferTo(newData);
     } catch (...) {
-      deallocate(newData);
+      deallocate(newData, newCap);
       throw;
     }
 #else
@@ -581,7 +567,7 @@ class SmallVector {
     }
 
     if (!isInline()) {
-      deallocate(storage_.heap_.ptr);
+      deallocate(storage_.heap_.ptr, storage_.heap_.capacity);
     }
 
     storage_.heap_.ptr = newData;
@@ -601,14 +587,14 @@ class SmallVector {
     try {
       new (newData + sz) T(std::forward<Args>(args)...);
     } catch (...) {
-      deallocate(newData);
+      deallocate(newData, newCap);
       throw;
     }
     try {
       transferTo(newData);
     } catch (...) {
       newData[sz].~T();
-      deallocate(newData);
+      deallocate(newData, newCap);
       throw;
     }
 #else

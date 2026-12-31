@@ -64,7 +64,7 @@ namespace dispenso {
  * @brief Macro for conditionally applying C++20 concept constraints.
  *
  * On C++20 with concepts support, this expands to a requires clause.
- * On C++14/17, this expands to nothing, maintaining backward compatibility.
+ * On C++17, this expands to nothing.
  *
  * Example usage:
  * @code
@@ -81,12 +81,11 @@ namespace dispenso {
 
 /**
  * @def DISPENSO_DEPRECATED
- * @brief Marks a function, type or variable as deprecated, with a message. It is the standard
- * <code>[[deprecated]]</code>, which every supported standard (C++14 on) has.
+ * @brief Marks a function, type, variable or enumerator as deprecated, with a message. It is the
+ * standard <code>[[deprecated]]</code>, which DISPENSO_NO_DEPRECATION_WARNINGS turns off.
  *
  * @def DISPENSO_DEPRECATED_ENUMERATOR
- * @brief Marks an enumerator as deprecated. Standard attributes on enumerators arrived in C++17;
- * under C++14, GCC and Clang get their own attribute instead, and other compilers no warning.
+ * @brief The same as DISPENSO_DEPRECATED (enumerators needed their own spelling before C++17).
  *
  * Define DISPENSO_NO_DEPRECATION_WARNINGS before including dispenso (or on the command line) to
  * turn both off, e.g. for a build that treats warnings as errors and cannot migrate yet.
@@ -98,13 +97,7 @@ namespace dispenso {
 #define DISPENSO_DEPRECATED_ENUMERATOR(msg)
 #else
 #define DISPENSO_DEPRECATED(msg) [[deprecated(msg)]]
-#if DISPENSO_CPLUSPLUS >= 201703L
 #define DISPENSO_DEPRECATED_ENUMERATOR(msg) [[deprecated(msg)]]
-#elif defined(__GNUC__) || defined(__clang__)
-#define DISPENSO_DEPRECATED_ENUMERATOR(msg) __attribute__((deprecated(msg)))
-#else
-#define DISPENSO_DEPRECATED_ENUMERATOR(msg)
-#endif
 #endif // DISPENSO_NO_DEPRECATION_WARNINGS
 
 #if defined(DISPENSO_SHARED_LIB)
@@ -350,11 +343,6 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
  *
  * Useful for avoiding false sharing in concurrent data structures.
  *
- * @note Before C++17, std::allocator does not honour over-alignment, so elements of e.g. a
- * <code>std::vector<CacheAligned<T>></code> are not guaranteed to be cache-line aligned (and
- * accessing them is undefined behaviour) unless the container uses an allocator that respects
- * <code>alignof(CacheAligned<T>)</code>.
- *
  * @tparam T The type to wrap with cache line alignment.
  */
 template <typename T>
@@ -437,41 +425,6 @@ inline void alignedFree(void* ptr) {
   ::free(reinterpret_cast<void*>(recovered));
 }
 
-// Minimal standard allocator that honours alignof(T). Before C++17 std::allocator ignores
-// over-alignment, so standard containers of over-aligned types (e.g. CacheAligned<T>, or structs
-// with alignas(kCacheLineSize) members) would place elements at misaligned addresses. Deliberately
-// not an alias for std::allocator at C++17, so the container type (and which allocator frees its
-// memory) is the same whichever standard a translation unit is compiled with.
-// TODO: Once C++17 is the minimum, std::allocator honours over-alignment and replaces this.
-template <typename T>
-struct AlignedAllocator {
-  using value_type = T;
-  AlignedAllocator() noexcept = default;
-  template <typename U>
-  AlignedAllocator(const AlignedAllocator<U>&) noexcept {}
-  T* allocate(size_t n) {
-    if (n > std::numeric_limits<size_t>::max() / sizeof(T)) {
-#if defined(__cpp_exceptions)
-      throw std::bad_alloc();
-#else
-      std::abort();
-#endif // __cpp_exceptions
-    }
-    return static_cast<T*>(detail::alignedMallocOrThrow(n * sizeof(T), alignof(T)));
-  }
-  void deallocate(T* p, size_t) noexcept {
-    detail::alignedFree(p);
-  }
-};
-template <typename T, typename U>
-bool operator==(const AlignedAllocator<T>&, const AlignedAllocator<U>&) noexcept {
-  return true;
-}
-template <typename T, typename U>
-bool operator!=(const AlignedAllocator<T>&, const AlignedAllocator<U>&) noexcept {
-  return false;
-}
-
 template <typename T>
 struct AlignedFreeDeleter {
   void operator()(T* ptr) {
@@ -485,46 +438,6 @@ struct AlignedFreeDeleter<void> {
     detail::alignedFree(ptr);
   }
 };
-
-// Array deleter for aligned allocations. Destructor loop is elided by
-// the compiler for trivially destructible types.
-template <typename T>
-struct AlignedArrayFreeDeleter {
-  size_t count;
-  void operator()(T* ptr) {
-    for (size_t i = 0; i < count; ++i) {
-      ptr[i].~T();
-    }
-    detail::alignedFree(ptr);
-  }
-};
-
-// Allocate a value-initialized array of T with alignof(T) alignment.
-// Constructor/destructor loops are elided for trivial types.
-template <typename T>
-std::unique_ptr<T[], AlignedArrayFreeDeleter<T>> makeAlignedArray(size_t n) {
-  void* raw = detail::alignedMallocOrThrow(sizeof(T) * n, alignof(T));
-  T* arr = static_cast<T*>(raw);
-  for (size_t i = 0; i < n; ++i) {
-    new (&arr[i]) T();
-  }
-  return std::unique_ptr<T[], AlignedArrayFreeDeleter<T>>(arr, AlignedArrayFreeDeleter<T>{n});
-}
-
-// Allocate a single object of T with alignof(T) alignment.
-template <typename T, class... Args>
-std::unique_ptr<T, AlignedFreeDeleter<T>> makeAligned(Args&&... args) {
-  void* raw = detail::alignedMallocOrThrow(sizeof(T), alignof(T));
-  T* obj = new (raw) T(std::forward<Args>(args)...);
-  return std::unique_ptr<T, AlignedFreeDeleter<T>>(obj);
-}
-
-template <typename T, class... Args>
-std::shared_ptr<T> make_shared(Args&&... args) {
-  void* tv = alignedMallocOrThrow(sizeof(T), alignof(T));
-  T* t = new (tv) T(std::forward<Args>(args)...);
-  return std::shared_ptr<T>(t, AlignedFreeDeleter<T>());
-}
 
 inline constexpr uintptr_t alignToCacheLine(uintptr_t val) {
   constexpr uintptr_t kMask = kCacheLineSize - 1;

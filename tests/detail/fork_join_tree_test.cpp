@@ -95,7 +95,6 @@ TEST(ForkJoinTree, ShapeLevels) {
   EXPECT_EQ(ForkJoinTree::Shape(65).levels, 3u);
   EXPECT_EQ(ForkJoinTree::Shape(512).levels, 3u);
   EXPECT_EQ(ForkJoinTree::Shape(513).levels, 4u);
-  // Copies, so C++14 builds do not odr-use the static constexpr members.
   EXPECT_LE(
       ForkJoinTree::Shape(size_t{ForkJoinTree::kMaxSlots}).levels,
       size_t{ForkJoinTree::kMaxLevels});

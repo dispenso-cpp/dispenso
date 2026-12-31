@@ -77,7 +77,7 @@ void ThreadPool::resizeLocked(ssize_t sn) {
     }
     numRings_.store(n, std::memory_order_release);
 
-    auto newWake = detail::makeAligned<detail::PoolWakeState>(static_cast<int32_t>(n));
+    auto newWake = std::make_unique<detail::PoolWakeState>(static_cast<int32_t>(n));
     setWakeNodes(*newWake, *processNodeSets(), n);
     auto* rawNewWake = newWake.get();
     // Retained for the lifetime of the pool — never freed here. Freeing a retired

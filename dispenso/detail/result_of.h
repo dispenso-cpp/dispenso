@@ -12,14 +12,9 @@
 namespace dispenso {
 namespace detail {
 
-#if defined(__cpp_lib_is_invocable) && __cpp_lib_is_invocable >= 201703L
+// The result of invoking a decayed F with decayed Args (as std::async and std::thread do).
 template <typename F, typename... Args>
-using ResultOf = typename std::invoke_result_t<std::decay_t<F>, std::decay_t<Args>...>;
-#else
-template <typename F, typename... Args>
-using ResultOf =
-    typename std::result_of<typename std::decay<F>::type(typename std::decay<Args>::type...)>::type;
-#endif // c++17
+using ResultOf = std::invoke_result_t<std::decay_t<F>, std::decay_t<Args>...>;
 
 } // namespace detail
 } // namespace dispenso

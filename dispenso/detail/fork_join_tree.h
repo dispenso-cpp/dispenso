@@ -154,8 +154,8 @@ class ForkJoinTree {
       return;
     }
     size_t n = needed > 2 * capacity_ ? needed : 2 * capacity_;
-    auto storage = makeAlignedArray<Mailbox>(n);
-    auto claimStorage = makeAlignedArray<Mailbox>(n);
+    auto storage = std::make_unique<Mailbox[]>(n);
+    auto claimStorage = std::make_unique<Mailbox[]>(n);
     uint64_t empty = tag(closedGen, kNone);
     for (size_t i = 0; i < n; ++i) {
       storage[i].word.store(empty, std::memory_order_relaxed);
@@ -459,7 +459,7 @@ class ForkJoinTree {
   std::atomic<Mailbox*> boxes_{nullptr};
   std::atomic<Mailbox*> claims_{nullptr};
   size_t capacity_ = 0;
-  std::vector<decltype(makeAlignedArray<Mailbox>(0))> storage_;
+  std::vector<std::unique_ptr<Mailbox[]>> storage_;
 };
 
 } // namespace detail

@@ -47,11 +47,3 @@ Open `TODO` comments in the source, each named by file and function. See
 [the README](../README.md#conventions) for how these are kept in step.
 
 - **Launch policies for `dispenso::async`** (`dispenso/future.h`). Decide whether to extend the launch policies, building on `std::launch`, and whether `std::launch::async` should mean a new thread. Today it means `ForceQueuingTag`.
-- **Over-aligned allocation after C++17.** Before C++17, `new T` and `std::allocator<T>` ignore over-alignment, so dispenso allocates over-aligned types by hand. With C++17 as the minimum (the 2.0 row above), each of these becomes plain `new`, `std::make_unique`, `std::make_shared` or `std::allocator`:
-  - `detail::AlignedAllocator` (`dispenso/platform.h`; code TODO), used for `ThreadPool::threads_` and in two tests.
-  - `SmallVector::allocate` and `deallocate` (`dispenso/small_vector.h`; code TODO).
-  - `ThreadPool`'s class `operator new` and `operator delete` (`dispenso/thread_pool.h`), already compiled only below C++17.
-  - `detail::makeAligned`, `detail::makeAlignedArray` and `detail::make_shared` (`dispenso/platform.h`), and the `alignof(T)` placement-new allocations in `detail/pipeline_impl.h`, `graph.cpp` and `detail/concurrent_vector_impl.h`.
-  - The C++14 note on `CacheAligned` (`dispenso/platform.h`).
-
-  Allocations aligned beyond their type's own alignment stay: the small buffer allocator's chunks and blocks, arena buffers, `parallel_for`'s scratch buffers and `ResourcePool`'s padded slots. So does the public `dispenso::alignedMalloc`.
