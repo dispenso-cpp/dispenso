@@ -1,7 +1,6 @@
 var structdispenso_1_1_concurrent_object_arena =
 [
     [ "ConcurrentObjectArena", "structdispenso_1_1_concurrent_object_arena.html#a27805ff768827c1aad24867c47ec7947", null ],
-    [ "ConcurrentObjectArena", "structdispenso_1_1_concurrent_object_arena.html#a97beaf8f43ab51528598d980d520bb24", null ],
     [ "ConcurrentObjectArena", "structdispenso_1_1_concurrent_object_arena.html#a727fe346168e1672195109502e9c60dc", null ],
     [ "capacity", "structdispenso_1_1_concurrent_object_arena.html#a7fc57d61dec8f61aa526deb1461a1557", null ],
     [ "getBuffer", "structdispenso_1_1_concurrent_object_arena.html#a939d4457963bc55b0d97d737660cc7c7", null ],

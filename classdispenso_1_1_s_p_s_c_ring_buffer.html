@@ -143,9 +143,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:abc22acfc3eeacf3f3f022ad8938ce873" id="r_abc22acfc3eeacf3f3f022ad8938ce873"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc22acfc3eeacf3f3f022ad8938ce873">try_pop</a> (T &amp;item)</td></tr>
 <tr class="memdesc:abc22acfc3eeacf3f3f022ad8938ce873"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attempts to pop an element from the buffer.  <br /></td></tr>
 <tr class="separator:abc22acfc3eeacf3f3f022ad8938ce873"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:acc8ab4079eae3023d33de71680f2e28d" id="r_acc8ab4079eae3023d33de71680f2e28d"><td class="memItemLeft" align="right" valign="top">OpResult&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc8ab4079eae3023d33de71680f2e28d">try_pop</a> ()</td></tr>
-<tr class="memdesc:acc8ab4079eae3023d33de71680f2e28d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attempts to pop an element from the buffer, returning an optional.  <br /></td></tr>
-<tr class="separator:acc8ab4079eae3023d33de71680f2e28d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa863f805d5ed925ca1c9934d38f8089d" id="r_aa863f805d5ed925ca1c9934d38f8089d"><td class="memItemLeft" align="right" valign="top">std::optional&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa863f805d5ed925ca1c9934d38f8089d">try_pop</a> ()</td></tr>
+<tr class="memdesc:aa863f805d5ed925ca1c9934d38f8089d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attempts to pop an element from the buffer, returning an optional.  <br /></td></tr>
+<tr class="separator:aa863f805d5ed925ca1c9934d38f8089d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a268782c72bb128fa31f2fb6679343cfc" id="r_a268782c72bb128fa31f2fb6679343cfc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a268782c72bb128fa31f2fb6679343cfc">try_pop_into</a> (T *storage)</td></tr>
 <tr class="memdesc:a268782c72bb128fa31f2fb6679343cfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attempts to pop an element into uninitialized storage.  <br /></td></tr>
 <tr class="separator:a268782c72bb128fa31f2fb6679343cfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -190,7 +190,7 @@ class dispenso::SPSCRingBuffer&lt; T, Capacity, RoundUpToPowerOfTwo &gt;</div><p
 <h2>Thread Safety</h2>
 <p>This class is designed for exactly one producer thread and one consumer thread:</p><ul>
 <li>Only one thread may call <code><a class="el" href="#a8ccae05411a187a9c40efef9b0cbd565" title="Attempts to push an element into the buffer by moving.">try_push()</a></code> or <code><a class="el" href="#aa66db857adebaa5dd9a9461e7515b3cd" title="Attempts to construct an element in-place in the buffer.">try_emplace()</a></code> at any time</li>
-<li>Only one thread may call <code><a class="el" href="#acc8ab4079eae3023d33de71680f2e28d" title="Attempts to pop an element from the buffer, returning an optional.">try_pop()</a></code> at any time</li>
+<li>Only one thread may call <code><a class="el" href="#aa863f805d5ed925ca1c9934d38f8089d" title="Attempts to pop an element from the buffer, returning an optional.">try_pop()</a></code> at any time</li>
 <li>The producer and consumer may be different threads</li>
 <li><code><a class="el" href="#ae5c591314ed2762f775af67c43bf63bc" title="Checks if the buffer is empty.">empty()</a></code>, <code><a class="el" href="#aebe4654f606ddace6b9d0a09c89ed464" title="Checks if the buffer is full.">full()</a></code>, and <code><a class="el" href="#abc242551bce9cdafc71a90660eeaa535" title="Returns the current number of elements in the buffer.">size()</a></code> may be called from any thread, but provide only a snapshot that may be immediately stale</li>
 </ul>
@@ -224,12 +224,12 @@ class dispenso::SPSCRingBuffer&lt; T, Capacity, RoundUpToPowerOfTwo &gt;</div><p
 <div class="line"><span class="keywordflow">if</span> (buffer.<a class="code hl_function" href="#abc22acfc3eeacf3f3f022ad8938ce873">try_pop</a>(value)) {</div>
 <div class="line">    <span class="comment">// Use value</span></div>
 <div class="line">}</div>
-<div class="ttc" id="aclassdispenso_1_1_s_p_s_c_ring_buffer_html"><div class="ttname"><a href="classdispenso_1_1_s_p_s_c_ring_buffer.html">dispenso::SPSCRingBuffer</a></div><div class="ttdoc">A lock-free single-producer single-consumer ring buffer with fixed capacity.</div><div class="ttdef"><b>Definition</b> <a href="spsc__ring__buffer_8h_source.html#l00111">spsc_ring_buffer.h:111</a></div></div>
-<div class="ttc" id="aclassdispenso_1_1_s_p_s_c_ring_buffer_html_a8ccae05411a187a9c40efef9b0cbd565"><div class="ttname"><a href="#a8ccae05411a187a9c40efef9b0cbd565">dispenso::SPSCRingBuffer::try_push</a></div><div class="ttdeci">bool try_push(T &amp;&amp;item)</div><div class="ttdoc">Attempts to push an element into the buffer by moving.</div><div class="ttdef"><b>Definition</b> <a href="spsc__ring__buffer_8h_source.html#l00212">spsc_ring_buffer.h:212</a></div></div>
-<div class="ttc" id="aclassdispenso_1_1_s_p_s_c_ring_buffer_html_abc22acfc3eeacf3f3f022ad8938ce873"><div class="ttname"><a href="#abc22acfc3eeacf3f3f022ad8938ce873">dispenso::SPSCRingBuffer::try_pop</a></div><div class="ttdeci">bool try_pop(T &amp;item)</div><div class="ttdoc">Attempts to pop an element from the buffer.</div><div class="ttdef"><b>Definition</b> <a href="spsc__ring__buffer_8h_source.html#l00317">spsc_ring_buffer.h:317</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_s_p_s_c_ring_buffer_html"><div class="ttname"><a href="classdispenso_1_1_s_p_s_c_ring_buffer.html">dispenso::SPSCRingBuffer</a></div><div class="ttdoc">A lock-free single-producer single-consumer ring buffer with fixed capacity.</div><div class="ttdef"><b>Definition</b> <a href="spsc__ring__buffer_8h_source.html#l00112">spsc_ring_buffer.h:112</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_s_p_s_c_ring_buffer_html_a8ccae05411a187a9c40efef9b0cbd565"><div class="ttname"><a href="#a8ccae05411a187a9c40efef9b0cbd565">dispenso::SPSCRingBuffer::try_push</a></div><div class="ttdeci">bool try_push(T &amp;&amp;item)</div><div class="ttdoc">Attempts to push an element into the buffer by moving.</div><div class="ttdef"><b>Definition</b> <a href="spsc__ring__buffer_8h_source.html#l00213">spsc_ring_buffer.h:213</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_s_p_s_c_ring_buffer_html_abc22acfc3eeacf3f3f022ad8938ce873"><div class="ttname"><a href="#abc22acfc3eeacf3f3f022ad8938ce873">dispenso::SPSCRingBuffer::try_pop</a></div><div class="ttdeci">bool try_pop(T &amp;item)</div><div class="ttdoc">Attempts to pop an element from the buffer.</div><div class="ttdef"><b>Definition</b> <a href="spsc__ring__buffer_8h_source.html#l00318">spsc_ring_buffer.h:318</a></div></div>
 </div><!-- fragment --><dl class="section see"><dt>See also</dt><dd><a href="https://www.1024cores.net/home/lock-free-algorithms/queues/bounded-mpmc-queue">https://www.1024cores.net/home/lock-free-algorithms/queues/bounded-mpmc-queue</a> for background on lock-free queue algorithms </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00111">111</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00112">112</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aa352ef706502a53343d2ead3ec54183e" name="aa352ef706502a53343d2ead3ec54183e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa352ef706502a53343d2ead3ec54183e">&#9670;&#160;</a></span>SPSCRingBuffer() <span class="overload">[1/3]</span></h2>
@@ -351,7 +351,7 @@ template&lt;typename T , size_t Capacity = 16, bool RoundUpToPowerOfTwo = true&g
 <p>All elements remaining in the buffer are destroyed. Ensure no producer or consumer threads are accessing the buffer when it is destroyed.</p>
 <dl class="section note"><dt>Note</dt><dd>Destruction is not thread-safe. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00178">178</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00179">179</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
 
 </div>
 </div>
@@ -547,14 +547,14 @@ This operation is wait-free.</dd></dl>
 <div class="line"><span class="keywordflow">if</span> (buffer.<a class="code hl_function" href="#aa66db857adebaa5dd9a9461e7515b3cd">try_emplace</a>(42, <span class="stringliteral">&quot;hello&quot;</span>)) {</div>
 <div class="line">    <span class="comment">// Element constructed in-place</span></div>
 <div class="line">}</div>
-<div class="ttc" id="aclassdispenso_1_1_s_p_s_c_ring_buffer_html_aa66db857adebaa5dd9a9461e7515b3cd"><div class="ttname"><a href="#aa66db857adebaa5dd9a9461e7515b3cd">dispenso::SPSCRingBuffer::try_emplace</a></div><div class="ttdeci">bool try_emplace(Args &amp;&amp;... args)</div><div class="ttdoc">Attempts to construct an element in-place in the buffer.</div><div class="ttdef"><b>Definition</b> <a href="spsc__ring__buffer_8h_source.html#l00278">spsc_ring_buffer.h:278</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_s_p_s_c_ring_buffer_html_aa66db857adebaa5dd9a9461e7515b3cd"><div class="ttname"><a href="#aa66db857adebaa5dd9a9461e7515b3cd">dispenso::SPSCRingBuffer::try_emplace</a></div><div class="ttdeci">bool try_emplace(Args &amp;&amp;... args)</div><div class="ttdoc">Attempts to construct an element in-place in the buffer.</div><div class="ttdef"><b>Definition</b> <a href="spsc__ring__buffer_8h_source.html#l00279">spsc_ring_buffer.h:279</a></div></div>
 </div><!-- fragment --> 
-<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00278">278</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00279">279</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
 
 </div>
 </div>
-<a id="acc8ab4079eae3023d33de71680f2e28d" name="acc8ab4079eae3023d33de71680f2e28d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acc8ab4079eae3023d33de71680f2e28d">&#9670;&#160;</a></span>try_pop() <span class="overload">[1/2]</span></h2>
+<a id="aa863f805d5ed925ca1c9934d38f8089d" name="aa863f805d5ed925ca1c9934d38f8089d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa863f805d5ed925ca1c9934d38f8089d">&#9670;&#160;</a></span>try_pop() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -565,7 +565,7 @@ template&lt;typename T , size_t Capacity = 16, bool RoundUpToPowerOfTwo = true&g
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">OpResult&lt; T &gt; <a class="el" href="classdispenso_1_1_s_p_s_c_ring_buffer.html">dispenso::SPSCRingBuffer</a>&lt; T, Capacity, RoundUpToPowerOfTwo &gt;::try_pop </td>
+          <td class="memname">std::optional&lt; T &gt; <a class="el" href="classdispenso_1_1_s_p_s_c_ring_buffer.html">dispenso::SPSCRingBuffer</a>&lt; T, Capacity, RoundUpToPowerOfTwo &gt;::try_pop </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -579,14 +579,12 @@ template&lt;typename T , size_t Capacity = 16, bool RoundUpToPowerOfTwo = true&g
 </div><div class="memdoc">
 
 <p>Attempts to pop an element from the buffer, returning an optional. </p>
-<p>If the buffer has elements, moves the front element into an OpResult and returns it. If the buffer is empty, returns an empty OpResult.</p>
+<p>If the buffer has elements, moves the front element into a std::optional and returns it. If the buffer is empty, returns an empty std::optional.</p>
 <p>This provides a cleaner API than <a class="el" href="#abc22acfc3eeacf3f3f022ad8938ce873" title="Attempts to pop an element from the buffer.">try_pop(T&amp;)</a> when default-constructibility of T is not guaranteed or when a more functional style is preferred.</p>
-<dl class="section return"><dt>Returns</dt><dd>An OpResult containing the popped element, or an empty OpResult if the buffer was empty.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>A std::optional containing the popped element, or an empty one if the buffer was empty.</dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Only one thread may call this function at any time (single consumer). </dd>
 <dd>
-This operation is wait-free. </dd>
-<dd>
-In C++17 and beyond, you may prefer to use std::optional directly.</dd></dl>
+This operation is wait-free.</dd></dl>
 <h2>Example</h2>
 <div class="fragment"><div class="line"><a class="code hl_class" href="classdispenso_1_1_s_p_s_c_ring_buffer.html">SPSCRingBuffer&lt;std::string, 4&gt;</a> buffer;</div>
 <div class="line">buffer.<a class="code hl_function" href="#a8ccae05411a187a9c40efef9b0cbd565">try_push</a>(<span class="stringliteral">&quot;hello&quot;</span>);</div>
@@ -645,7 +643,7 @@ This operation is wait-free.</dd></dl>
 <div class="line">    assert(value == 42);</div>
 <div class="line">}</div>
 </div><!-- fragment --> 
-<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00317">317</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00318">318</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
 
 </div>
 </div>
@@ -804,7 +802,7 @@ This operation is wait-free. </dd>
 <dd>
 Prefer <a class="el" href="#a8ccae05411a187a9c40efef9b0cbd565" title="Attempts to push an element into the buffer by moving.">try_push(T&amp;&amp;)</a> when the source element is no longer needed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00241">241</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00242">242</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
 
 </div>
 </div>
@@ -854,7 +852,7 @@ This operation is wait-free.</dd></dl>
 <div class="line">    <span class="comment">// msg is unchanged, buffer was full</span></div>
 <div class="line">}</div>
 </div><!-- fragment --> 
-<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00212">212</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="spsc__ring__buffer_8h_source.html#l00213">213</a> of file <a class="el" href="spsc__ring__buffer_8h_source.html">spsc_ring_buffer.h</a>.</p>
 
 </div>
 </div>

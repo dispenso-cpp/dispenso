@@ -152,12 +152,13 @@ Files</h2></td></tr>
 <div class="ttc" id="agraph__executor_8h_html"><div class="ttname"><a href="graph__executor_8h.html">graph_executor.h</a></div></div>
 </div><!-- fragment --><h3>Example: Pipeline Processing</h3>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;<a class="code" href="pipeline_8h.html">dispenso/pipeline.h</a>&gt;</span></div>
+<div class="line"><span class="preprocessor">#include &lt;optional&gt;</span></div>
 <div class="line"> </div>
 <div class="line"><span class="keywordtype">int</span> itemIndex = 0;</div>
 <div class="line"> </div>
 <div class="line">dispenso::pipeline(</div>
 <div class="line">    <span class="comment">// Generator stage: produces items</span></div>
-<div class="line">    [&amp;]() -&gt; dispenso::OpResult&lt;int&gt; {</div>
+<div class="line">    [&amp;]() -&gt; std::optional&lt;int&gt; {</div>
 <div class="line">        <span class="keywordflow">if</span> (itemIndex &lt; 100) <span class="keywordflow">return</span> itemIndex++;</div>
 <div class="line">        <span class="keywordflow">return</span> {};  <span class="comment">// Empty result signals completion</span></div>
 <div class="line">    },</div>
@@ -167,7 +168,7 @@ Files</h2></td></tr>
 <div class="line">    [](<span class="keywordtype">int</span> result) { <span class="comment">/* use result */</span> }</div>
 <div class="line">);</div>
 <div class="ttc" id="apipeline_8h_html"><div class="ttname"><a href="pipeline_8h.html">pipeline.h</a></div></div>
-<div class="ttc" id="apipeline_8h_html_a360af299cbfaa8e0069ec014f87d1ddb"><div class="ttname"><a href="pipeline_8h.html#a360af299cbfaa8e0069ec014f87d1ddb">dispenso::stage</a></div><div class="ttdeci">auto stage(F &amp;&amp;f, ssize_t limit)</div><div class="ttdef"><b>Definition</b> <a href="pipeline_8h_source.html#l00054">pipeline.h:54</a></div></div>
+<div class="ttc" id="apipeline_8h_html_a360af299cbfaa8e0069ec014f87d1ddb"><div class="ttname"><a href="pipeline_8h.html#a360af299cbfaa8e0069ec014f87d1ddb">dispenso::stage</a></div><div class="ttdeci">auto stage(F &amp;&amp;f, ssize_t limit)</div><div class="ttdef"><b>Definition</b> <a href="pipeline_8h_source.html#l00045">pipeline.h:45</a></div></div>
 </div><!-- fragment --> </div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->

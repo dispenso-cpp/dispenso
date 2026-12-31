@@ -112,6 +112,7 @@ $(function(){initNavTree('pipeline_8h.html',''); initResizable(true); });
 <div class="textblock"><code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;dispenso/detail/pipeline_impl.h&gt;</code><br />
 <code>#include &lt;dispenso/detail/pipeline_job.h&gt;</code><br />
+<code>#include &lt;<a class="el" href="util_8h_source.html">dispenso/util.h</a>&gt;</code><br />
 </div>
 <p><a href="pipeline_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -158,8 +159,8 @@ template&lt;typename... Stages&gt; </div>
   <table class="params">
     <tr><td class="paramname">sIn</td><td>The stages to run. The first stage must be a Generator stage, the last must be a Sink stage, and intermediate stages are Transform stages.<ul>
 <li>If there is only one stage, it takes no arguments, but returns a bool indicating completion (false means the pipeline is complete).</li>
-<li>Otherwise, the Generator stage takes no arguments and must return an OpResult or std::optional value, and an invalid/nullopt result indicates that the Generator is done (no more values forthcoming).</li>
-<li>Transform stages should accept the output of the prior stage (or output.value() in the case of OpResult or std::optional), and should return either a value or an OpResult or std::optional value if the Transform is capable of filtering results. Invalid/nullopt OpResult or std::optional values indicate that the value should be filtered, and not passed on to the next stage.</li>
+<li>Otherwise, the Generator stage takes no arguments and must return a std::optional value, and an invalid/nullopt result indicates that the Generator is done (no more values forthcoming).</li>
+<li>Transform stages should accept the output of the prior stage (or output.value() in the case of std::optional), and should return either a value or a std::optional value if the Transform is capable of filtering results. An empty std::optional values indicate that the value should be filtered, and not passed on to the next stage.</li>
 <li>The Sink stage should accept the output of the prior stage, just as a Transform stage does, but does not return any value (or at least the pipeline will ignore it).</li>
 </ul>
 </td></tr>
@@ -168,7 +169,7 @@ template&lt;typename... Stages&gt; </div>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>See the ThreadPool overload of <code>pipeline()</code> for exception behavior details. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="pipeline_8h_source.html#l00143">143</a> of file <a class="el" href="pipeline_8h_source.html">pipeline.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="pipeline_8h_source.html#l00134">134</a> of file <a class="el" href="pipeline_8h_source.html">pipeline.h</a>.</p>
 
 </div>
 </div>
@@ -198,8 +199,8 @@ template&lt;typename... Stages&gt; </div>
     <tr><td class="paramname">pool</td><td>The ThreadPool to run the work in. This inherently determines the upper bound for parallelism of the pipeline. </td></tr>
     <tr><td class="paramname">sIn</td><td>The stages to run. The first stage must be a Generator stage, the last must be a Sink stage, and intermediate stages are Transform stages.<ul>
 <li>If there is only one stage, it takes no arguments, but returns a bool indicating completion (false means the pipeline is complete).</li>
-<li>Otherwise, the Generator stage takes no arguments and must return an OpResult or std::optional value, and an invalid/nullopt result indicates that the Generator is done (no more values forthcoming).</li>
-<li>Transform stages should accept the output of the prior stage (or output.value() in the case of OpResult or std::optional), and should return either a value or an OpResult or std::optional value if the Transform is capable of filtering results. Invalid/nullopt OpResult or std::optional values indicate that the value should be filtered, and not passed on to the next stage.</li>
+<li>Otherwise, the Generator stage takes no arguments and must return a std::optional value, and an invalid/nullopt result indicates that the Generator is done (no more values forthcoming).</li>
+<li>Transform stages should accept the output of the prior stage (or output.value() in the case of std::optional), and should return either a value or a std::optional value if the Transform is capable of filtering results. An empty std::optional values indicate that the value should be filtered, and not passed on to the next stage.</li>
 <li>The Sink stage should accept the output of the prior stage, just as a Transform stage does, but does not return any value (or at least the pipeline will ignore it).</li>
 </ul>
 </td></tr>
@@ -208,7 +209,7 @@ template&lt;typename... Stages&gt; </div>
 </dl>
 <dl class="section note"><dt>Note</dt><dd><b>Exception behavior:</b> If a stage function throws an exception, the pipeline will stop producing new work (the generator checks for exceptions between iterations) and allow any already-in-flight work to complete. Queued work that has not yet started will be discarded without execution. The first captured exception is rethrown from <code>pipeline()</code> when the pipeline winds down. Subsequent exceptions from concurrently in-flight stages are silently discarded. All internal state (concurrency counters, resource slots, completion events) is cleaned up via RAII, so the thread pool remains in a valid state after an exception and may be reused for subsequent pipelines. When exceptions are disabled at compile time (<code>__cpp_exceptions</code> not defined), all exception-related checks are eliminated with zero overhead. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="pipeline_8h_source.html#l00112">112</a> of file <a class="el" href="pipeline_8h_source.html">pipeline.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="pipeline_8h_source.html#l00103">103</a> of file <a class="el" href="pipeline_8h_source.html">pipeline.h</a>.</p>
 
 </div>
 </div>
@@ -243,7 +244,7 @@ template&lt;typename F &gt; </div>
 <dl class="section note"><dt>Note</dt><dd>Stages do not keep the order of items: even a serial stage (limit 1) may see items in a different order from the one they entered the pipeline in. Carry a sequence number with each item where the order matters. </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd>A stage object suitable for pipelining. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="pipeline_8h_source.html#l00054">54</a> of file <a class="el" href="pipeline_8h_source.html">pipeline.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="pipeline_8h_source.html#l00045">45</a> of file <a class="el" href="pipeline_8h_source.html">pipeline.h</a>.</p>
 
 </div>
 </div>
@@ -269,7 +270,7 @@ template&lt;typename F &gt; </div>
 </div><div class="memdoc">
 <p>A simple constant representing maximum parallelism for a stage. This number has no particular significance, and is simply here for convenience. </p>
 
-<p class="definition">Definition at line <a class="el" href="pipeline_8h_source.html#l00037">37</a> of file <a class="el" href="pipeline_8h_source.html">pipeline.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="pipeline_8h_source.html#l00028">28</a> of file <a class="el" href="pipeline_8h_source.html">pipeline.h</a>.</p>
 
 </div>
 </div>

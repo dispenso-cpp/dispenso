@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['questions_0',['Frequently Asked Questions',['../faq.html',1,'']]]
+  ['started_0',['Getting Started',['../getting_started.html',1,'']]]
 ];

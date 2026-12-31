@@ -8,7 +8,7 @@ var classdispenso_1_1_mpmc_ring_buffer =
     [ "full", "classdispenso_1_1_mpmc_ring_buffer.html#a7074848dca086c26221a5b01fdcfcd6b", null ],
     [ "size", "classdispenso_1_1_mpmc_ring_buffer.html#a894960bf0027e34fbb6063a0e80383de", null ],
     [ "try_emplace", "classdispenso_1_1_mpmc_ring_buffer.html#a175b1bd11b6707ad5ff8fedb693b6192", null ],
-    [ "try_pop", "classdispenso_1_1_mpmc_ring_buffer.html#a838a5e881005213aa83c218a4baeace7", null ],
+    [ "try_pop", "classdispenso_1_1_mpmc_ring_buffer.html#a7942f7f870bc26d2ccdef974f8f015d1", null ],
     [ "try_pop", "classdispenso_1_1_mpmc_ring_buffer.html#a3ee37a7056160bdaccc69aeba95eb03c", null ],
     [ "try_pop_into", "classdispenso_1_1_mpmc_ring_buffer.html#aed6f7d5d41a371d71b52fdeb1de9423e", null ],
     [ "try_push", "classdispenso_1_1_mpmc_ring_buffer.html#a39ab6a91c6a4a0b6cf4af94ccb29846c", null ],

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['openmp_20to_20dispenso_0',['Migrating from OpenMP to Dispenso',['../md_migrating__from__openmp.html',1,'']]]
+  ['questions_0',['Frequently Asked Questions',['../faq.html',1,'']]]
 ];

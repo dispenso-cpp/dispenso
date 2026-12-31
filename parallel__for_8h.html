@@ -193,10 +193,9 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Chunking strategy. Typically if the cost of each loop iteration is roughly constant, kStatic load balancing is preferred. Additionally, when making a non-waiting parallel_for call in conjunction with other parallel_for calls or with other task submissions to a TaskSet, some dynamic load balancing is automatically introduced, and selecting kStatic load balancing here can be better. If the workload per iteration deviates a lot from constant, and some ranges may be much cheaper than others, select kAdaptive.</p>
-<p>kAdaptive partitions the iteration space into P contiguous stripes (one per worker), each consumed front-to-back by its owner via fetch_add on a per-stripe atomic cursor. When a worker's own stripe is exhausted, it claims chunks from peers' stripes the same way, preferring same-L3 cache-group victims first to keep stolen data warm in the shared L3 (CCD on AMD, tile/SNC on Intel). Chunk size is fixed per call (auto-derived from range size / worker count).</p>
-<p>kAuto is a deprecated alias for kAdaptive, to be removed in 2.0; use kAdaptive. </p>
+<p>kAdaptive partitions the iteration space into P contiguous stripes (one per worker), each consumed front-to-back by its owner via fetch_add on a per-stripe atomic cursor. When a worker's own stripe is exhausted, it claims chunks from peers' stripes the same way, preferring same-L3 cache-group victims first to keep stolen data warm in the shared L3 (CCD on AMD, tile/SNC on Intel). Chunk size is fixed per call (auto-derived from range size / worker count). </p>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00084">84</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00082">82</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -244,7 +243,7 @@ template&lt;typename IntegerA , typename IntegerB , typename IntegerC &gt; </div
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00307">307</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00303">303</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -291,7 +290,7 @@ template&lt;typename IntegerA , typename IntegerB &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00291">291</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00287">287</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -330,7 +329,7 @@ template&lt;typename IntegerT , typename F &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00808">808</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00804">804</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -375,7 +374,7 @@ template&lt;typename IntegerA , typename IntegerB , typename F , std::enable_if_
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00931">931</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00927">927</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -426,7 +425,7 @@ template&lt;typename F , typename IntegerT , typename StateContainer , typename 
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00832">832</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00828">828</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -483,7 +482,7 @@ template&lt;typename IntegerA , typename IntegerB , typename F , typename StateC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l01074">1074</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l01070">1070</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -528,7 +527,7 @@ template&lt;typename TaskSetT , typename IntegerT , typename F &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00782">782</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00778">778</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -580,7 +579,7 @@ template&lt;typename TaskSetT , typename IntegerA , typename IntegerB , typename
 </dl>
 <p>This is an overloaded member function, provided for convenience. It differs from the above function only in what argument(s) it accepts. </p>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00867">867</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00863">863</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -638,7 +637,7 @@ work is completed" extends beyond the return of this function — the caller mus
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00621">621</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00617">617</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>
@@ -702,7 +701,7 @@ template&lt;typename TaskSetT , typename IntegerA , typename IntegerB , typename
 </dl>
 <p>This is an overloaded member function, provided for convenience. It differs from the above function only in what argument(s) it accepts. </p>
 
-<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00979">979</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="parallel__for_8h_source.html#l00975">975</a> of file <a class="el" href="parallel__for_8h_source.html">parallel_for.h</a>.</p>
 
 </div>
 </div>

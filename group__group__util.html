@@ -148,7 +148,7 @@ Files</h2></td></tr>
 <div class="line"><span class="keywordtype">double</span> elapsed = dispenso::getTime() - start;</div>
 <div class="ttc" id="atiming_8h_html"><div class="ttname"><a href="timing_8h.html">timing.h</a></div></div>
 </div><!-- fragment --><h3>Thread priority</h3>
-<p>The thread priority functions in <a class="el" href="priority_8h.html">priority.h</a> (setCurrentThreadPriority(), getCurrentThreadPriority()) are deprecated and not recommended for new code: above kNormal they change the whole process on Windows, are refused without privilege on Linux, and mean different things on each platform. See <a class="el" href="priority_8h.html">priority.h</a> for what to use instead until their replacement (docs/development/proposals/thread_priority.md) ships. </p>
+<p>setCpuPriority() and setIoPriority() in <a class="el" href="priority_8h.html">priority.h</a> change the calling thread's priority, and cpuPriority() reads it back; see <a class="el" href="priority_8h.html">priority.h</a> for what each level means on each platform. </p>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->

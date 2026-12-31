@@ -20,15 +20,7 @@ var priority_8h =
       [ "kRealtimePolicy", "priority_8h.html#aec770175ea2759cd0cd460ac158bfb05a357bafb37f0c1684342042246c1839a3", null ],
       [ "kFailed", "priority_8h.html#aec770175ea2759cd0cd460ac158bfb05ab62fa3c9492b6dae76c23d6dfa466611", null ]
     ] ],
-    [ "ThreadPriority", "priority_8h.html#ad04637f316fbde5fba47d984c3700bb7", [
-      [ "kLow", "priority_8h.html#ad04637f316fbde5fba47d984c3700bb7acd8fe42741a3bbc973bbf1d404afeff4", null ],
-      [ "kNormal", "priority_8h.html#ad04637f316fbde5fba47d984c3700bb7a07fa7a19aa722c635a15e94cb7f50416", null ],
-      [ "kHigh", "priority_8h.html#ad04637f316fbde5fba47d984c3700bb7aa022f15e910eb36278094efb6e808a07", null ],
-      [ "kRealtime", "priority_8h.html#ad04637f316fbde5fba47d984c3700bb7af469fcae68ddb6eae05d4da6a8039163", null ]
-    ] ],
     [ "cpuPriority", "priority_8h.html#a43484815a61996126df21628bf140311", null ],
-    [ "getCurrentThreadPriority", "priority_8h.html#a4a77a651c542ffb0f5ce6d8c3076e8ae", null ],
     [ "setCpuPriority", "priority_8h.html#afaef59f33e49220ab52f4462ad8a9fb3", null ],
-    [ "setCurrentThreadPriority", "priority_8h.html#a672a1e8106af312301039a4db9e24288", null ],
     [ "setIoPriority", "priority_8h.html#a2d9f4fb0762e3ef50a4a0be4c576842b", null ]
 ];

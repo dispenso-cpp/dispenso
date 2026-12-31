@@ -121,9 +121,6 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a6cb59551b21a29838c826696bdfda71e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8245cfd2950385d9c0bbb853b0c04ff5" id="r_a8245cfd2950385d9c0bbb853b0c04ff5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdf">IdleMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8245cfd2950385d9c0bbb853b0c04ff5">idleMode</a> () const</td></tr>
 <tr class="separator:a8245cfd2950385d9c0bbb853b0c04ff5"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4f7a39e9a8b224ccb0fa6d3a709784d5" id="r_a4f7a39e9a8b224ccb0fa6d3a709784d5"><td class="memTemplParams" colspan="2">template&lt;class Rep , class Period &gt; </td></tr>
-<tr class="memitem:a4f7a39e9a8b224ccb0fa6d3a709784d5"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a4f7a39e9a8b224ccb0fa6d3a709784d5">setSignalingWake</a> (bool enable, const std::chrono::duration&lt; Rep, Period &gt; &amp;sleepDuration=std::chrono::microseconds(detail::kWakeBackstopUs))</td></tr>
-<tr class="separator:a4f7a39e9a8b224ccb0fa6d3a709784d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a80196d2cb48d6b612f78592dde3af8d1" id="r_a80196d2cb48d6b612f78592dde3af8d1"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80196d2cb48d6b612f78592dde3af8d1">resize</a> (ssize_t n) DISPENSO_NO_THREAD_SAFETY_ANALYSIS</td></tr>
 <tr class="separator:a80196d2cb48d6b612f78592dde3af8d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a790fecdf2ce448db2f02af9117c7f538" id="r_a790fecdf2ce448db2f02af9117c7f538"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a790fecdf2ce448db2f02af9117c7f538">numThreads</a> () const</td></tr>
@@ -150,7 +147,7 @@ Friends</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The basic executor for dispenso. It provides typical thread pool functionality, plus allows work stealing by related types (e.g. <a class="el" href="classdispenso_1_1_task_set.html">TaskSet</a>, <a class="el" href="classdispenso_1_1_future.html">Future</a>, etc...), which prevents deadlock when waiting for pool-recursive tasks. </p>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00149">149</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00133">133</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aff84991b150f3e27711d277bcbc9f6f3" name="aff84991b150f3e27711d277bcbc9f6f3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aff84991b150f3e27711d277bcbc9f6f3">&#9670;&#160;</a></span>ThreadPool()</h2>
@@ -224,7 +221,7 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The pool's idle mode (<a class="el" href="thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdfa9416220534323f0dd222cfbf5864d849">IdleMode::kSleep</a> unless set). </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00172">172</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00156">156</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -253,7 +250,7 @@ Friends</h2></td></tr>
 <p>Get the number of threads backing the pool. If called concurrently to <code>resize</code>, the number returned may be stale.</p>
 <dl class="section return"><dt>Returns</dt><dd>The current number of threads backing the pool. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00215">215</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00182">182</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -288,7 +285,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00204">204</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00171">171</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -324,7 +321,7 @@ template&lt;typename F &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00978">978</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00945">945</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -364,7 +361,7 @@ template&lt;typename F &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00988">988</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00955">955</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -398,7 +395,7 @@ template&lt;typename Generator &gt; </div>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>Work is enqueued in chunks and interleaved with inline execution based on the pool's load factor, preventing both pool thread starvation and excessive queueing overhead. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l01522">1522</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l01489">1489</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -426,40 +423,6 @@ template&lt;typename Generator &gt; </div>
 
 </div>
 </div>
-<a id="a4f7a39e9a8b224ccb0fa6d3a709784d5" name="a4f7a39e9a8b224ccb0fa6d3a709784d5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4f7a39e9a8b224ccb0fa6d3a709784d5">&#9670;&#160;</a></span>setSignalingWake()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;class Rep , class Period &gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void dispenso::ThreadPool::setSignalingWake </td>
-          <td>(</td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enable</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::chrono::duration&lt; Rep, Period &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>sleepDuration</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::chrono::microseconds(detail::kWakeBackstopUs)</span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<p>Formerly switched between signaling wake and poll mode. Poll mode is gone: a zero sleepDuration (with either value of enable) selects <a class="el" href="thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdfac12330cbca68f4443aecc01f6b967145">IdleMode::kSpin</a>, which is what it did before; anything else selects <a class="el" href="thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdfa9416220534323f0dd222cfbf5864d849">IdleMode::kSleep</a>, whose signaled wake-ups are faster than polling was. The sleep length is no longer used. </p><dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000005">Deprecated</a></b></dt><dd>Use <a class="el" href="#a6cb59551b21a29838c826696bdfda71e">setIdleMode()</a>; <a class="el" href="#a4f7a39e9a8b224ccb0fa6d3a709784d5">setSignalingWake()</a> is removed in 2.0. </dd></dl>
-
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00185">185</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
-
-</div>
-</div>
 <h2 class="groupheader">Friends And Related Symbol Documentation</h2>
 <a id="ae12e56c1c8c5a87ab7e47c98816dd8b0" name="ae12e56c1c8c5a87ab7e47c98816dd8b0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae12e56c1c8c5a87ab7e47c98816dd8b0">&#9670;&#160;</a></span>ConcurrentTaskSet</h2>
@@ -481,7 +444,7 @@ template&lt;class Rep , class Period &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00747">747</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00714">714</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -505,7 +468,7 @@ template&lt;class Rep , class Period &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00748">748</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00715">715</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
