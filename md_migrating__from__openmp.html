@@ -262,7 +262,7 @@ $(function(){initNavTree('md_migrating__from__openmp.html',''); initResizable(tr
 <div class="line">    results.<a class="code hl_function" href="classdispenso_1_1_concurrent_vector.html#a0cc5821267defcaf8eaec2bb77ae19ff">push_back</a>(val);</div>
 <div class="line">});</div>
 <div class="ttc" id="aclassdispenso_1_1_concurrent_vector_html"><div class="ttname"><a href="classdispenso_1_1_concurrent_vector.html">dispenso::ConcurrentVector</a></div><div class="ttdef"><b>Definition</b> <a href="concurrent__vector_8h_source.html#l00189">concurrent_vector.h:189</a></div></div>
-<div class="ttc" id="aclassdispenso_1_1_concurrent_vector_html_a0cc5821267defcaf8eaec2bb77ae19ff"><div class="ttname"><a href="classdispenso_1_1_concurrent_vector.html#a0cc5821267defcaf8eaec2bb77ae19ff">dispenso::ConcurrentVector::push_back</a></div><div class="ttdeci">iterator push_back(const T &amp;val)</div><div class="ttdef"><b>Definition</b> <a href="concurrent__vector_8h_source.html#l00641">concurrent_vector.h:641</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_concurrent_vector_html_a0cc5821267defcaf8eaec2bb77ae19ff"><div class="ttname"><a href="classdispenso_1_1_concurrent_vector.html#a0cc5821267defcaf8eaec2bb77ae19ff">dispenso::ConcurrentVector::push_back</a></div><div class="ttdeci">iterator push_back(const T &amp;val)</div><div class="ttdef"><b>Definition</b> <a href="concurrent__vector_8h_source.html#l00642">concurrent_vector.h:642</a></div></div>
 <div class="ttc" id="aconcurrent__vector_8h_html"><div class="ttname"><a href="concurrent__vector_8h.html">concurrent_vector.h</a></div></div>
 </div><!-- fragment --><h1>Task Parallelism</h1>
 <h2>OpenMP</h2>
@@ -311,7 +311,7 @@ $(function(){initNavTree('md_migrating__from__openmp.html',''); initResizable(tr
 <div class="line">dispenso::parallel_for(pool, 0, N, [&amp;](<span class="keywordtype">size_t</span> i) {</div>
 <div class="line">    process(data[i]);</div>
 <div class="line">});</div>
-<div class="ttc" id="aclassdispenso_1_1_thread_pool_html"><div class="ttname"><a href="classdispenso_1_1_thread_pool.html">dispenso::ThreadPool</a></div><div class="ttdef"><b>Definition</b> <a href="thread__pool_8h_source.html#l00184">thread_pool.h:184</a></div></div>
+<div class="ttc" id="aclassdispenso_1_1_thread_pool_html"><div class="ttname"><a href="classdispenso_1_1_thread_pool.html">dispenso::ThreadPool</a></div><div class="ttdef"><b>Definition</b> <a href="thread__pool_8h_source.html#l00180">thread_pool.h:180</a></div></div>
 <div class="ttc" id="athread__pool_8h_html"><div class="ttname"><a href="thread__pool_8h.html">thread_pool.h</a></div></div>
 </div><!-- fragment --><p>Or use <code>ParForOptions</code> to limit parallelism:</p>
 <div class="fragment"><div class="line"><a class="code hl_struct" href="structdispenso_1_1_par_for_options.html">dispenso::ParForOptions</a> options;</div>
@@ -375,7 +375,7 @@ $(function(){initNavTree('md_migrating__from__openmp.html',''); initResizable(tr
 <div class="line">            process(data[i]);</div>
 <div class="line">        }</div>
 <div class="line">    });</div>
-<div class="ttc" id="aparallel__for_8h_html_a8201f4fc565c557f5cbaf6b4403991b1"><div class="ttname"><a href="parallel__for_8h.html#a8201f4fc565c557f5cbaf6b4403991b1">dispenso::parallel_for</a></div><div class="ttdeci">void parallel_for(TaskSetT &amp;taskSet, StateContainer &amp;states, const StateGen &amp;defaultState, const ChunkedRange&lt; IntegerT &gt; &amp;range, F &amp;&amp;f, ParForOptions options={})</div><div class="ttdef"><b>Definition</b> <a href="parallel__for_8h_source.html#l00618">parallel_for.h:618</a></div></div>
+<div class="ttc" id="aparallel__for_8h_html_a8201f4fc565c557f5cbaf6b4403991b1"><div class="ttname"><a href="parallel__for_8h.html#a8201f4fc565c557f5cbaf6b4403991b1">dispenso::parallel_for</a></div><div class="ttdeci">void parallel_for(TaskSetT &amp;taskSet, StateContainer &amp;states, const StateGen &amp;defaultState, const ChunkedRange&lt; IntegerT &gt; &amp;range, F &amp;&amp;f, ParForOptions options={})</div><div class="ttdef"><b>Definition</b> <a href="parallel__for_8h_source.html#l00623">parallel_for.h:623</a></div></div>
 </div><!-- fragment --><h1>Thread-Local Storage</h1>
 <h2>OpenMP</h2>
 <div class="fragment"><div class="line"><span class="preprocessor">#pragma omp threadprivate(myThreadLocalVar)</span></div>

@@ -9,6 +9,5 @@ var group__group__util =
     [ "spsc_ring_buffer.h", "spsc__ring__buffer_8h.html", null ],
     [ "thread_id.h", "thread__id_8h.html", null ],
     [ "timing.h", "timing_8h.html", null ],
-    [ "tsan_annotations.h", "tsan__annotations_8h.html", null ],
     [ "util.h", "util_8h.html", null ]
 ];

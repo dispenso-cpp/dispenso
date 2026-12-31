@@ -129,9 +129,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a19226a4f942f0ceeda8a8f8f294116f9" id="r_a19226a4f942f0ceeda8a8f8f294116f9"><td class="memItemLeft" align="right" valign="top"><a id="a19226a4f942f0ceeda8a8f8f294116f9" name="a19226a4f942f0ceeda8a8f8f294116f9"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>ConcurrentTaskSet</b> (<a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a> &amp;&amp;other)=delete</td></tr>
 <tr class="separator:a19226a4f942f0ceeda8a8f8f294116f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0fa9f5439135d62f4c2c4ef22555552a" id="r_a0fa9f5439135d62f4c2c4ef22555552a"><td class="memTemplParams" colspan="2">template&lt;typename F &gt; </td></tr>
-<tr class="memitem:a0fa9f5439135d62f4c2c4ef22555552a"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a0fa9f5439135d62f4c2c4ef22555552a">schedule</a> (F &amp;&amp;f, bool skipRecheck=false, float poolRecursiveLoadFactor=kDefaultPoolRecursiveLoadFactor)</td></tr>
-<tr class="separator:a0fa9f5439135d62f4c2c4ef22555552a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a982d0f0e03d4c0e440308ccb3127f53b" id="r_a982d0f0e03d4c0e440308ccb3127f53b"><td class="memTemplParams" colspan="2">template&lt;typename F &gt; </td></tr>
+<tr class="memitem:a982d0f0e03d4c0e440308ccb3127f53b"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a982d0f0e03d4c0e440308ccb3127f53b">schedule</a> (F &amp;&amp;f)</td></tr>
+<tr class="separator:a982d0f0e03d4c0e440308ccb3127f53b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a23cd5112fabde1f473d482ac41e3616f" id="r_a23cd5112fabde1f473d482ac41e3616f"><td class="memTemplParams" colspan="2">template&lt;typename F &gt; </td></tr>
 <tr class="memitem:a23cd5112fabde1f473d482ac41e3616f"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a23cd5112fabde1f473d482ac41e3616f">schedule</a> (F &amp;&amp;f, ForceQueuingTag fq)</td></tr>
 <tr class="separator:a23cd5112fabde1f473d482ac41e3616f"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -154,7 +154,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code> fulfills the same API as <code><a class="el" href="classdispenso_1_1_task_set.html">TaskSet</a></code> with one minor difference: It may be used to schedule tasks concurrently from multiple threads (see more below). It is an object that allows scheduling multiple function-like objects to a thread pool, and allows to wait on that set of tasks.</p>
-<p><code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code> is "thread-compatible". This means that you can safely use different <code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code> objects on different threads concurrently. <code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code> also allows multiple threads to concurrently schedule against it. It is an error to call <a class="el" href="#a72ff3af1484a7104e364d564b6ef63ae">wait()</a> concurrently with <a class="el" href="#a0fa9f5439135d62f4c2c4ef22555552a">schedule()</a> on the same <code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code>. </p>
+<p><code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code> is "thread-compatible". This means that you can safely use different <code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code> objects on different threads concurrently. <code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code> also allows multiple threads to concurrently schedule against it. It is an error to call <a class="el" href="#a72ff3af1484a7104e364d564b6ef63ae">wait()</a> concurrently with <a class="el" href="#a982d0f0e03d4c0e440308ccb3127f53b">schedule()</a> on the same <code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code>. </p>
 
 <p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00402">402</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -380,7 +380,7 @@ Public Member Functions</h2></td></tr>
 <p>Destroy the <a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a>, first waiting for all currently scheduled functors to finish execution.</p>
 <p>If a task threw and <code>wait</code> has not reported it, the exception cannot leave the destructor and the program terminates (<code>std::terminate</code>). To catch a task's exception, call <code>wait</code> before the set is destroyed. </p>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00658">658</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00654">654</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>
@@ -410,7 +410,7 @@ Public Member Functions</h2></td></tr>
 <p>Set the <a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a> to canceled state. No unexecuted tasks will execute once this is set. Already executing tasks may check <a class="el" href="#a7b03e6239e7982f2d3cdc504606c6165">canceled()</a> status to exit early.</p>
 <dl class="section note"><dt>Note</dt><dd>This will be reset automatically by wait. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00637">637</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00633">633</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>
@@ -439,12 +439,12 @@ Public Member Functions</h2></td></tr>
 <p>Check the canceled status of the <a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a>.</p>
 <dl class="section return"><dt>Returns</dt><dd>a boolean indicating whether or not the <a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a> has been canceled. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00646">646</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00642">642</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>
-<a id="a0fa9f5439135d62f4c2c4ef22555552a" name="a0fa9f5439135d62f4c2c4ef22555552a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0fa9f5439135d62f4c2c4ef22555552a">&#9670;&#160;</a></span>schedule() <span class="overload">[1/2]</span></h2>
+<a id="a982d0f0e03d4c0e440308ccb3127f53b" name="a982d0f0e03d4c0e440308ccb3127f53b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a982d0f0e03d4c0e440308ccb3127f53b">&#9670;&#160;</a></span>schedule() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -457,17 +457,8 @@ template&lt;typename F &gt; </div>
         <tr>
           <td class="memname">void dispenso::ConcurrentTaskSet::schedule </td>
           <td>(</td>
-          <td class="paramtype">F &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>f</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype">F &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>f</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>skipRecheck</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>poolRecursiveLoadFactor</em></span><span class="paramdefsep"> = </span><span class="paramdefval">kDefaultPoolRecursiveLoadFactor</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -480,14 +471,12 @@ template&lt;typename F &gt; </div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">f</td><td>A functor matching signature <code>void()</code>. Best performance will come from passing lambdas, other concrete functors, or <code><a class="el" href="classdispenso_1_1_once_function.html">OnceFunction</a></code>, but <code>std::function</code> or similarly type-erased objects will also work.</td></tr>
-    <tr><td class="paramname">skipRecheck</td><td>A poweruser knob that says that if we don't have enough outstanding tasks to immediately work steal, we should bypass the similar check in the <a class="el" href="classdispenso_1_1_thread_pool.html">ThreadPool</a>.</td></tr>
-    <tr><td class="paramname">poolRecursiveLoadFactor</td><td>Controls how aggressively pool threads inline work. Lower values (1.0) cause more inlining (pipeline-like), higher values (3.0) cause more distribution (graph-like).</td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>If <code>f</code> can throw exceptions, then <code>schedule</code> may throw if the task is run inline. Otherwise, exceptions will be caught on the running thread and best-effort propagated to the <code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code>, where the first one from the set is rethrown in <code>wait</code>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00470">470</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00463">463</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>
@@ -529,7 +518,7 @@ template&lt;typename F &gt; </div>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>If <code>f</code> can throw exceptions, then exceptions will be caught on the running thread and best-effort propagated to the <code><a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a></code>, where the first one from the set is rethrown in <code>wait</code>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00543">543</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00539">539</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>
@@ -561,7 +550,7 @@ template&lt;typename Generator &gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Schedule multiple functors for execution on the underlying pool in bulk. This is more efficient than calling <a class="el" href="#a0fa9f5439135d62f4c2c4ef22555552a">schedule()</a> multiple times when you have many tasks to submit, as it reduces atomic contention and allows for better thread wakeup behavior.</p>
+<p>Schedule multiple functors for execution on the underlying pool in bulk. This is more efficient than calling <a class="el" href="#a982d0f0e03d4c0e440308ccb3127f53b">schedule()</a> multiple times when you have many tasks to submit, as it reduces atomic contention and allows for better thread wakeup behavior.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">count</td><td>The number of functors to schedule. </td></tr>
@@ -571,7 +560,7 @@ template&lt;typename Generator &gt; </div>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>Work is processed in chunks, interleaving enqueue and inline execution based on the task set's load factor, preventing both pool thread starvation and excessive overhead. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00565">565</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00561">561</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>
@@ -617,7 +606,7 @@ template&lt;typename Generator &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00582">582</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00578">578</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>
@@ -671,7 +660,7 @@ template&lt;typename Generator &gt; </div>
 <p>Wait for all currently scheduled functors to finish execution. If exceptions are thrown during execution of the set of tasks, <code>wait</code> will propagate the first exception.</p>
 <dl class="section return"><dt>Returns</dt><dd>true if the <a class="el" href="classdispenso_1_1_concurrent_task_set.html">ConcurrentTaskSet</a> was canceled, false otherwise. Either way the set is no longer canceled afterwards (unless a canceled parent set still cascades to it), so tasks scheduled after <code>wait</code> run; this holds when <code>wait</code> rethrows a task's exception too. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00608">608</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="task__set_8h_source.html#l00604">604</a> of file <a class="el" href="task__set_8h_source.html">task_set.h</a>.</p>
 
 </div>
 </div>

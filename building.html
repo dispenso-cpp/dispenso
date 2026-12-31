@@ -226,6 +226,7 @@ $(function(){initNavTree('building.html',''); initResizable(true); });
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">The memory budgets   </td><td class="markdownTableBodyNone">See Memory budgets below   </td></tr>
 </table>
+<p>dispenso also defines a few macros for use in your code: <code>DISPENSO_VERSION</code> (with <code>DISPENSO_MAJOR_VERSION</code>, <code>DISPENSO_MINOR_VERSION</code> and <code>DISPENSO_PATCH_VERSION</code>), and <code>DISPENSO_INLINE</code> and <code>DISPENSO_NOINLINE</code>, which force a function inline or keep it out of line on every supported compiler, CUDA included.</p>
 <p>Every other macro dispenso defines or reads is internal and named <code>DISPENSO_DETAIL_*</code> (platform detection, export attributes, helpers, test switches, tuning overrides). Don't set or rely on them; they may change in any release.</p>
 <h2>Memory budgets</h2>
 <p>Dispenso keeps some freed memory for reuse, so that the next allocation is quick. These budgets bound it. Each is read only when the dispenso library itself is compiled, so set it for that build (as a CMake option of the same name, or a definition on the library's compile); code using dispenso need not agree with it. The defaults suit desktops and servers; memory-constrained (e.g. embedded) builds can turn the caches down or off.</p>

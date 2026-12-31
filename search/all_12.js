@@ -32,6 +32,5 @@ var searchData=
   ['try_5fsteal_5finto_29',['try_steal_into',['../classdispenso_1_1_chase_lev_deque.html#a3889243c36977f9f6c78384857448195',1,'dispenso::ChaseLevDeque']]],
   ['try_5fwait_30',['try_wait',['../classdispenso_1_1_latch.html#abe26b747c7ddb5620585faad089b2d3f',1,'dispenso::Latch']]],
   ['tryemplaceupdate_31',['tryEmplaceUpdate',['../classdispenso_1_1_async_request.html#a4fc2ef79cd8d2efd6cbab96b0ca8ef1d',1,'dispenso::AsyncRequest']]],
-  ['trywait_32',['tryWait',['../classdispenso_1_1_task_set.html#ab17f1ed4de3e2631cd0e30d5d3ee9a51',1,'dispenso::TaskSet::tryWait()'],['../classdispenso_1_1_concurrent_task_set.html#a710bac06cf6a5822c4cc364ab717afa0',1,'dispenso::ConcurrentTaskSet::tryWait()']]],
-  ['tsan_5fannotations_2eh_33',['tsan_annotations.h',['../tsan__annotations_8h.html',1,'']]]
+  ['trywait_32',['tryWait',['../classdispenso_1_1_task_set.html#ab17f1ed4de3e2631cd0e30d5d3ee9a51',1,'dispenso::TaskSet::tryWait()'],['../classdispenso_1_1_concurrent_task_set.html#a710bac06cf6a5822c4cc364ab717afa0',1,'dispenso::ConcurrentTaskSet::tryWait()']]]
 ];

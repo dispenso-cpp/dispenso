@@ -118,8 +118,8 @@ $(function(){initNavTree('resource__pool_8h_source.html',''); initResizable(true
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;cstdio&gt;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;cstdlib&gt;</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;<a class="code" href="platform_8h.html">dispenso/platform.h</a>&gt;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;<a class="code" href="tsan__annotations_8h.html">dispenso/tsan_annotations.h</a>&gt;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;dispenso/detail/tsan_annotations.h&gt;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;<a class="code" href="platform_8h.html">dispenso/platform.h</a>&gt;</span></div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;moodycamel/blockingconcurrentqueue.h&gt;</span></div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="keyword">namespace </span>dispenso {</div>
@@ -283,8 +283,7 @@ $(function(){initNavTree('resource__pool_8h_source.html',''); initResizable(true
 <div class="ttc" id="aclassdispenso_1_1_resource_pool_html_aa3dfd898745a3d729f6ab66311ffd443"><div class="ttname"><a href="classdispenso_1_1_resource_pool.html#aa3dfd898745a3d729f6ab66311ffd443">dispenso::ResourcePool::acquire</a></div><div class="ttdeci">Resource&lt; T &gt; acquire()</div><div class="ttdef"><b>Definition</b> <a href="#l00134">resource_pool.h:134</a></div></div>
 <div class="ttc" id="aclassdispenso_1_1_resource_pool_html_ab9dcc875768717ba203674da5b648e26"><div class="ttname"><a href="classdispenso_1_1_resource_pool.html#ab9dcc875768717ba203674da5b648e26">dispenso::ResourcePool::ResourcePool</a></div><div class="ttdeci">ResourcePool(size_t size, const F &amp;init)</div><div class="ttdef"><b>Definition</b> <a href="#l00090">resource_pool.h:90</a></div></div>
 <div class="ttc" id="aplatform_8h_html"><div class="ttname"><a href="platform_8h.html">platform.h</a></div></div>
-<div class="ttc" id="aplatform_8h_html_aa5eab74b2c430b4ed8c30dacf8738cef"><div class="ttname"><a href="platform_8h.html#aa5eab74b2c430b4ed8c30dacf8738cef">dispenso::kCacheLineSize</a></div><div class="ttdeci">constexpr size_t kCacheLineSize</div><div class="ttdoc">The cache line size: the unit to size and align data that should fit in one line.</div><div class="ttdef"><b>Definition</b> <a href="platform_8h_source.html#l00187">platform.h:187</a></div></div>
-<div class="ttc" id="atsan__annotations_8h_html"><div class="ttname"><a href="tsan__annotations_8h.html">tsan_annotations.h</a></div></div>
+<div class="ttc" id="aplatform_8h_html_aa5eab74b2c430b4ed8c30dacf8738cef"><div class="ttname"><a href="platform_8h.html#aa5eab74b2c430b4ed8c30dacf8738cef">dispenso::kCacheLineSize</a></div><div class="ttdeci">constexpr size_t kCacheLineSize</div><div class="ttdoc">The cache line size: the unit to size and align data that should fit in one line.</div><div class="ttdef"><b>Definition</b> <a href="platform_8h_source.html#l00194">platform.h:194</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->

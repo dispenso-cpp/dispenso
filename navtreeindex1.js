@@ -243,6 +243,5 @@ var NAVTREEINDEX1 =
 "timed__task_8h.html":[6,2,3],
 "timing_8h.html":[6,8,8],
 "topics.html":[6],
-"tsan__annotations_8h.html":[6,8,9],
-"util_8h.html":[6,8,10]
+"util_8h.html":[6,8,9]
 };
