@@ -26,7 +26,7 @@ struct ModuleSlot {
   // MSVC checks the module's __tls_guard before every access to a thread-local static data member
   // of a class template (it may need dynamic initialization); a function-local thread-local with
   // a constant initializer needs no check. Hidden, so its slot is the module's own.
-  DISPENSO_DETAIL_MODULE_LOCAL DISPENSO_DETAIL_INLINE static T*& get() {
+  DISPENSO_DETAIL_MODULE_LOCAL DISPENSO_INLINE static T*& get() {
     static DISPENSO_DETAIL_MODULE_TLS T* ptr = nullptr;
     return ptr;
   }
@@ -60,7 +60,7 @@ struct ModuleSlot;
 #define DISPENSO_DETAIL_THREAD_SLOT(T, member) \
   template <>                                  \
   struct ModuleSlot<T> {                       \
-    DISPENSO_DETAIL_INLINE static T*& get() {  \
+    DISPENSO_INLINE static T*& get() {         \
       return g_threadSlots.member;             \
     }                                          \
   }

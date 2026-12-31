@@ -11,8 +11,8 @@
 #include <thread>
 
 #include <dispenso/detail/completion_event_impl.h>
+#include <dispenso/detail/tsan_annotations.h>
 #include <dispenso/platform.h>
-#include <dispenso/tsan_annotations.h>
 
 namespace dispenso {
 namespace detail {

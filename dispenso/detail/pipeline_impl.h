@@ -16,8 +16,8 @@
 #include <dispenso/detail/fault_injection.h>
 #include <dispenso/detail/per_thread_info.h>
 #include <dispenso/detail/result_of.h>
+#include <dispenso/detail/tsan_annotations.h>
 #include <dispenso/task_set.h>
-#include <dispenso/tsan_annotations.h>
 
 namespace dispenso {
 namespace detail {

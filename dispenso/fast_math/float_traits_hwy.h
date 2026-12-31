@@ -385,16 +385,16 @@ struct FloatTraits<HwyFloat> {
   static constexpr bool kBoolIsMask = true;
   static constexpr uint32_t kLanes = HWY_MAX_LANES_D(HwyFloatTag);
 
-  static DISPENSO_DETAIL_INLINE HwyFloat load(const float* ptr) {
+  static DISPENSO_INLINE HwyFloat load(const float* ptr) {
     return hn::LoadU(HwyFloatTag{}, ptr);
   }
-  static DISPENSO_DETAIL_INLINE void store(float* ptr, HwyFloat val) {
+  static DISPENSO_INLINE void store(float* ptr, HwyFloat val) {
     hn::StoreU(val.v, HwyFloatTag{}, ptr);
   }
-  static DISPENSO_DETAIL_INLINE float extract(HwyFloat val, uint32_t lane) {
+  static DISPENSO_INLINE float extract(HwyFloat val, uint32_t lane) {
     return hn::ExtractLane(val.v, lane);
   }
-  static DISPENSO_DETAIL_INLINE bool testBit(HwyFloat mask, uint32_t lane) {
+  static DISPENSO_INLINE bool testBit(HwyFloat mask, uint32_t lane) {
     // Convert float mask (all-bits-set/-zero lanes) to an integer bitmask
     // via StoreMaskBits and test the requested lane.
     const auto m = hn::MaskFromVec(mask.v);
@@ -403,15 +403,15 @@ struct FloatTraits<HwyFloat> {
     return (bits[lane / 8] >> (lane % 8)) & 1;
   }
 
-  static DISPENSO_DETAIL_INLINE HwyFloat sqrt(HwyFloat x) {
+  static DISPENSO_INLINE HwyFloat sqrt(HwyFloat x) {
     return hn::Sqrt(x.v);
   }
 
-  static DISPENSO_DETAIL_INLINE HwyFloat rcp(HwyFloat x) {
+  static DISPENSO_INLINE HwyFloat rcp(HwyFloat x) {
     return hn::ApproximateReciprocal(x.v);
   }
 
-  static DISPENSO_DETAIL_INLINE HwyFloat fma(HwyFloat a, HwyFloat b, HwyFloat c) {
+  static DISPENSO_INLINE HwyFloat fma(HwyFloat a, HwyFloat b, HwyFloat c) {
     // NOTE: hn::MulAdd is only fused where the Highway target has native FMA
     // (HWY_NATIVE_FMA). Highway deliberately supports targets without it --
     // WASM SIMD128 among them, whose relaxed_madd may not fuse -- so this
@@ -426,19 +426,19 @@ struct FloatTraits<HwyFloat> {
 
   // conditional: select x where mask is true, y where false.
   template <typename Arg>
-  static DISPENSO_DETAIL_INLINE Arg conditional(HwyFloat mask, Arg x, Arg y);
+  static DISPENSO_INLINE Arg conditional(HwyFloat mask, Arg x, Arg y);
 
   template <typename Arg>
-  static DISPENSO_DETAIL_INLINE Arg conditional(HwyInt32 mask, Arg x, Arg y);
+  static DISPENSO_INLINE Arg conditional(HwyInt32 mask, Arg x, Arg y);
 
   template <typename Arg>
-  static DISPENSO_DETAIL_INLINE Arg apply(HwyFloat mask, Arg x);
+  static DISPENSO_INLINE Arg apply(HwyFloat mask, Arg x);
 
-  static DISPENSO_DETAIL_INLINE HwyFloat min(HwyFloat a, HwyFloat b) {
+  static DISPENSO_INLINE HwyFloat min(HwyFloat a, HwyFloat b) {
     return hn::Min(a.v, b.v);
   }
 
-  static DISPENSO_DETAIL_INLINE HwyFloat max(HwyFloat a, HwyFloat b) {
+  static DISPENSO_INLINE HwyFloat max(HwyFloat a, HwyFloat b) {
     return hn::Max(a.v, b.v);
   }
 };
@@ -516,17 +516,17 @@ struct FloatTraits<HwyUint32> {
 
 // --- Util function overloads for Highway types ---
 
-DISPENSO_DETAIL_INLINE HwyFloat floor_small(HwyFloat x) {
+DISPENSO_INLINE HwyFloat floor_small(HwyFloat x) {
   return hn::Floor(x.v);
 }
 
-DISPENSO_DETAIL_INLINE HwyInt32 convert_to_int_trunc(HwyFloat f) {
+DISPENSO_INLINE HwyInt32 convert_to_int_trunc(HwyFloat f) {
   const HwyInt32Tag di;
   // ConvertTo truncates toward zero (no Round needed).
   return hn::ConvertTo(di, f.v);
 }
 
-DISPENSO_DETAIL_INLINE HwyInt32 convert_to_int_trunc_safe(HwyFloat f) {
+DISPENSO_INLINE HwyInt32 convert_to_int_trunc_safe(HwyFloat f) {
   const HwyInt32Tag di;
   auto converted = hn::ConvertTo(di, f.v);
   HwyInt32 fi = bit_cast<HwyInt32>(f);
@@ -534,7 +534,7 @@ DISPENSO_DETAIL_INLINE HwyInt32 convert_to_int_trunc_safe(HwyFloat f) {
   return norm & HwyInt32(converted);
 }
 
-DISPENSO_DETAIL_INLINE HwyInt32 convert_to_int(HwyFloat f) {
+DISPENSO_INLINE HwyInt32 convert_to_int(HwyFloat f) {
   const HwyInt32Tag di;
   // Round to nearest even, then convert to int.
   auto rounded = hn::Round(f.v);
@@ -546,7 +546,7 @@ DISPENSO_DETAIL_INLINE HwyInt32 convert_to_int(HwyFloat f) {
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyFloat min<HwyFloat>(HwyFloat x, HwyFloat mn) {
+DISPENSO_INLINE HwyFloat min<HwyFloat>(HwyFloat x, HwyFloat mn) {
   // If x is NaN, return mn. Explicit NaN handling for portability.
   auto is_num = hn::Eq(x.v, x.v); // true for non-NaN
   auto result = hn::Min(x.v, mn.v);
@@ -554,7 +554,7 @@ DISPENSO_DETAIL_INLINE HwyFloat min<HwyFloat>(HwyFloat x, HwyFloat mn) {
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyFloat clamp_allow_nan<HwyFloat>(HwyFloat x, HwyFloat mn, HwyFloat mx) {
+DISPENSO_INLINE HwyFloat clamp_allow_nan<HwyFloat>(HwyFloat x, HwyFloat mn, HwyFloat mx) {
   // NaN propagates: if x is NaN, result is NaN.
   auto is_nan = hn::Not(hn::Eq(x.v, x.v));
   auto clamped = hn::Max(mn.v, hn::Min(mx.v, x.v));
@@ -562,7 +562,7 @@ DISPENSO_DETAIL_INLINE HwyFloat clamp_allow_nan<HwyFloat>(HwyFloat x, HwyFloat m
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyFloat clamp_no_nan<HwyFloat>(HwyFloat x, HwyFloat mn, HwyFloat mx) {
+DISPENSO_INLINE HwyFloat clamp_no_nan<HwyFloat>(HwyFloat x, HwyFloat mn, HwyFloat mx) {
   // Highway's Min/Max follow IEEE 754-2019 minimum/maximum semantics: if
   // either operand is NaN, the result is NaN. But we want NaN-suppressing
   // behavior (like x86 minps/maxps): if x is NaN, result should be mn.
@@ -575,12 +575,12 @@ DISPENSO_DETAIL_INLINE HwyFloat clamp_no_nan<HwyFloat>(HwyFloat x, HwyFloat mn, 
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyFloat gather<HwyFloat>(const float* table, HwyInt32 index) {
+DISPENSO_INLINE HwyFloat gather<HwyFloat>(const float* table, HwyInt32 index) {
   const HwyFloatTag d;
   return hn::GatherIndex(d, table, index.v);
 }
 
-DISPENSO_DETAIL_INLINE HwyInt32 int_div_by_3(HwyInt32 i) {
+DISPENSO_INLINE HwyInt32 int_div_by_3(HwyInt32 i) {
   // Multiply each 32-bit lane by 0x55555556 and take the high 32 bits.
   // Uses widening MulEven/MulOdd to stay in SIMD registers (no scalar fallback).
   const HwyUint32Tag du;
@@ -600,41 +600,41 @@ DISPENSO_DETAIL_INLINE HwyInt32 int_div_by_3(HwyInt32 i) {
 }
 
 // nonnormal/nonnormalOrZero: return HwyInt32 masks.
-DISPENSO_DETAIL_INLINE HwyInt32 nonnormal(HwyInt32 i) {
+DISPENSO_INLINE HwyInt32 nonnormal(HwyInt32 i) {
   return (i & 0x7f800000) == 0x7f800000;
 }
 
-DISPENSO_DETAIL_INLINE HwyInt32 nonnormalOrZero(HwyInt32 i) {
+DISPENSO_INLINE HwyInt32 nonnormalOrZero(HwyInt32 i) {
   auto m = i & 0x7f800000;
   return (m == 0x7f800000) | (m == 0);
 }
 
-DISPENSO_DETAIL_INLINE HwyInt32 nonnormal(HwyFloat f) {
+DISPENSO_INLINE HwyInt32 nonnormal(HwyFloat f) {
   return nonnormal(bit_cast<HwyInt32>(f));
 }
 
 // any_true: reduce SIMD mask to scalar bool (true if any lane is set).
-DISPENSO_DETAIL_INLINE bool any_true(HwyInt32 mask) {
+DISPENSO_INLINE bool any_true(HwyInt32 mask) {
   hn::ScalableTag<int32_t> d;
   return !hn::AllFalse(d, hn::Ne(mask.v, hn::Zero(d)));
 }
-DISPENSO_DETAIL_INLINE bool any_true(HwyFloat mask) {
+DISPENSO_INLINE bool any_true(HwyFloat mask) {
   hn::ScalableTag<float> d;
   return !hn::AllFalse(d, hn::Ne(mask.v, hn::Zero(d)));
 }
 
-DISPENSO_DETAIL_INLINE HwyFloat signof(HwyFloat x) {
+DISPENSO_INLINE HwyFloat signof(HwyFloat x) {
   HwyUint32 xi = bit_cast<HwyUint32>(x);
   return bit_cast<HwyFloat>((xi & 0x80000000u) | FloatTraits<HwyFloat>::kOne);
 }
 
-DISPENSO_DETAIL_INLINE HwyInt32 signofi(HwyInt32 i) {
+DISPENSO_INLINE HwyInt32 signofi(HwyInt32 i) {
   return HwyInt32(1) - (HwyInt32(2) & (i < HwyInt32(0)));
 }
 
 // nbool_as_one: 0 if mask is true (all-ones), 1 if false (all-zeros).
 template <>
-DISPENSO_DETAIL_INLINE HwyFloat nbool_as_one<HwyFloat, HwyFloat>(HwyFloat b) {
+DISPENSO_INLINE HwyFloat nbool_as_one<HwyFloat, HwyFloat>(HwyFloat b) {
   const HwyFloatTag d;
   const HwyInt32Tag di;
   auto bi = hn::BitCast(di, b.v);
@@ -643,21 +643,21 @@ DISPENSO_DETAIL_INLINE HwyFloat nbool_as_one<HwyFloat, HwyFloat>(HwyFloat b) {
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyInt32 nbool_as_one<HwyInt32, HwyFloat>(HwyFloat b) {
+DISPENSO_INLINE HwyInt32 nbool_as_one<HwyInt32, HwyFloat>(HwyFloat b) {
   const HwyInt32Tag di;
   auto bi = hn::BitCast(di, b.v);
   return hn::AndNot(bi, hn::Set(di, 1));
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyInt32 nbool_as_one<HwyInt32, HwyInt32>(HwyInt32 b) {
+DISPENSO_INLINE HwyInt32 nbool_as_one<HwyInt32, HwyInt32>(HwyInt32 b) {
   const HwyInt32Tag di;
   return hn::AndNot(b.v, hn::Set(di, 1));
 }
 
 // bool_as_one: 1 if mask is true, 0 if false.
 template <>
-DISPENSO_DETAIL_INLINE HwyFloat bool_as_one<HwyFloat, HwyFloat>(HwyFloat b) {
+DISPENSO_INLINE HwyFloat bool_as_one<HwyFloat, HwyFloat>(HwyFloat b) {
   const HwyFloatTag d;
   const HwyInt32Tag di;
   auto bi = hn::BitCast(di, b.v);
@@ -665,7 +665,7 @@ DISPENSO_DETAIL_INLINE HwyFloat bool_as_one<HwyFloat, HwyFloat>(HwyFloat b) {
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyInt32 bool_as_one<HwyInt32, HwyFloat>(HwyFloat b) {
+DISPENSO_INLINE HwyInt32 bool_as_one<HwyInt32, HwyFloat>(HwyFloat b) {
   const HwyInt32Tag di;
   auto bi = hn::BitCast(di, b.v);
   return hn::And(bi, hn::Set(di, 1));
@@ -673,32 +673,32 @@ DISPENSO_DETAIL_INLINE HwyInt32 bool_as_one<HwyInt32, HwyFloat>(HwyFloat b) {
 
 // bool_as_mask: for SIMD masks, identity (already a mask).
 template <>
-DISPENSO_DETAIL_INLINE HwyInt32 bool_as_mask<HwyInt32, HwyFloat>(HwyFloat b) {
+DISPENSO_INLINE HwyInt32 bool_as_mask<HwyInt32, HwyFloat>(HwyFloat b) {
   return hn::BitCast(HwyInt32Tag{}, b.v);
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyInt32 bool_as_mask<HwyInt32, HwyInt32>(HwyInt32 b) {
+DISPENSO_INLINE HwyInt32 bool_as_mask<HwyInt32, HwyInt32>(HwyInt32 b) {
   return b;
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyInt32 bool_as_mask<HwyInt32, HwyUint32>(HwyUint32 b) {
+DISPENSO_INLINE HwyInt32 bool_as_mask<HwyInt32, HwyUint32>(HwyUint32 b) {
   return hn::BitCast(HwyInt32Tag{}, b.v);
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyUint32 bool_as_mask<HwyUint32, HwyFloat>(HwyFloat b) {
+DISPENSO_INLINE HwyUint32 bool_as_mask<HwyUint32, HwyFloat>(HwyFloat b) {
   return hn::BitCast(HwyUint32Tag{}, b.v);
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyUint32 bool_as_mask<HwyUint32, HwyUint32>(HwyUint32 b) {
+DISPENSO_INLINE HwyUint32 bool_as_mask<HwyUint32, HwyUint32>(HwyUint32 b) {
   return b;
 }
 
 template <>
-DISPENSO_DETAIL_INLINE HwyUint32 bool_as_mask<HwyUint32, HwyInt32>(HwyInt32 b) {
+DISPENSO_INLINE HwyUint32 bool_as_mask<HwyUint32, HwyInt32>(HwyInt32 b) {
   return hn::BitCast(HwyUint32Tag{}, b.v);
 }
 

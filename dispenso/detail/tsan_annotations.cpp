@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include <dispenso/tsan_annotations.h>
+#include <dispenso/detail/tsan_annotations.h>
 
 #if DISPENSO_DETAIL_HAS_TSAN
 

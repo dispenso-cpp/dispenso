@@ -17,7 +17,7 @@ namespace detail {
 // Constants and algorithms come from "Fast Calculation of Cube and Inverse Cube Roots Using a Magic
 // Constant and Its Implementation on Microcontrollers" by Moroz et al.
 template <typename Flt, typename AccuracyTraits>
-DISPENSO_DETAIL_INLINE Flt rcp_cbrt(Flt x, IntType_t<Flt> i) {
+DISPENSO_INLINE Flt rcp_cbrt(Flt x, IntType_t<Flt> i) {
   auto fma = FloatTraits<Flt>::fma;
   if constexpr (AccuracyTraits::kMaxAccuracy) {
     // Algorithm 3 step 1 + FMA quadratic correction (2 ULP, division-free Halley).
@@ -52,7 +52,7 @@ DISPENSO_DETAIL_INLINE Flt rcp_cbrt(Flt x, IntType_t<Flt> i) {
 // Float only: the bit manipulation below is wrong for double. frexp() reaches this only after
 // assert_float_type(), which rejects double at compile time.
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt frexpImpl(IntType_t<Flt> hx, IntType_t<Flt>* eptr) {
+DISPENSO_INLINE Flt frexpImpl(IntType_t<Flt> hx, IntType_t<Flt>* eptr) {
   using IntT = IntType_t<Flt>;
 
   IntT ix = 0x7fffffff & hx;
@@ -63,7 +63,7 @@ DISPENSO_DETAIL_INLINE Flt frexpImpl(IntType_t<Flt> hx, IntType_t<Flt>* eptr) {
 }
 
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt ldexpImpl(UintType_t<Flt> hx, IntType_t<Flt> e) {
+DISPENSO_INLINE Flt ldexpImpl(UintType_t<Flt> hx, IntType_t<Flt> e) {
   auto esgn = signofi<Flt>(e);
   e *= esgn;
   hx += esgn * (e << 23);
@@ -71,7 +71,7 @@ DISPENSO_DETAIL_INLINE Flt ldexpImpl(UintType_t<Flt> hx, IntType_t<Flt> e) {
 }
 
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_DETAIL_INLINE Flt cos_pi_4(Flt x2) {
+DISPENSO_INLINE Flt cos_pi_4(Flt x2) {
   // Approximate cosine on [-PI/4,+PI/4], max error 0.87444 ULP.
   // Polynomial in x²: c0 + c1*x² + c2*x⁴ + c3*x⁶ + c4*x⁸.
   return dispenso::fast_math::hornerEval(
@@ -79,7 +79,7 @@ DISPENSO_DETAIL_INLINE Flt cos_pi_4(Flt x2) {
 }
 
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_DETAIL_INLINE Flt sin_pi_4(Flt x2, Flt x) {
+DISPENSO_INLINE Flt sin_pi_4(Flt x2, Flt x) {
   // Approximate sine on [-PI/4,+PI/4].
   // Sollya fpminimax(sin(x) - x, [|3,5,7,9|], [|SG...|], [-pi/4;pi/4], absolute).
   // Odd polynomial: sin(x) = x + x³ * P(x²).
@@ -93,7 +93,7 @@ DISPENSO_DETAIL_INLINE Flt sin_pi_4(Flt x2, Flt x) {
 // Sollya fpminimax(sin(x), [|1,3,5,7,9,11|], [|SG...|], [-pi/2;pi/2], absolute)
 // Absolute error: 3.2e-10 (31.5 bits)
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt sin_pi_2(Flt x2, Flt x) {
+DISPENSO_INLINE Flt sin_pi_2(Flt x2, Flt x) {
   // Odd polynomial: sin(x) = x + x³ * P(x²).
   Flt s = dispenso::fast_math::hornerEval(
       x2, -0x1.ab55a8p-26f, 0x1.725326p-19f, -0x1.a0205p-13f, 0x1.11112ep-7f, -0x1.555556p-3f);
@@ -101,7 +101,7 @@ DISPENSO_DETAIL_INLINE Flt sin_pi_2(Flt x2, Flt x) {
 }
 
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt
+DISPENSO_INLINE Flt
 rangeReduceFloor(Flt& x, NonDeduced<Flt> rcpMod, NonDeduced<Flt> valHi, NonDeduced<Flt> valLo) {
   auto j = floor_small(x * rcpMod); // FloatTraits<Flt>::fma(x, rcpMod, kMagic) - kMagic;
   x = FloatTraits<Flt>::fma(j, -valHi, x);
@@ -110,7 +110,7 @@ rangeReduceFloor(Flt& x, NonDeduced<Flt> rcpMod, NonDeduced<Flt> valHi, NonDeduc
 }
 
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt
+DISPENSO_INLINE Flt
 rangeReduce(Flt& x, NonDeduced<Flt> rcpMod, NonDeduced<Flt> valHi, NonDeduced<Flt> valLo) {
   const Flt kMagic = FloatTraits<Flt>::kMagic;
   auto j = FloatTraits<Flt>::fma(x, rcpMod, kMagic) - kMagic;
@@ -120,7 +120,7 @@ rangeReduce(Flt& x, NonDeduced<Flt> rcpMod, NonDeduced<Flt> valHi, NonDeduced<Fl
 }
 
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt rangeReduce2(
+DISPENSO_INLINE Flt rangeReduce2(
     Flt& x,
     NonDeduced<Flt> rcpMod,
     NonDeduced<Flt> valHi,
@@ -135,7 +135,7 @@ DISPENSO_DETAIL_INLINE Flt rangeReduce2(
 }
 
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt rangeReduce3(
+DISPENSO_INLINE Flt rangeReduce3(
     Flt& x,
     NonDeduced<Flt> rcpMod,
     NonDeduced<Flt> valHi,
@@ -155,7 +155,7 @@ DISPENSO_DETAIL_INLINE Flt rangeReduce3(
 
 // Cosine has quadrant bias 1, sine has quadrant bias 0
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt sincos_pi_impl(Flt x, Flt j, int phaseShift) {
+DISPENSO_INLINE Flt sincos_pi_impl(Flt x, Flt j, int phaseShift) {
   /* phase shift of pi/2 (one quadrant) for cosine */
 
   auto i = convert_to_int(j) + phaseShift;
@@ -177,7 +177,7 @@ DISPENSO_DETAIL_INLINE Flt sincos_pi_impl(Flt x, Flt j, int phaseShift) {
 // Combined sin+cos computation. Always evaluates both polynomials (needed for sincos).
 // For SIMD types, evaluates both polynomials and blends per-lane.
 template <typename Flt>
-DISPENSO_DETAIL_INLINE void sincos_pi_impl_both(Flt x, Flt j, Flt* out_sin, Flt* out_cos) {
+DISPENSO_INLINE void sincos_pi_impl_both(Flt x, Flt j, Flt* out_sin, Flt* out_cos) {
   auto i = convert_to_int(j);
   auto x2 = x * x;
   auto sv = sin_pi_4(x2, x);
@@ -198,7 +198,7 @@ DISPENSO_DETAIL_INLINE void sincos_pi_impl_both(Flt x, Flt j, Flt* out_sin, Flt*
 // j = round(x / pi), so x_reduced in [-pi/2, pi/2].
 // sin(x) = (-1)^j * sin(x_reduced), cos(x) = (-1)^j * cos(x_reduced).
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt sin_pi_reduction(Flt x, Flt j) {
+DISPENSO_INLINE Flt sin_pi_reduction(Flt x, Flt j) {
   auto ji = convert_to_int(j);
   auto x2 = x * x;
   auto result = sin_pi_2(x2, x);
@@ -209,7 +209,7 @@ DISPENSO_DETAIL_INLINE Flt sin_pi_reduction(Flt x, Flt j) {
 // q = 2*trunc(|x|/pi) + 1 maps cos zeros to x_r = 0. Then cos(x) = ±sin(x_r).
 // No quadrant blending: one polynomial, sign flip only.
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt cos_offset_pi_reduction(Flt x_r, IntType_t<Flt> qi) {
+DISPENSO_INLINE Flt cos_offset_pi_reduction(Flt x_r, IntType_t<Flt> qi) {
   auto x2 = x_r * x_r;
   auto result = sin_pi_2(x2, x_r);
   // (q & 2) == 0 → negate (cos starts positive at q=1).
@@ -217,7 +217,7 @@ DISPENSO_DETAIL_INLINE Flt cos_offset_pi_reduction(Flt x_r, IntType_t<Flt> qi) {
 }
 
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt tan_pi_2_impl(Flt x, Flt j) {
+DISPENSO_INLINE Flt tan_pi_2_impl(Flt x, Flt j) {
   auto i = convert_to_int(j);
 
   auto x2 = x * x;
@@ -246,7 +246,7 @@ DISPENSO_DETAIL_INLINE Flt tan_pi_2_impl(Flt x, Flt j) {
 }
 
 template <typename Flt, typename AccuracyTraits>
-DISPENSO_DETAIL_INLINE Flt asin_0_pt5(Flt x) {
+DISPENSO_INLINE Flt asin_0_pt5(Flt x) {
   // asin(x) = x + x * x² * P(x²), where P approximates (asin(x)-x)/x³ on [0, 0.5].
   auto x2 = x * x;
   Flt px;
@@ -273,7 +273,7 @@ DISPENSO_DETAIL_INLINE Flt asin_0_pt5(Flt x) {
 }
 
 template <typename Flt, typename AccuracyTraits>
-DISPENSO_DETAIL_INLINE Flt asin_pt5_1(Flt x) {
+DISPENSO_INLINE Flt asin_pt5_1(Flt x) {
   // asin(x) = pi/2 + sqrt(1-x) * P(x), where P approximates (asin(x)-pi/2)/sqrt(1-x)
   // on [0.5, 1].
   constexpr float kPi_2hi = 1.57079637050628662109375f;
@@ -310,7 +310,7 @@ DISPENSO_DETAIL_INLINE Flt asin_pt5_1(Flt x) {
 }
 
 template <typename Flt, typename AccuracyTraits>
-DISPENSO_DETAIL_INLINE std::tuple<IntType_t<Flt>, Flt, Flt> logarithmSep(Flt& x) {
+DISPENSO_INLINE std::tuple<IntType_t<Flt>, Flt, Flt> logarithmSep(Flt& x) {
   using IntT = IntType_t<Flt>;
   using UintT = UintType_t<Flt>;
   IntT xi;
@@ -341,7 +341,7 @@ DISPENSO_DETAIL_INLINE std::tuple<IntType_t<Flt>, Flt, Flt> logarithmSep(Flt& x)
 }
 
 template <typename Flt>
-DISPENSO_DETAIL_INLINE Flt logarithmBounds(Flt x, Flt y, IntType_t<Flt> xi) {
+DISPENSO_INLINE Flt logarithmBounds(Flt x, Flt y, IntType_t<Flt> xi) {
   using IntT = IntType_t<Flt>;
   using UintT = UintType_t<Flt>;
   // Negative-input detection uses unsigned comparison: negative float bit
@@ -373,7 +373,7 @@ DISPENSO_DETAIL_INLINE Flt logarithmBounds(Flt x, Flt y, IntType_t<Flt> xi) {
 }
 
 template <typename Flt, typename AccuracyTraits>
-DISPENSO_DETAIL_INLINE Flt atan_poly(Flt x) {
+DISPENSO_INLINE Flt atan_poly(Flt x) {
   // atan(x) ≈ x * P(x), where P approximates atan(x)/x on [0, 1].
   // Horner (not Estrin): Estrin regresses atan ULP from 3 to 4 and is slower
   // on scalar due to register pressure from the x-power tree.

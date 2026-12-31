@@ -176,6 +176,8 @@ These macros can also be defined directly. The CMake options above define some o
 | `DISPENSO_POOL_NUMA_SPREAD=0` | Leave the placement of pool threads on multi-node Linux machines to the OS |
 | The memory budgets | See Memory budgets below |
 
+dispenso also defines a few macros for use in your code: `DISPENSO_VERSION` (with `DISPENSO_MAJOR_VERSION`, `DISPENSO_MINOR_VERSION` and `DISPENSO_PATCH_VERSION`), and `DISPENSO_INLINE` and `DISPENSO_NOINLINE`, which force a function inline or keep it out of line on every supported compiler, CUDA included.
+
 Every other macro dispenso defines or reads is internal and named `DISPENSO_DETAIL_*` (platform detection, export attributes, helpers, test switches, tuning overrides). Don't set or rely on them; they may change in any release.
 
 ### Memory budgets

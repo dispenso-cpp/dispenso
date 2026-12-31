@@ -39,11 +39,11 @@
 #include <dispenso/detail/math.h>
 #include <dispenso/detail/per_thread_info.h>
 #include <dispenso/detail/thread_pool_wake.h>
+#include <dispenso/detail/tsan_annotations.h>
 #include <dispenso/mpmc_ring_buffer.h>
 #include <dispenso/once_function.h>
 #include <dispenso/platform.h>
 #include <dispenso/priority.h>
-#include <dispenso/tsan_annotations.h>
 
 namespace dispenso {
 
@@ -158,21 +158,17 @@ struct ThreadPoolOptions {
  **/
 struct ForceQueuingTag {};
 
-/**
- * Default pool-recursive inline load factor.  When a pool thread schedules
- * work and workRemaining exceeds numThreads * this factor, the work is
- * executed inline instead of queued.  Lower values (1.0) favor inlining
- * (good for pipeline data locality), higher values (3.0) favor distribution
- * (good for wide graph parallelism).
- **/
-constexpr float kDefaultPoolRecursiveLoadFactor = 3.0f;
-
 namespace detail {
-// kDefaultPoolRecursiveLoadFactor as an integer, for ThreadPool::schedule's own check (no float
+// Pool-recursive inline load factor: when a pool thread schedules work and the pool's queued work
+// exceeds numThreads times this, the work runs inline instead of being queued. Lower values favor
+// inlining (pipeline data locality), higher ones distribution (wide graphs).
+constexpr float kPoolRecursiveLoadFactor = 3.0f;
+
+// kPoolRecursiveLoadFactor as an integer, for ThreadPool::schedule's own check (no float
 // conversion on the schedule path).
 constexpr ssize_t kPoolRecursiveLoadMultiplier = 3;
 static_assert(
-    static_cast<float>(kPoolRecursiveLoadMultiplier) == kDefaultPoolRecursiveLoadFactor,
+    static_cast<float>(kPoolRecursiveLoadMultiplier) == kPoolRecursiveLoadFactor,
     "the pool's inline check uses the default pool-recursive load factor");
 } // namespace detail
 
@@ -330,7 +326,7 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
   // numNotWorking_ as "threads still searching", so a thread that found work must leave that
   // count before its task runs, not after its run of tasks ends. A thread that stops searching
   // for a central-queue task continues the wake chain (chainWake).
-  DISPENSO_DETAIL_INLINE void startWork(bool& isWorking, bool fromQueue) {
+  DISPENSO_INLINE void startWork(bool& isWorking, bool fromQueue) {
     if (!isWorking) {
       markWorkDone(isWorking);
       if (fromQueue) {
@@ -346,22 +342,20 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
 
   // Load-factor check shared by all inline-or-queue schedule overloads. t is the calling thread's
   // record: callers that already hold it pass it, so the thread-local is read once per schedule.
-  DISPENSO_DETAIL_INLINE bool shouldRunInline() {
+  DISPENSO_INLINE bool shouldRunInline() {
     return shouldRunInline(detail::PerPoolPerThreadInfo::current());
   }
-  DISPENSO_DETAIL_INLINE bool shouldRunInline(detail::PerThreadInfo& t);
+  DISPENSO_INLINE bool shouldRunInline(detail::PerThreadInfo& t);
 
   // The wake after a task is queued. Core scheduling: a bulk-like wake (default,
   // throughput-oriented). Placed scheduling: a proactive wake whenever few spinners are left;
   // higher per-call cost but better latency for individual tasks (futures, pipelines). noexcept:
   // the task is already queued, so a throw could not be rolled back.
-  DISPENSO_DETAIL_INLINE void wakeAfterSchedule() noexcept;
-  DISPENSO_DETAIL_INLINE void wakeAfterPlacedSchedule() noexcept;
+  DISPENSO_INLINE void wakeAfterSchedule() noexcept;
+  DISPENSO_INLINE void wakeAfterPlacedSchedule() noexcept;
 
   // Placed scheduling of one task: central queue, then wakeAfterPlacedSchedule().
-  DISPENSO_DETAIL_INLINE void scheduleImplPlaced(
-      OnceFunction task,
-      moodycamel::ProducerToken* token);
+  DISPENSO_INLINE void scheduleImplPlaced(OnceFunction task, moodycamel::ProducerToken* token);
 
   // Shared body for all ForceQueuingTag overloads. kPlaced selects the placed wake (true) or the
   // core one (false).
@@ -444,7 +438,7 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
 
  private:
   // Per-thread ring buffer type for fork-join scheduling.
-  // 16 slots matches ChunkedRange::calcChunkSize's default maxDynFactor (at most 16 chunks per
+  // 16 slots matches detail::calcChunkSize's default maxDynFactor (at most 16 chunks per
   // working thread, parallel_for.h); tasks that do not fit fall back to the central queue.
   using Ring = MpmcRingBuffer<OnceFunction, 16>;
 
@@ -455,9 +449,7 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
   // drop work (which would deadlock TaskSet::wait via inflated outstanding
   // counts). Out-of-memory recovery from individual small allocs is not
   // tractable in general; throwing lets the application unwind or terminate.
-  DISPENSO_DETAIL_INLINE void enqueueToCentralQueue(
-      OnceFunction task,
-      moodycamel::ProducerToken* token) {
+  DISPENSO_INLINE void enqueueToCentralQueue(OnceFunction task, moodycamel::ProducerToken* token) {
     DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
     bool enqueued;
     if (token) {
@@ -486,7 +478,7 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
   // nothing scans. The resizer stores the new count, issues the heavy fence and drains them again
   // (resizeLocked): either that drain sees our push, or this load sees the new count. One relaxed
   // load of a line written only by resize (strandCheckThreads_).
-  DISPENSO_DETAIL_INLINE void runIfStranded(size_t usedRings) {
+  DISPENSO_INLINE void runIfStranded(size_t usedRings) {
     const ssize_t live = strandCheckThreads_.load(std::memory_order_relaxed);
     if (DISPENSO_DETAIL_EXPECT(live == 0 || static_cast<size_t>(live) < usedRings, false)) {
       runStranded(static_cast<size_t>(live), usedRings);
@@ -514,7 +506,7 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
 
   // Both count the tasks they push in done.
   template <typename Generator>
-  DISPENSO_DETAIL_INLINE void scheduleBulkToRingsFastPath(
+  DISPENSO_INLINE void scheduleBulkToRingsFastPath(
       size_t count,
       size_t ringCount,
       Generator&& gen,
@@ -522,7 +514,7 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
       size_t& done);
 
   template <typename Generator>
-  DISPENSO_DETAIL_INLINE void scheduleBulkToRingsBatched(
+  DISPENSO_INLINE void scheduleBulkToRingsBatched(
       size_t count,
       size_t ringCount,
       size_t tasksPerRing,
@@ -537,7 +529,7 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
   // central queue. Returns true if work was found and executed.
   // preferRing: sticky hint — true = try ring first, false = try central queue first.
   // isWorking: the thread's working flag; set (see startWork) before a found task runs.
-  DISPENSO_DETAIL_INLINE bool tryFindAndExecuteWork(
+  DISPENSO_INLINE bool tryFindAndExecuteWork(
       Ring& myRing,
       moodycamel::ConsumerToken& ctoken,
       bool& preferRing,
@@ -594,12 +586,12 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
   // asleep, or the thread sees the task. The producer's side is the light one, a compiler barrier
   // where the platform has a heavy fence (it ran on every enqueue: a full fence here cost ~100 ns
   // per task with one worker, 2-3x on a two-thread pool).
-  DISPENSO_DETAIL_INLINE void setQueueHint() {
+  DISPENSO_INLINE void setQueueHint() {
     enqueueFence_.light();
     centralQueueNonEmpty_.store(true, std::memory_order_relaxed);
   }
   // After a try_dequeue found nothing.
-  DISPENSO_DETAIL_INLINE void clearQueueHint() {
+  DISPENSO_INLINE void clearQueueHint() {
     centralQueueNonEmpty_.store(false, std::memory_order_relaxed);
   }
 
@@ -802,6 +794,14 @@ struct ForkJoinAccess {
   static void setWakeBackstop(ThreadPool& pool, std::chrono::microseconds backstop) {
     pool.wakeBackstopUs_.store(static_cast<uint32_t>(backstop.count()), std::memory_order_relaxed);
   }
+  // ConcurrentTaskSet::schedule with the library's knobs: skipRecheck skips the pool's own load
+  // check (the set's check already ran), and poolRecursiveLoadFactor sets when pool threads run
+  // new work inline (see kPoolRecursiveLoadFactor).
+  template <typename TaskSetT, typename F>
+  static void
+  scheduleTuned(TaskSetT& tasks, F&& f, bool skipRecheck, float poolRecursiveLoadFactor) {
+    tasks.scheduleTuned(std::forward<F>(f), skipRecheck, poolRecursiveLoadFactor);
+  }
   // Queues f on the pool's placed path (proactive wake), never inline.
   template <typename F>
   static void scheduleQueuedPlaced(ThreadPool& pool, F&& f) {
@@ -931,7 +931,7 @@ DISPENSO_DETAIL_DLL_ACCESS void resizeGlobalThreadPool(size_t numThreads);
 
 // ----------------------------- Implementation details -------------------------------------
 
-DISPENSO_DETAIL_INLINE bool ThreadPool::shouldRunInline(detail::PerThreadInfo& t) {
+DISPENSO_INLINE bool ThreadPool::shouldRunInline(detail::PerThreadInfo& t) {
   // Run inline while the pool holds more queued work than its load factor. The work count is
   // written by every enqueue and every finished task, so reading it on every schedule pulled its
   // line from the threads updating it: half of all cycles with 111 threads scheduling tiny tasks
@@ -1060,7 +1060,7 @@ inline void ThreadPool::schedulePlaced(moodycamel::ProducerToken& token, F&& f, 
   forceEnqueue<true>(std::forward<F>(f), &token);
 }
 
-DISPENSO_DETAIL_INLINE void ThreadPool::wakeAfterSchedule() noexcept {
+DISPENSO_INLINE void ThreadPool::wakeAfterSchedule() noexcept {
   // Wake when pending work exceeds awake threads. Each schedule()
   // call wakes at most one sleeper — matching baseline's wake-per-task
   // cadence but using per-thread futexes. The one-at-a-time approach
@@ -1080,7 +1080,7 @@ DISPENSO_DETAIL_INLINE void ThreadPool::wakeAfterSchedule() noexcept {
   }
 }
 
-DISPENSO_DETAIL_INLINE void ThreadPool::scheduleImplPlaced(
+DISPENSO_INLINE void ThreadPool::scheduleImplPlaced(
     OnceFunction task,
     moodycamel::ProducerToken* token) {
   // The task always goes to the central queue, where whichever thread is free first (a spinner,
@@ -1092,7 +1092,7 @@ DISPENSO_DETAIL_INLINE void ThreadPool::scheduleImplPlaced(
   wakeAfterPlacedSchedule();
 }
 
-DISPENSO_DETAIL_INLINE void ThreadPool::wakeAfterPlacedSchedule() noexcept {
+DISPENSO_INLINE void ThreadPool::wakeAfterPlacedSchedule() noexcept {
   // Proactive wake: with few threads searching, claim a wake in a group with sleepers to spare.
   // Deeper backlogs are left to the wake chain (chainWake): waking on queue depth here woke
   // threads that arrived ~10 us later to find the work already taken, spun, and parked again.
@@ -1151,7 +1151,7 @@ inline void ThreadPool::executeNext(OnceFunction next) {
   workRemaining_.fetch_add(-1, std::memory_order_relaxed);
 }
 
-DISPENSO_DETAIL_INLINE bool ThreadPool::tryFindAndExecuteWork(
+DISPENSO_INLINE bool ThreadPool::tryFindAndExecuteWork(
     Ring& myRing,
     moodycamel::ConsumerToken& ctoken,
     bool& preferRing,
@@ -1202,7 +1202,7 @@ DISPENSO_DETAIL_INLINE bool ThreadPool::tryFindAndExecuteWork(
 }
 
 template <typename Generator>
-DISPENSO_DETAIL_INLINE void ThreadPool::scheduleBulkToRingsFastPath(
+DISPENSO_INLINE void ThreadPool::scheduleBulkToRingsFastPath(
     size_t count,
     size_t ringCount,
     Generator&& gen,
@@ -1237,7 +1237,7 @@ DISPENSO_DETAIL_INLINE void ThreadPool::scheduleBulkToRingsFastPath(
 }
 
 template <typename Generator>
-DISPENSO_DETAIL_INLINE void ThreadPool::scheduleBulkToRingsBatched(
+DISPENSO_INLINE void ThreadPool::scheduleBulkToRingsBatched(
     size_t count,
     size_t ringCount,
     size_t tasksPerRing,

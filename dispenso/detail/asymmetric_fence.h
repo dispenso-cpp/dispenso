@@ -19,8 +19,8 @@
 
 #include <atomic>
 
+#include <dispenso/detail/tsan_annotations.h>
 #include <dispenso/platform.h>
-#include <dispenso/tsan_annotations.h>
 
 namespace dispenso {
 namespace detail {
@@ -38,7 +38,7 @@ class AsymmetricFence {
   AsymmetricFence() : asymmetric_(asymmetricFenceAvailable()) {}
 
   // The frequent side: a compiler barrier when the pair is asymmetric, else a full fence.
-  DISPENSO_DETAIL_INLINE void light() const {
+  DISPENSO_INLINE void light() const {
     if (asymmetric_) {
       std::atomic_signal_fence(std::memory_order_seq_cst);
     } else {

@@ -138,29 +138,36 @@ namespace dispenso {
 
 using ssize_t = std::make_signed<std::size_t>::type;
 
+/**
+ * @def DISPENSO_INLINE
+ * @brief Forces a function inline where the compiler supports it (`always_inline` on GCC and
+ * Clang, `__forceinline` on MSVC, and `__host__ __device__ __forceinline__` under CUDA), else
+ * plain `inline`. Part of the public API: usable in your own code.
+ **/
 #if defined(__CUDACC__)
-#define DISPENSO_DETAIL_INLINE __host__ __device__ __forceinline__
+#define DISPENSO_INLINE __host__ __device__ __forceinline__
 #elif defined(__clang__) || defined(__GNUC__)
-#define DISPENSO_DETAIL_INLINE __attribute__((always_inline)) inline
+#define DISPENSO_INLINE __attribute__((always_inline)) inline
 #elif defined(_MSC_VER) || defined(__INTEL_COMPILER)
-#define DISPENSO_DETAIL_INLINE __forceinline
+#define DISPENSO_INLINE __forceinline
 #else
-#define DISPENSO_DETAIL_INLINE inline
+#define DISPENSO_INLINE inline
 #endif // PLATFORM
 
 /**
- * @def DISPENSO_DETAIL_NOINLINE
- * @brief Keeps a function out of line (for internal use: e.g. to compile a loop body apart from
- * the scheduling code that calls it).
+ * @def DISPENSO_NOINLINE
+ * @brief Keeps a function out of line (`noinline` on GCC and Clang, `__declspec(noinline)` on
+ * MSVC, `__noinline__` under CUDA), e.g. to compile a loop body apart from the code that calls it.
+ * Part of the public API: usable in your own code.
  **/
 #if defined(__CUDACC__)
-#define DISPENSO_DETAIL_NOINLINE __noinline__
+#define DISPENSO_NOINLINE __noinline__
 #elif defined(__clang__) || defined(__GNUC__)
-#define DISPENSO_DETAIL_NOINLINE __attribute__((noinline))
+#define DISPENSO_NOINLINE __attribute__((noinline))
 #elif defined(_MSC_VER)
-#define DISPENSO_DETAIL_NOINLINE __declspec(noinline)
+#define DISPENSO_NOINLINE __declspec(noinline)
 #else
-#define DISPENSO_DETAIL_NOINLINE
+#define DISPENSO_NOINLINE
 #endif
 
 /**
@@ -209,10 +216,10 @@ constexpr size_t kDestructiveInterferenceSize = kCacheLineSize;
  *
  * Expands to `alignas(::dispenso::kCacheLineSize)`. dispenso's rule: type definitions use this
  * macro (or DISPENSO_DETAIL_INTERFERENCE_ALIGNED), never a bare `class alignas(...) Foo`, and
- *members use a bare `alignas(...)`. Cyclomatic-complexity analyzers (lizard/abacus) misparse `class
- *alignas(...) Foo` as a function named `alignas` and fold the entire class body into one bogus
- *high-CCN "function"; routing through a macro hides the `alignas(...)` token so the type parses
- *normally. The misparse only happens on type definitions, so members need no macro.
+ * members use a bare `alignas(...)`. Cyclomatic-complexity analyzers (lizard/abacus) misparse
+ * `class alignas(...) Foo` as a function named `alignas` and fold the entire class body into one
+ * bogus high-CCN "function"; routing through a macro hides the `alignas(...)` token so the type
+ * parses normally. The misparse only happens on type definitions, so members need no macro.
  **/
 #define DISPENSO_DETAIL_CACHELINE_ALIGNED alignas(::dispenso::kCacheLineSize)
 

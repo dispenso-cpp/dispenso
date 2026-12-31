@@ -239,41 +239,47 @@ struct ChunkedRange {
     return static_cast<size_type>(end) - start;
   }
 
-  template <typename OtherInt>
-  std::tuple<size_type, size_type> calcChunkSize(
-      OtherInt numLaunched,
-      bool oneOnCaller,
-      size_type minChunkSize,
-      uint32_t granularity = 1,
-      size_type maxDynFactor = 16) const {
-    size_type workingThreads = static_cast<size_type>(numLaunched) + size_type{oneOnCaller};
-    assert(workingThreads > 0);
-
-    if (!chunk) {
-      size_type dynFactor = std::min<size_type>(maxDynFactor, size() / workingThreads);
-      size_type chunkSize;
-      do {
-        size_type roughChunks = dynFactor * workingThreads;
-        chunkSize = (size() + roughChunks - 1) / roughChunks;
-        if (granularity > 1) {
-          // Round UP to a multiple of granularity (no smaller than granularity).
-          chunkSize = ((chunkSize + granularity - 1) / granularity) * granularity;
-        }
-        --dynFactor;
-      } while (chunkSize < minChunkSize);
-      return {chunkSize, (size() + chunkSize - 1) / chunkSize};
-    } else if (chunk == kStatic) {
-      // This should never be called.  The static distribution versions of the parallel_for
-      // functions should be invoked instead.
-      std::abort();
-    }
-    return {chunk, (size() + chunk - 1) / chunk};
-  }
-
   IntegerT start;
   IntegerT end;
   IntegerT chunk;
 };
+
+namespace detail {
+// The chunk size and chunk count for an explicit-chunk loop over range.
+template <typename IntegerT, typename OtherInt>
+std::tuple<typename ChunkedRange<IntegerT>::size_type, typename ChunkedRange<IntegerT>::size_type>
+calcChunkSize(
+    const ChunkedRange<IntegerT>& range,
+    OtherInt numLaunched,
+    bool oneOnCaller,
+    typename ChunkedRange<IntegerT>::size_type minChunkSize,
+    uint32_t granularity = 1,
+    typename ChunkedRange<IntegerT>::size_type maxDynFactor = 16) {
+  using size_type = typename ChunkedRange<IntegerT>::size_type;
+  size_type workingThreads = static_cast<size_type>(numLaunched) + size_type{oneOnCaller};
+  assert(workingThreads > 0);
+
+  if (!range.chunk) {
+    size_type dynFactor = std::min<size_type>(maxDynFactor, range.size() / workingThreads);
+    size_type chunkSize;
+    do {
+      size_type roughChunks = dynFactor * workingThreads;
+      chunkSize = (range.size() + roughChunks - 1) / roughChunks;
+      if (granularity > 1) {
+        // Round UP to a multiple of granularity (no smaller than granularity).
+        chunkSize = ((chunkSize + granularity - 1) / granularity) * granularity;
+      }
+      --dynFactor;
+    } while (chunkSize < minChunkSize);
+    return {chunkSize, (range.size() + chunkSize - 1) / chunkSize};
+  } else if (range.chunk == ChunkedRange<IntegerT>::kStatic) {
+    // This should never be called.  The static distribution versions of the parallel_for
+    // functions should be invoked instead.
+    std::abort();
+  }
+  return {range.chunk, (range.size() + range.chunk - 1) / range.chunk};
+}
+} // namespace detail
 
 /**
  * Create a ChunkedRange with specified chunking strategy.
@@ -320,14 +326,13 @@ void scheduleLoopTasks(TaskSetT& taskSet, size_t count, Generator&& gen) {
       std::forward<Generator>(gen),
       PerPoolPerThreadInfo::isParForRecursive(&taskSet.pool())
           ? detail::kNestedPoolRecursiveLoadFactor
-          : kDefaultPoolRecursiveLoadFactor);
+          : detail::kPoolRecursiveLoadFactor);
 }
 
 // For a loop nested in another parallel_for on the same pool: whether it runs inline rather than
 // fanning out (see ParForOptions::nestedFanOut). Out of line, so the common, non-nested path
 // through parallel_for stays small.
-DISPENSO_DETAIL_NOINLINE inline bool
-nestedLoopRunsInline(bool fanOut, uint32_t minItems, uint64_t size) {
+DISPENSO_NOINLINE inline bool nestedLoopRunsInline(bool fanOut, uint32_t minItems, uint64_t size) {
   return !fanOut || size < minItems;
 }
 
@@ -532,8 +537,8 @@ void parallel_for_adaptiveWaitDispatch(
     uint32_t granularity) {
   using size_type = typename ChunkedRange<IntegerT>::size_type;
   size_type numStripeWorkers = static_cast<size_type>(numToLaunch) + 1;
-  auto adaptiveChunkInfo =
-      parRange.calcChunkSize(numToLaunch, true, minItemsPerChunk, granularity, /*maxDynFactor=*/64);
+  auto adaptiveChunkInfo = detail::calcChunkSize(
+      parRange, numToLaunch, true, minItemsPerChunk, granularity, /*maxDynFactor=*/64);
   auto adaptiveChunkSize = std::get<0>(adaptiveChunkInfo);
 
   // Fork-join job path (see par_for_adapt.h). Falls back to per-worker stripe tasks when the
@@ -707,7 +712,8 @@ void parallel_for(
 
   bool useAdaptive = range.chunk == 0;
 
-  auto chunkInfo = parRange.calcChunkSize(numToLaunch, options.wait, minItemsPerChunk, granularity);
+  auto chunkInfo =
+      detail::calcChunkSize(parRange, numToLaunch, options.wait, minItemsPerChunk, granularity);
   auto chunkSize = std::get<0>(chunkInfo);
   auto numChunks = std::get<1>(chunkInfo);
 

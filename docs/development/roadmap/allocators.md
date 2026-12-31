@@ -9,6 +9,7 @@
 | Feature | Description | Priority |
 |---------|-------------|----------|
 | Scalable allocator | Custom allocator for containers like ConcurrentVector. Large buffers are now cached per NUMA node (`detail::bufferAlloc`); what remains is concurrent growth of mid-size buffers. System allocators show opposing strengths: tcmalloc is best for ConcurrentVector's geometrically-growing variable-size buffers under contention, while jemalloc is best for fixed-size small allocations (SBA's pattern) but worst for ConcurrentVector. A purpose-built allocator can optimize for dispenso's specific patterns rather than relying on any single system allocator. | Medium |
+| Small buffer budget defaults (2.1) | 2.0 made the small buffer allocator's sizes library-build budgets (`DISPENSO_SMALL_BUFFER_SLAB_BYTES`, default 4096; `DISPENSO_SMALL_BUFFER_THREAD_CACHE_BYTES`, default 2048; see `docs/building.md`, Memory budgets) and kept 1.x's sizes exactly: slabs of 8-32 KB per size class (about 140 KB if all seven classes are used), thread caches up to half a slab per class. Measure whether larger defaults help servers with many threads (fewer central-store trips on refill and flush) without costing small devices, across the benchmarks that allocate task closures (pipelines, graphs, futures, `mixed_workload`), on the Xeon, M5 and an Android phone. A change of defaults is a 2.x release note, not an API change. | Medium |
 
 NUMA-aware allocation is tracked with the rest of the NUMA work in
 [core_scheduling](core_scheduling.md).

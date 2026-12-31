@@ -914,8 +914,6 @@ EXCLUDE_SYMBOLS        = dispenso::detail::* \
                          numPredecessors_ \
                          dependsOnOneNode \
                          DISPENSO_DETAIL_DO_PRAGMA \
-                         dispenso::cv::* \
-                         *cv::* \
                          alloc \
                          dealloc
 

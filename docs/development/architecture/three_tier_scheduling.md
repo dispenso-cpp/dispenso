@@ -112,14 +112,13 @@ Two checks gate the transition from queuing to inline execution:
 
 | Context | Threshold | Effect |
 |---------|-----------|--------|
-| Pool-recursive | `numThreads * 1.5` | Aggressive inline for nested work |
-| Non-recursive | `numThreads * 32` | Deep queuing for maximum parallelism |
+| Pool-recursive | `numThreads * 3` (`detail::kPoolRecursiveLoadFactor`) | Inline nested work once the pool is busy |
+| Non-recursive | `numThreads * 32` (`ThreadPoolOptions::poolLoadMultiplier`) | Deep queuing for maximum parallelism |
 | TaskSet-level | `numThreads * 4` | Per-TaskSet overload prevention |
-| Graph executor | `numThreads * 3.0` via `poolRecursiveLoadFactor` | Less inline for graph distribution |
 
-The `poolRecursiveLoadFactor` is a per-call parameter on
-`ConcurrentTaskSet::schedule` and `ConcurrentTaskSetExecutor::operator()`,
-allowing workload-specific tuning.
+The library can pass its own pool-recursive factor, or skip the pool-level check after the
+set-level one (`parallel_invoke` does, since its caller waits on the set soon anyway), through
+`detail::ForkJoinAccess::scheduleTuned`. Since 2.0 neither is part of the public API.
 
 ## Invariants
 

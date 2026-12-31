@@ -10,9 +10,9 @@
 #include <vector>
 
 #include <dispenso/detail/math.h>
+#include <dispenso/detail/tsan_annotations.h>
 #include <dispenso/platform.h>
 #include <dispenso/small_buffer_allocator.h>
-#include <dispenso/tsan_annotations.h>
 
 #include <moodycamel/concurrentqueue.h>
 

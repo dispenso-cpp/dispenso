@@ -7,7 +7,7 @@
 
 // This file intended for textual inclusion into concurrent_vector.h only
 
-namespace cv {
+namespace detail::cv {
 
 template <typename...>
 struct VoidT {
@@ -451,13 +451,13 @@ class ConVecBuffer : public ConVecBufferBase<T, kMinBufferSize, kMaxVectorSize, 
   // Threads waiting for another thread to publish a bucket spin on its pointer. Under TSAN every
   // atomic access goes through the sanitizer's own synchronization, and enough spinning loaders
   // can starve the publishing store indefinitely, so back off there. Elsewhere, spin.
-  DISPENSO_DETAIL_INLINE static void backOffUnderTsan() {
+  DISPENSO_INLINE static void backOffUnderTsan() {
 #if DISPENSO_DETAIL_HAS_TSAN
     std::this_thread::sleep_for(std::chrono::microseconds(1));
 #endif // DISPENSO_DETAIL_HAS_TSAN
   }
 
-  DISPENSO_DETAIL_INLINE static size_t allocCheckIndex(size_t bucketCapacity) {
+  DISPENSO_INLINE static size_t allocCheckIndex(size_t bucketCapacity) {
     return (kStrategy == ConcurrentVectorReallocStrategy::kFullBufferAhead)
         ? 0
         : (kStrategy == ConcurrentVectorReallocStrategy::kHalfBufferAhead ? bucketCapacity / 2
@@ -481,7 +481,7 @@ class ConVecBuffer : public ConVecBufferBase<T, kMinBufferSize, kMaxVectorSize, 
   }
 
   template <typename CacheUpdate>
-  DISPENSO_DETAIL_INLINE bool tryAssignBuffer(
+  DISPENSO_INLINE bool tryAssignBuffer(
       size_t bucket,
       T*& allocBufs,
       size_t cap,
@@ -558,4 +558,4 @@ class ConVecBuffer : public ConVecBufferBase<T, kMinBufferSize, kMaxVectorSize, 
   bool shouldDealloc_[BaseType::kMaxBuffers];
 };
 
-} // namespace cv
+} // namespace detail::cv

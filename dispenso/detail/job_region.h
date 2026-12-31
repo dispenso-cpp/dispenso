@@ -181,7 +181,7 @@ struct RegionContext {
 // The calling thread's context, which the library owns (one per thread across all modules).
 DISPENSO_DETAIL_DLL_ACCESS RegionContext& regionContextImpl();
 // Through this module's slot (see ModuleSlot): read around every region task.
-DISPENSO_DETAIL_INLINE RegionContext& regionContext() {
+DISPENSO_INLINE RegionContext& regionContext() {
   RegionContext* c = ModuleSlot<RegionContext>::get();
   if (DISPENSO_DETAIL_EXPECT(c == nullptr, false)) {
     c = &regionContextImpl();
