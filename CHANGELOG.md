@@ -1,3 +1,20 @@
+2.0.0 (unreleased)
+
+### New features
+* C++20 coroutines (`coroutine.h`), contributed by [@ForceDrift](https://github.com/ForceDrift), with thanks for a careful series that went through several rounds of review (#202, #234, #235 and #236, landed as #236):
+  * `Task<T>` is a lazy, move-only coroutine task. Its body starts when it is awaited (`co_await std::move(task)`, so each task is awaited once and its frame is freed straight after) or detached with `detach()`.
+  * `co_await schedule_on(pool)` continues the coroutine as work of `pool`, with the same inline rule as `ThreadPool::schedule()`; `schedule_on(pool, ForceQueuingTag())` always queues when the pool has threads, and `schedule_on()` uses the global pool. Either way the coroutine runs as pool work, not necessarily on a worker thread: a pool with no threads continues on the caller.
+  * `sync_wait(task)` and `sync_wait(task, pool)` block until a task finishes and return its result or rethrow its exception. Do not call them from a pool thread.
+  * `co_await future` waits for a `Future`. As with `get()`, an lvalue `Future<T>` gives a `const T&` into the shared result (move-only `T` works); a temporary gives a copy.
+
+  After an await, a coroutine may continue on the thread that finished the awaited work; use `schedule_on` to choose a pool. The headers need a compiler with C++20 coroutines (`__cpp_impl_coroutine`) and are empty otherwise; dispenso itself still builds as C++17. Builds without exceptions are supported. `future_patterns_benchmark` compares coroutines with `Future` chains and libcoro, and `docs/development/proposals/coroutines.md` describes the design.
+
+  First measurements (`future_patterns_benchmark` on Linux, a Xeon, pools of 4 threads; performance work on coroutines comes in a later 2.x release):
+  * A chain 32 deep run on one thread takes 1.25 us as awaited tasks, against 19 us as `Future::then()` continuations (15x).
+  * Each `co_await schedule_on(pool)` hop costs about the same as a `Future` continuation on the pool, 0.54 us.
+  * dispenso's coroutines were 1.4x to 3.1x faster than libcoro's in every case measured.
+  * `sync_wait()` is the slow part for now: it sleeps at once rather than spinning first, so a single task submitted to the pool and waited for takes 5.4 us against 0.48 us with `Future::get()`.
+
 1.8.0 (December 20, 2026)
 
 dispenso 1.8 is a tidy-up release, the first from the [dispenso-cpp](https://github.com/dispenso-cpp) organization and the last 1.x: 2.0 requires C++17, so 1.8 is the last release that builds as C++14. It deprecates what 2.0 removes, shrinks task sets so nested waits need less stack, fixes work that failed to start after part of it was published, and makes libraries that use dispenso loadable with `dlopen()` again.

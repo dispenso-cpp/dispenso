@@ -14,7 +14,7 @@
 
 #include <dispenso/coroutine/detail/config.h>
 
-#if defined(DISPENSO_DETAIL_HAS_COROUTINES) && DISPENSO_DETAIL_HAS_COROUTINES
+#if DISPENSO_DETAIL_HAS_COROUTINES
 #include <coroutine>
 
 #include <dispenso/thread_pool.h>
