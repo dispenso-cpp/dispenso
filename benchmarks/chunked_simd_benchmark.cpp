@@ -73,7 +73,7 @@ struct Data {
   std::vector<float> expected;
 };
 
-DISPENSO_INLINE void kernel(const float* in, float* out, const uint32_t* reps, size_t v) {
+DISPENSO_DETAIL_INLINE void kernel(const float* in, float* out, const uint32_t* reps, size_t v) {
   Flt x = Traits::load(in + v * kLanes);
   for (uint32_t r = 0; r < reps[v]; ++r) {
     x = dispenso::fast_math::sin(x) * Flt(0.5f) +

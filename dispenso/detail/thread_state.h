@@ -29,7 +29,7 @@ struct RunningTimedTask;
 // run touches few lines. Header code reaches its records (PerThreadInfo, the task stack, the
 // region context, the small-buffer caches) through their own slots (see ModuleSlot), filled from
 // here.
-struct DISPENSO_CACHELINE_ALIGNED ThreadState {
+struct DISPENSO_DETAIL_CACHELINE_ALIGNED ThreadState {
   // Every schedule and every inline task.
   PerThreadInfo info;
 
@@ -64,27 +64,27 @@ struct DISPENSO_CACHELINE_ALIGNED ThreadState {
   uint64_t threadId = ~uint64_t{0};
   RunningTimedTask* runningTimedTasks = nullptr;
 
-#if DISPENSO_THREAD_SLOT_BLOCK
+#if DISPENSO_DETAIL_THREAD_SLOT_BLOCK
   // Fork-join scratch (see JobScratch), reached from header code through its slot.
   JobScratch jobScratch;
-#endif // DISPENSO_THREAD_SLOT_BLOCK
+#endif // DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 
-#if DISPENSO_THREAD_SLOT_BLOCK
-  // Off TLS (see DISPENSO_SLOT_TLS), allocated on first use and freed at thread exit: each small
-  // buffer size's cached buffers and count, and its queuing data (tokens for the central store)
-  // with the function that destroys it (flushing the buffers back).
+#if DISPENSO_DETAIL_THREAD_SLOT_BLOCK
+  // Off TLS (see DISPENSO_DETAIL_SLOT_TLS), allocated on first use and freed at thread exit: each
+  // small buffer size's cached buffers and count, and its queuing data (tokens for the central
+  // store) with the function that destroys it (flushing the buffers back).
   char** sbBuffers[kNumSmallBufferOrdinals] = {};
   size_t sbCount[kNumSmallBufferOrdinals] = {};
   void* sbQueuing[kNumSmallBufferOrdinals] = {};
   void (*sbQueuingDestroy[kNumSmallBufferOrdinals])(void*) = {};
-#endif // DISPENSO_THREAD_SLOT_BLOCK
+#endif // DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 };
 
-#if !DISPENSO_THREAD_SLOT_BLOCK
+#if !DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 // The calling thread's block.
-extern DISPENSO_THREAD_LOCAL ThreadState g_threadState;
+extern DISPENSO_DETAIL_THREAD_LOCAL ThreadState g_threadState;
 
-DISPENSO_INLINE ThreadState& threadState() {
+DISPENSO_DETAIL_INLINE ThreadState& threadState() {
   return g_threadState;
 }
 #else
@@ -92,9 +92,9 @@ DISPENSO_INLINE ThreadState& threadState() {
 // the exiting thread allocates a new one).
 ThreadState* createThreadState();
 
-DISPENSO_INLINE ThreadState& threadState() {
+DISPENSO_DETAIL_INLINE ThreadState& threadState() {
   ThreadState* s = ModuleSlot<ThreadState>::get();
-  if (DISPENSO_EXPECT(s == nullptr, false)) {
+  if (DISPENSO_DETAIL_EXPECT(s == nullptr, false)) {
     s = createThreadState();
   }
   return *s;
@@ -102,7 +102,7 @@ DISPENSO_INLINE ThreadState& threadState() {
 
 // Thread-exit cleanups of state kept elsewhere (task_set_base.cpp).
 void releaseThreadCounterPages(ThreadState& s);
-#endif // !DISPENSO_THREAD_SLOT_BLOCK
+#endif // !DISPENSO_DETAIL_THREAD_SLOT_BLOCK
 
 } // namespace detail
 } // namespace dispenso

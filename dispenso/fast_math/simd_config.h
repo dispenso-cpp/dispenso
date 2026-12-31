@@ -23,15 +23,15 @@
 // MSVC x64 we assume it is available. That assumption is deliberate: MSVC
 // offers no compile-time signal that would let us detect a pre-SSE4.1 x64 CPU,
 // so such a machine must opt out explicitly via
-// DISPENSO_FORCE_TEST_SCALAR_PORTABLE_FALLBACK rather than being detected.
+// DISPENSO_DETAIL_FORCE_TEST_SCALAR_PORTABLE_FALLBACK rather than being detected.
 //
-// DISPENSO_FORCE_TEST_SCALAR_PORTABLE_FALLBACK disables every SIMD backend. Besides being
+// DISPENSO_DETAIL_FORCE_TEST_SCALAR_PORTABLE_FALLBACK disables every SIMD backend. Besides being
 // the escape hatch above, it exists so the scalar fallback can be tested at
 // all: every machine that can run the test suite has SIMD, so those paths are
 // otherwise unreachable and regress unnoticed.
 
-#if defined(DISPENSO_FORCE_TEST_SCALAR_PORTABLE_FALLBACK) && \
-    DISPENSO_FORCE_TEST_SCALAR_PORTABLE_FALLBACK
+#if defined(DISPENSO_DETAIL_FORCE_TEST_SCALAR_PORTABLE_FALLBACK) && \
+    DISPENSO_DETAIL_FORCE_TEST_SCALAR_PORTABLE_FALLBACK
 
 #define DISPENSO_FAST_MATH_HAS_SSE4_1 0
 #define DISPENSO_FAST_MATH_HAS_AVX2 0
@@ -95,7 +95,7 @@
 #define DISPENSO_FAST_MATH_HAS_SSE4_1 0
 #endif
 
-#endif // DISPENSO_FORCE_TEST_SCALAR_PORTABLE_FALLBACK
+#endif // DISPENSO_DETAIL_FORCE_TEST_SCALAR_PORTABLE_FALLBACK
 
 // True when an x86 intrinsics header is required.
 #if !defined(__CUDACC__) &&                                          \

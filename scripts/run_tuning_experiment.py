@@ -92,7 +92,7 @@ BENCHMARK_SUITE = [
 PLATFORM_SPECIFIC_CATEGORIES = {
     "wake_all_threshold": (
         {"Darwin"},
-        "DISPENSO_TUNE_WAKE_ALL_THRESHOLD is read only by the macOS "
+        "DISPENSO_DETAIL_TUNE_WAKE_ALL_THRESHOLD is read only by the macOS "
         "EpochWaiter (dispenso/detail/epoch_waiter.h). Linux/FreeBSD wake "
         "exactly K waiters in one futex call, Windows wakes all whenever more "
         "than one thread waits, and the generic fallback ignores it",

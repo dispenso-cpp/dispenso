@@ -97,7 +97,7 @@ class Pipe<StageClass::kSingleStage, CurStage, SinkPipe> {
     try {
 #endif // __cpp_exceptions
       for (ssize_t i = 0; i < numThreads; ++i) {
-        DISPENSO_FAULT_POINT("single_stage_start", static_cast<size_t>(i));
+        DISPENSO_DETAIL_FAULT_POINT("single_stage_start", static_cast<size_t>(i));
         tasks_.schedule([this]() {
           while (!tasks_.hasException() && stage_()) {
           }

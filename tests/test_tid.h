@@ -16,7 +16,7 @@
 namespace {
 
 std::atomic<int> g_nextTid(0);
-DISPENSO_THREAD_LOCAL int g_tid = -1;
+DISPENSO_DETAIL_THREAD_LOCAL int g_tid = -1;
 
 inline void resetTestTid() {
   g_tid = -1;

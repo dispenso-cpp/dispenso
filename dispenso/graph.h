@@ -26,23 +26,6 @@
 #include <dispenso/small_buffer_allocator.h>
 #include <dispenso/small_vector.h>
 
-/**
- * @def DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE
- * @brief Number of dependent node pointers to store inline in each Node.
- *
- * Most graph nodes have few dependents (1-4 is common). This value controls
- * how many dependent pointers are stored inline before heap allocation.
- * Larger values reduce heap allocations but increase Node size.
- * Define before including graph.h to customize.
- **/
-#ifndef DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE
-#define DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE 4
-#endif
-
-static_assert(
-    DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE >= 1 && DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE <= 64,
-    "DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE must be between 1 and 64");
-
 /*
 Terminology
 --------------------------------------------------------------------------------
@@ -228,6 +211,10 @@ namespace dispenso {
 namespace detail {
 class ExecutorBase;
 
+// Dependent node pointers stored inline in each Node before the list moves to the heap. Most nodes
+// have few dependents (1-4 is common); more would make every Node bigger.
+constexpr size_t kGraphDependentsInlineSize = 4;
+
 template <typename F>
 void callFunctor(void* ptr) {
   (*static_cast<F*>(ptr))();
@@ -344,7 +331,7 @@ class Node {
 
  protected:
   /** Construct a Node with a functor. @param f The functor to execute when the node runs. */
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
   template <class F>
     requires(!std::derived_from<std::remove_cvref_t<F>, Node>)
   Node(F&& f) : numIncompletePredecessors_(0) {
@@ -388,7 +375,7 @@ class Node {
   InvokerType destroy_;
   char* funcBuffer_;
 
-  SmallVector<Node*, DISPENSO_GRAPH_DEPENDENTS_INLINE_SIZE> dependents_; // nodes depend on this
+  SmallVector<Node*, detail::kGraphDependentsInlineSize> dependents_; // nodes depend on this
 
   template <class N>
   friend class SubgraphT;
@@ -429,7 +416,7 @@ class BiPropNode : public Node {
   }
 
  private:
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
   template <class T>
     requires(!std::derived_from<std::remove_cvref_t<T>, BiPropNode>)
   BiPropNode(T&& f) : Node(std::forward<T>(f)) {}
@@ -446,7 +433,7 @@ class BiPropNode : public Node {
     }
   }
 
-  DISPENSO_DLL_ACCESS void biPropDependsOnOneNode(BiPropNode& node);
+  DISPENSO_DETAIL_DLL_ACCESS void biPropDependsOnOneNode(BiPropNode& node);
 
   std::shared_ptr<std::vector<const BiPropNode*>> biPropSet_;
 
@@ -464,7 +451,7 @@ class GraphT;
  * @tparam N The node type (Node or BiPropNode).
  */
 template <class N>
-class DISPENSO_DLL_ACCESS SubgraphT {
+class DISPENSO_DETAIL_DLL_ACCESS SubgraphT {
  public:
   using NodeType = N;
   SubgraphT() = delete;
@@ -483,7 +470,7 @@ class DISPENSO_DLL_ACCESS SubgraphT {
    * @return reference to the created node.
    **/
   template <class T>
-  DISPENSO_REQUIRES(OnceCallableFunc<T>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<T>)
   N& addNode(T&& f) {
     nodes_.push_back(new (allocator_->alloc()) NodeType(std::forward<T>(f)));
     return *nodes_.back();
@@ -597,7 +584,7 @@ class DISPENSO_DLL_ACCESS SubgraphT {
  * @tparam N The node type (Node or BiPropNode).
  */
 template <class N>
-class DISPENSO_DLL_ACCESS GraphT {
+class DISPENSO_DETAIL_DLL_ACCESS GraphT {
  public:
   using NodeType = N;
   using SubgraphType = SubgraphT<N>;
@@ -624,7 +611,7 @@ class DISPENSO_DLL_ACCESS GraphT {
    * @param f A functor with signature void().
    **/
   template <class T>
-  DISPENSO_REQUIRES(OnceCallableFunc<T>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<T>)
   N& addNode(T&& f) {
     return subgraphs_[0].addNode(std::forward<T>(f));
   }

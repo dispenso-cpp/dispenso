@@ -24,6 +24,6 @@ namespace dispenso {
  *
  * @return Elapsed time in seconds as a double.
  */
-DISPENSO_DLL_ACCESS double getTime();
+DISPENSO_DETAIL_DLL_ACCESS double getTime();
 
 } // namespace dispenso

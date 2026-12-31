@@ -40,10 +40,10 @@ size_t capacityOfClass(uint32_t cls) {
   return base + k * step;
 }
 
-struct DISPENSO_INTERFERENCE_ALIGNED KindSlots {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED KindSlots {
   std::atomic<uintptr_t> words[kSlotsPerKind];
 };
-struct DISPENSO_INTERFERENCE_ALIGNED KindStats {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED KindStats {
   std::atomic<uint64_t> hits{0};
   std::atomic<uint64_t> misses{0};
   std::atomic<uint64_t> frees{0};

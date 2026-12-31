@@ -25,7 +25,7 @@
 
 namespace dispenso {
 
-#if defined(DISPENSO_HAS_TIMESTAMP)
+#if defined(DISPENSO_DETAIL_HAS_TIMESTAMP)
 
 #if !defined(__aarch64__)
 
@@ -225,7 +225,7 @@ double getTime() {
 
   return std::chrono::duration<double>(cur - startTime).count();
 }
-#endif // DISPENSO_HAS_TIMESTAMP
+#endif // DISPENSO_DETAIL_HAS_TIMESTAMP
 
 namespace {
 // This should ensure that we initialize the time before main.

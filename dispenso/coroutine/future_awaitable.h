@@ -14,7 +14,7 @@
 
 #include <dispenso/coroutine/detail/config.h>
 
-#if defined(DISPENSO_HAS_COROUTINES) && DISPENSO_HAS_COROUTINES
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES) && DISPENSO_DETAIL_HAS_COROUTINES
 
 #include <atomic>
 #include <coroutine>
@@ -90,11 +90,11 @@ auto operator co_await(Future<T>& future) {
  * resumption and coroutine lifetime rules apply as for lvalue futures.
  */
 template <typename T>
-DISPENSO_REQUIRES(std::is_void_v<T> || std::is_reference_v<T> || std::is_copy_constructible_v<T>)
+DISPENSO_DETAIL_REQUIRES(std::is_void_v<T> || std::is_reference_v<T> || std::is_copy_constructible_v<T>)
 auto operator co_await(Future<T>&& future) {
   return detail::FutureAwaiter<T, T>{std::move(future)};
 }
 
 } // namespace dispenso
 
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES

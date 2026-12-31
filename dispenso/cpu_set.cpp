@@ -9,7 +9,7 @@
 
 #include <dispenso/detail/math.h>
 
-#if defined(DISPENSO_CPUSET_WINDOWS)
+#if defined(DISPENSO_DETAIL_CPUSET_WINDOWS)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -17,7 +17,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
-#endif // DISPENSO_CPUSET_WINDOWS
+#endif // DISPENSO_DETAIL_CPUSET_WINDOWS
 
 #ifdef __linux__
 #include <dirent.h>
@@ -36,13 +36,13 @@
 #if __has_include(<sys/rseq.h>)
 #include <sys/rseq.h>
 #if defined(RSEQ_SIG)
-#define DISPENSO_HAS_GLIBC_RSEQ 1
+#define DISPENSO_DETAIL_HAS_GLIBC_RSEQ 1
 #endif
 #endif
 #endif
 
 namespace {
-#if defined(DISPENSO_HAS_GLIBC_RSEQ)
+#if defined(DISPENSO_DETAIL_HAS_GLIBC_RSEQ)
 // The calling thread's rseq area as registered by the C library, or null if it registered none.
 // The kernel keeps the thread's current CPU (and, from Linux 6.3, NUMA node) in it, so reading
 // them is a plain load.
@@ -58,7 +58,7 @@ constexpr int kRseqCpuIdWord = 1;
 constexpr int kRseqNodeIdWord = 5;
 // __rseq_size is the size of the registered feature set; node_id is present when it covers it.
 constexpr unsigned kRseqNodeIdEnd = 24;
-#endif // DISPENSO_HAS_GLIBC_RSEQ
+#endif // DISPENSO_DETAIL_HAS_GLIBC_RSEQ
 } // namespace
 
 #if defined(__APPLE__)
@@ -265,7 +265,7 @@ CpuSet::CpuSet() {
   clear();
 }
 
-#if defined(DISPENSO_CPUSET_LINUXY)
+#if defined(DISPENSO_DETAIL_CPUSET_LINUXY)
 
 void CpuSet::clear() {
   CPU_ZERO(&set_);
@@ -330,7 +330,7 @@ bool CpuSet::bindCurrentThread() const {
 }
 
 int32_t CpuSet::currentHardwareThread() {
-#if defined(DISPENSO_HAS_GLIBC_RSEQ)
+#if defined(DISPENSO_DETAIL_HAS_GLIBC_RSEQ)
   // Linux with the C library's rseq registration: a plain load (~2 ns).
   if (const volatile uint32_t* r = rseqWords()) {
     int32_t cpu = static_cast<int32_t>(r[kRseqCpuIdWord]);
@@ -338,7 +338,7 @@ int32_t CpuSet::currentHardwareThread() {
       return cpu;
     }
   }
-#endif // DISPENSO_HAS_GLIBC_RSEQ
+#endif // DISPENSO_DETAIL_HAS_GLIBC_RSEQ
 #if defined(__linux__) || (defined(__FreeBSD__) && __FreeBSD_version >= 1301000)
   // Linux: sched_getcpu() uses the vDSO on modern kernels (~15 ns, no syscall).
   // FreeBSD (13.1+): sched_getcpu() is a syscall.
@@ -751,7 +751,7 @@ int32_t getNumNumaNodes() {
 
 } // namespace
 
-#elif defined(DISPENSO_CPUSET_WINDOWS)
+#elif defined(DISPENSO_DETAIL_CPUSET_WINDOWS)
 
 // =============================================================================
 // CpuSet core methods (Windows)
@@ -1067,7 +1067,7 @@ int32_t getNumNumaNodes() {
 
 } // namespace
 
-#else // !DISPENSO_CPUSET_LINUXY && !DISPENSO_CPUSET_WINDOWS
+#else // !DISPENSO_DETAIL_CPUSET_LINUXY && !DISPENSO_DETAIL_CPUSET_WINDOWS
 
 // Platforms without native affinity support (macOS, etc.)
 // Set manipulation uses the portable bitset so that buildThreadGroups()
@@ -1589,7 +1589,7 @@ int32_t CpuSet::l3GroupOf(int32_t cpu) {
 }
 
 bool CpuSet::cpuQueryIsCheap() {
-#if defined(DISPENSO_HAS_GLIBC_RSEQ)
+#if defined(DISPENSO_DETAIL_HAS_GLIBC_RSEQ)
   static const bool cheap = rseqWords() != nullptr;
   return cheap;
 #elif defined(__APPLE__)
@@ -1600,7 +1600,7 @@ bool CpuSet::cpuQueryIsCheap() {
 }
 
 int32_t CpuSet::currentNumaNode() {
-#if defined(DISPENSO_HAS_GLIBC_RSEQ)
+#if defined(DISPENSO_DETAIL_HAS_GLIBC_RSEQ)
   if (__rseq_size >= kRseqNodeIdEnd) {
     if (const volatile uint32_t* r = rseqWords()) {
       if (static_cast<int32_t>(r[kRseqCpuIdWord]) >= 0) {
@@ -1608,7 +1608,7 @@ int32_t CpuSet::currentNumaNode() {
       }
     }
   }
-#endif // DISPENSO_HAS_GLIBC_RSEQ
+#endif // DISPENSO_DETAIL_HAS_GLIBC_RSEQ
   int32_t n = numaNodeOf(currentHardwareThreadApprox());
   return n >= 0 ? n : 0;
 }

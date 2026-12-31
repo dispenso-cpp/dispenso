@@ -47,9 +47,9 @@ struct JdBlock {
 };
 
 // A block of at least bytes for kind, page aligned.
-DISPENSO_DLL_ACCESS JdBlock jdAcquire(JdKind kind, size_t bytes);
+DISPENSO_DETAIL_DLL_ACCESS JdBlock jdAcquire(JdKind kind, size_t bytes);
 // Returns a block from jdAcquire to the cache (or frees it).
-DISPENSO_DLL_ACCESS void jdRelease(JdKind kind, const JdBlock& block);
+DISPENSO_DETAIL_DLL_ACCESS void jdRelease(JdKind kind, const JdBlock& block);
 
 // Counts of what the cache did, for tests and tuning.
 struct JdCacheStats {
@@ -57,7 +57,7 @@ struct JdCacheStats {
   uint64_t misses;
   uint64_t frees;
 };
-DISPENSO_DLL_ACCESS JdCacheStats jdCacheStats(JdKind kind);
+DISPENSO_DETAIL_DLL_ACCESS JdCacheStats jdCacheStats(JdKind kind);
 
 // Holds a block for the scope (returned to the cache on exit, exceptions included).
 class JdHold {

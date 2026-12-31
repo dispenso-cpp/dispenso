@@ -67,8 +67,8 @@ size_t getAdjustedThreadCount(size_t requested) {
 
 // Compile-time override: forces all pools to use a fixed spin count.
 // When not set, the platform default below is used.
-#if defined(DISPENSO_TUNE_FIXED_SPIN_ITERS)
-static constexpr int32_t kDefaultSpinLimit = DISPENSO_TUNE_FIXED_SPIN_ITERS;
+#if defined(DISPENSO_DETAIL_TUNE_FIXED_SPIN_ITERS)
+static constexpr int32_t kDefaultSpinLimit = DISPENSO_DETAIL_TUNE_FIXED_SPIN_ITERS;
 #elif defined(_WIN32)
 // Windows: spin_fixed_200 was ~6% faster (geomean across the tuning set)
 // than the adaptive baseline on a 48-thread Xeon Platinum 8259CL Windows
@@ -142,7 +142,7 @@ ThreadPool::ThreadPool(size_t n, ThreadPoolOptions options)
     setWakeNodes(*ws, *processNodeSets(), adjustedN);
     auto* rawWs = ws.get();
     wakeStateGraveyard_.push_back(std::move(ws));
-    DISPENSO_TSAN_ANNOTATE_HAPPENS_BEFORE(&wakeState_);
+    DISPENSO_DETAIL_TSAN_ANNOTATE_HAPPENS_BEFORE(&wakeState_);
     wakeState_.store(rawWs, std::memory_order_release);
   }
 
@@ -194,8 +194,8 @@ ThreadPool::PerThreadData::~PerThreadData() {}
 // threads polling the shared queue, half as often each, is the faster policy;
 // keep it in mind when changing any of these intervals.
 // Override via -DDISPENSO_TUNE_SPIN_CHECK_INTERVAL / -DDISPENSO_TUNE_FIXED_SPIN_ITERS.
-#if defined(DISPENSO_TUNE_SPIN_CHECK_INTERVAL)
-static constexpr int kSpinCheckInterval = DISPENSO_TUNE_SPIN_CHECK_INTERVAL;
+#if defined(DISPENSO_DETAIL_TUNE_SPIN_CHECK_INTERVAL)
+static constexpr int kSpinCheckInterval = DISPENSO_DETAIL_TUNE_SPIN_CHECK_INTERVAL;
 #elif defined(__APPLE__)
 // macOS: os_sync wake is faster than Linux futex, so threads can sleep/wake
 // more quickly. Check more frequently to keep spin duration accurate.
@@ -213,8 +213,8 @@ static constexpr int kSpinCheckInterval = 64;
 // Staggered by thread index so ~1/kQueueCheckInterval threads check
 // per iteration, reducing try_dequeue contention from idle threads.
 // Must be a power of 2 for fast bitmask check.
-#if defined(DISPENSO_TUNE_QUEUE_CHECK_INTERVAL)
-static constexpr int kQueueCheckInterval = DISPENSO_TUNE_QUEUE_CHECK_INTERVAL;
+#if defined(DISPENSO_DETAIL_TUNE_QUEUE_CHECK_INTERVAL)
+static constexpr int kQueueCheckInterval = DISPENSO_DETAIL_TUNE_QUEUE_CHECK_INTERVAL;
 #else
 static constexpr int kQueueCheckInterval = 8;
 #endif

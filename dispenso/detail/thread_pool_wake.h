@@ -68,8 +68,8 @@ namespace detail {
 // (claimAndWakeOne); the wake chain takes a deeper backlog from there. Ring
 // schedules wake the threads they placed work for (cascadeWakeSeed).
 // Override via -DDISPENSO_TUNE_WAKE_BRANCH_FACTOR=N for cross-platform tuning.
-#if defined(DISPENSO_TUNE_WAKE_BRANCH_FACTOR)
-constexpr int32_t kDefaultWakeBranchFactor = DISPENSO_TUNE_WAKE_BRANCH_FACTOR;
+#if defined(DISPENSO_DETAIL_TUNE_WAKE_BRANCH_FACTOR)
+constexpr int32_t kDefaultWakeBranchFactor = DISPENSO_DETAIL_TUNE_WAKE_BRANCH_FACTOR;
 #elif defined(_WIN32)
 // Windows: 8. Chosen when this knob set cascade fan-out; the Windows tuning
 // sweep found results flat across the values tried.
@@ -83,7 +83,7 @@ constexpr int32_t kDefaultWakeBranchFactor = 4;
 // of GroupWakeState's one 64-bit word, not by any machine: one sleep-mask bit per thread in the
 // low 56 bits (7 whole bytes), and the top byte for the pending-wake count, which never exceeds the
 // number of sleepers and so fits in 8 bits. The default group size is 8 (kGroupSize); a group of
-// up to 56 is for tuning sweeps (DISPENSO_TUNE_WAKE_GROUP_SIZE, see
+// up to 56 is for tuning sweeps (DISPENSO_DETAIL_TUNE_WAKE_GROUP_SIZE, see
 // docs/development/architecture/wake_tuning.md).
 static constexpr int32_t kMaxThreadsPerWakeGroup = 56;
 
@@ -91,7 +91,7 @@ static constexpr int32_t kMaxThreadsPerWakeGroup = 56;
 // while thread i in the group is sleeping on the group's EpochWaiter, set and cleared only by that
 // thread), the bits above count pending wakes (claimed, not yet taken up by a sleeper leaving its
 // wait). Never more pending wakes than sleepers.
-struct DISPENSO_INTERFERENCE_ALIGNED GroupWakeState {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED GroupWakeState {
   static constexpr int kPendingShift = kMaxThreadsPerWakeGroup;
   static constexpr uint64_t kSleepBits = (uint64_t{1} << kPendingShift) - 1;
   static constexpr uint64_t kOnePending = uint64_t{1} << kPendingShift;
@@ -115,7 +115,7 @@ struct DISPENSO_INTERFERENCE_ALIGNED GroupWakeState {
 // groups via the Pattern C cascade — workers in the seed group each carry a
 // pre-staged lambda that wakes one target group; level-2 cascade hosts in
 // those groups wake the remaining groups in parallel.
-struct DISPENSO_INTERFERENCE_ALIGNED WaiterBlock {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED WaiterBlock {
   detail::EpochWaiter waiter;
 };
 
@@ -140,7 +140,7 @@ class PoolWakeState {
   //    topology groups).
   //  - branchFactor: most wakes a central-queue bulk schedule claims directly
   //    (the wake chain takes a deeper backlog from there).
-  DISPENSO_DLL_ACCESS PoolWakeState(
+  DISPENSO_DETAIL_DLL_ACCESS PoolWakeState(
       int32_t numThreads,
       int32_t branchFactor = kDefaultWakeBranchFactor);
 
@@ -149,8 +149,8 @@ class PoolWakeState {
   // contention), and the Windows sweep was flat across group sizes; see
   // docs/development/architecture/wake_tuning.md. A pool whose size is not a multiple has a
   // smaller last group; the wake paths mask that group's bits by the thread count.
-#if defined(DISPENSO_TUNE_WAKE_GROUP_SIZE)
-  static constexpr int32_t kGroupSize = DISPENSO_TUNE_WAKE_GROUP_SIZE;
+#if defined(DISPENSO_DETAIL_TUNE_WAKE_GROUP_SIZE)
+  static constexpr int32_t kGroupSize = DISPENSO_DETAIL_TUNE_WAKE_GROUP_SIZE;
 #else
   static constexpr int32_t kGroupSize = 8;
 #endif
@@ -158,7 +158,7 @@ class PoolWakeState {
       kGroupSize > 0 && kGroupSize <= kMaxThreadsPerWakeGroup,
       "a wake group's sleep mask holds at most kMaxThreadsPerWakeGroup threads");
 
-  DISPENSO_DLL_ACCESS ~PoolWakeState();
+  DISPENSO_DETAIL_DLL_ACCESS ~PoolWakeState();
 
   // Non-copyable, non-movable
   PoolWakeState(const PoolWakeState&) = delete;
@@ -216,10 +216,10 @@ class PoolWakeState {
   // group has a sleeper to spare. First fit: the waker's NUMA node first, from
   // its first group, then the other nodes, so light work keeps landing on the
   // same few threads near the waker while the rest stay asleep.
-  DISPENSO_DLL_ACCESS int32_t claimAndWakeOne();
+  DISPENSO_DETAIL_DLL_ACCESS int32_t claimAndWakeOne();
 
   // Wake all sleeping threads. Used during shutdown.
-  DISPENSO_DLL_ACCESS void wakeAll();
+  DISPENSO_DETAIL_DLL_ACCESS void wakeAll();
 
   // Total number of threads managed by this wake state.
   int32_t numThreads() const {
@@ -297,11 +297,11 @@ class PoolWakeState {
   // wakes the sleepers in each affected group directly (the central-queue
   // path has no cascade-host lambdas to do it). Returns false on the
   // no-sleepers fast path, true otherwise.
-  DISPENSO_DLL_ACCESS bool cascadeWakeSeed(int32_t count);
+  DISPENSO_DETAIL_DLL_ACCESS bool cascadeWakeSeed(int32_t count);
 
   // The NUMA node of each wake group's threads (consecutive groups on a node). Set before the
   // state is published; without it all groups count as one node.
-  DISPENSO_DLL_ACCESS void setGroupNodes(const std::vector<int32_t>& groupNodes);
+  DISPENSO_DETAIL_DLL_ACCESS void setGroupNodes(const std::vector<int32_t>& groupNodes);
 
  private:
   // Per node (in binding order) its groups [nodeBegin_, nodeEnd_); nodeIndex_ maps a NUMA node

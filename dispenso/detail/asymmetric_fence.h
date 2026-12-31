@@ -27,8 +27,8 @@ namespace detail {
 
 // True if the process can issue heavy fences. The first call registers the process with the kernel
 // where that is needed; later calls return the same answer.
-DISPENSO_DLL_ACCESS bool asymmetricFenceAvailable();
-DISPENSO_DLL_ACCESS void asymmetricFenceHeavyImpl();
+DISPENSO_DETAIL_DLL_ACCESS bool asymmetricFenceAvailable();
+DISPENSO_DETAIL_DLL_ACCESS void asymmetricFenceHeavyImpl();
 
 // One handshake's pair of fences. Both sides of a handshake must use the same object: it decides at
 // construction whether the pair is asymmetric, and never changes, so a light fence never leans on a
@@ -38,7 +38,7 @@ class AsymmetricFence {
   AsymmetricFence() : asymmetric_(asymmetricFenceAvailable()) {}
 
   // The frequent side: a compiler barrier when the pair is asymmetric, else a full fence.
-  DISPENSO_INLINE void light() const {
+  DISPENSO_DETAIL_INLINE void light() const {
     if (asymmetric_) {
       std::atomic_signal_fence(std::memory_order_seq_cst);
     } else {

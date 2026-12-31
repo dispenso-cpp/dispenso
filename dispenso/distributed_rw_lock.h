@@ -86,7 +86,7 @@ namespace dispenso {
  *       writes.
  **/
 template <size_t N = 16>
-class DISPENSO_CACHELINE_ALIGNED DistributedRWLock {
+class DISPENSO_DETAIL_CACHELINE_ALIGNED DistributedRWLock {
  public:
   /** Acquire shared (read) access. */
   void lock_shared() {

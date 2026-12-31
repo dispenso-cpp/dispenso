@@ -20,19 +20,19 @@
 
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer)
-#define DISPENSO_BUFFER_CACHE_ASAN 1
+#define DISPENSO_DETAIL_BUFFER_CACHE_ASAN 1
 #endif
 #if __has_feature(memory_sanitizer)
-#define DISPENSO_BUFFER_CACHE_MSAN 1
+#define DISPENSO_DETAIL_BUFFER_CACHE_MSAN 1
 #endif
 #endif
-#if defined(__SANITIZE_ADDRESS__) && !defined(DISPENSO_BUFFER_CACHE_ASAN)
-#define DISPENSO_BUFFER_CACHE_ASAN 1
+#if defined(__SANITIZE_ADDRESS__) && !defined(DISPENSO_DETAIL_BUFFER_CACHE_ASAN)
+#define DISPENSO_DETAIL_BUFFER_CACHE_ASAN 1
 #endif
-#if defined(DISPENSO_BUFFER_CACHE_ASAN)
+#if defined(DISPENSO_DETAIL_BUFFER_CACHE_ASAN)
 #include <sanitizer/asan_interface.h>
 #endif
-#if defined(DISPENSO_BUFFER_CACHE_MSAN)
+#if defined(DISPENSO_DETAIL_BUFFER_CACHE_MSAN)
 #include <sanitizer/msan_interface.h>
 #endif
 
@@ -83,17 +83,17 @@ int64_t nowNs() {
 // While a buffer sits in the cache it is poisoned (ASan reports any use as use-after-poison);
 // handed out again, it is unpoisoned and, under MSan, marked uninitialized as malloc's would be.
 void poison(void* raw, size_t total) {
-#if defined(DISPENSO_BUFFER_CACHE_ASAN)
+#if defined(DISPENSO_DETAIL_BUFFER_CACHE_ASAN)
   ASAN_POISON_MEMORY_REGION(raw, total);
 #endif
   (void)raw;
   (void)total;
 }
 void unpoison(void* raw, size_t total) {
-#if defined(DISPENSO_BUFFER_CACHE_ASAN)
+#if defined(DISPENSO_DETAIL_BUFFER_CACHE_ASAN)
   ASAN_UNPOISON_MEMORY_REGION(raw, total);
 #endif
-#if defined(DISPENSO_BUFFER_CACHE_MSAN)
+#if defined(DISPENSO_DETAIL_BUFFER_CACHE_MSAN)
   __msan_allocated_memory(raw, total);
 #endif
   (void)raw;
@@ -198,7 +198,7 @@ void* take(size_t node, size_t total) {
   {
     std::lock_guard<std::mutex> lock(c.mu);
     expired = c.expire(nowNs(), expiredRaw, expiredTotal);
-#if defined(DISPENSO_BUFFER_CACHE_ASAN)
+#if defined(DISPENSO_DETAIL_BUFFER_CACHE_ASAN)
     // Oldest match: the longest a freed buffer stays poisoned before reuse.
     for (size_t i = 0; i < c.count; ++i) {
 #else

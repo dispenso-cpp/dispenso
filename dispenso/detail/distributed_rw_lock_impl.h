@@ -123,7 +123,7 @@ class DistributedRWLockImpl {
 
  private:
   // Expose the protected two-phase methods from RWLockImpl via a derived Slot.
-  struct DISPENSO_CACHELINE_ALIGNED Slot : public RWLockImpl {
+  struct DISPENSO_DETAIL_CACHELINE_ALIGNED Slot : public RWLockImpl {
     using RWLockImpl::setWriteBit;
     using RWLockImpl::tryWriteBit;
     using RWLockImpl::waitForReaderDrain;

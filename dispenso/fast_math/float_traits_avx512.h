@@ -429,63 +429,63 @@ struct FloatTraits<Avx512Float> {
   static constexpr bool kBoolIsMask = true;
   static constexpr uint32_t kLanes = 16;
 
-  static DISPENSO_INLINE Avx512Float load(const float* ptr) {
+  static DISPENSO_DETAIL_INLINE Avx512Float load(const float* ptr) {
     return _mm512_loadu_ps(ptr);
   }
-  static DISPENSO_INLINE void store(float* ptr, Avx512Float val) {
+  static DISPENSO_DETAIL_INLINE void store(float* ptr, Avx512Float val) {
     _mm512_storeu_ps(ptr, val.v);
   }
-  static DISPENSO_INLINE float extract(Avx512Float val, uint32_t lane) {
+  static DISPENSO_DETAIL_INLINE float extract(Avx512Float val, uint32_t lane) {
     alignas(64) float tmp[16];
     _mm512_store_ps(tmp, val.v);
     return tmp[lane];
   }
-  static DISPENSO_INLINE bool testBit(Avx512Mask mask, uint32_t lane) {
+  static DISPENSO_DETAIL_INLINE bool testBit(Avx512Mask mask, uint32_t lane) {
     return (mask.m >> lane) & 1;
   }
-  static DISPENSO_INLINE uint32_t maskBits(Avx512Mask mask) {
+  static DISPENSO_DETAIL_INLINE uint32_t maskBits(Avx512Mask mask) {
     return mask.m;
   }
-  static DISPENSO_INLINE Avx512Float maskLoad(const float* ptr, uint32_t count) {
+  static DISPENSO_DETAIL_INLINE Avx512Float maskLoad(const float* ptr, uint32_t count) {
     __mmask16 mask = (count >= 16) ? __mmask16(0xFFFF) : static_cast<__mmask16>((1u << count) - 1);
     return _mm512_maskz_loadu_ps(mask, ptr);
   }
-  static DISPENSO_INLINE void maskStore(float* ptr, uint32_t count, Avx512Float val) {
+  static DISPENSO_DETAIL_INLINE void maskStore(float* ptr, uint32_t count, Avx512Float val) {
     __mmask16 mask = (count >= 16) ? __mmask16(0xFFFF) : static_cast<__mmask16>((1u << count) - 1);
     _mm512_mask_storeu_ps(ptr, mask, val.v);
   }
 
-  static DISPENSO_INLINE Avx512Float sqrt(Avx512Float x) {
+  static DISPENSO_DETAIL_INLINE Avx512Float sqrt(Avx512Float x) {
     return _mm512_sqrt_ps(x.v);
   }
 
-  static DISPENSO_INLINE Avx512Float rcp(Avx512Float x) {
+  static DISPENSO_DETAIL_INLINE Avx512Float rcp(Avx512Float x) {
     return _mm512_rcp14_ps(x.v);
   }
 
   // AVX-512 always has FMA.
-  static DISPENSO_INLINE Avx512Float fma(Avx512Float a, Avx512Float b, Avx512Float c) {
+  static DISPENSO_DETAIL_INLINE Avx512Float fma(Avx512Float a, Avx512Float b, Avx512Float c) {
     return _mm512_fmadd_ps(a.v, b.v, c.v);
   }
 
   // conditional: select x where mask is true, y where false.
   // Native __mmask16 versions — the fast path.
   template <typename Arg>
-  static DISPENSO_INLINE Arg conditional(Avx512Mask mask, Arg x, Arg y);
+  static DISPENSO_DETAIL_INLINE Arg conditional(Avx512Mask mask, Arg x, Arg y);
 
   // Lane-wide int32 mask versions — for compatibility with code using IntType masks.
   template <typename Arg>
-  static DISPENSO_INLINE Arg conditional(Avx512Int32 mask, Arg x, Arg y);
+  static DISPENSO_DETAIL_INLINE Arg conditional(Avx512Int32 mask, Arg x, Arg y);
 
   // apply: zero out lanes where mask is false.
   template <typename Arg>
-  static DISPENSO_INLINE Arg apply(Avx512Mask mask, Arg x);
+  static DISPENSO_DETAIL_INLINE Arg apply(Avx512Mask mask, Arg x);
 
-  static DISPENSO_INLINE Avx512Float min(Avx512Float a, Avx512Float b) {
+  static DISPENSO_DETAIL_INLINE Avx512Float min(Avx512Float a, Avx512Float b) {
     return _mm512_min_ps(a.v, b.v);
   }
 
-  static DISPENSO_INLINE Avx512Float max(Avx512Float a, Avx512Float b) {
+  static DISPENSO_DETAIL_INLINE Avx512Float max(Avx512Float a, Avx512Float b) {
     return _mm512_max_ps(a.v, b.v);
   }
 
@@ -508,7 +508,7 @@ struct FloatTraits<Avx512Float> {
       int I13,
       int I14,
       int I15>
-  static DISPENSO_INLINE Avx512Float shuffle(Avx512Float v) {
+  static DISPENSO_DETAIL_INLINE Avx512Float shuffle(Avx512Float v) {
     static_assert(
         detail::indicesInRange<
             15,
@@ -553,7 +553,7 @@ struct FloatTraits<Avx512Float> {
       int B13,
       int B14,
       int B15>
-  static DISPENSO_INLINE Avx512Mask bitmask() {
+  static DISPENSO_DETAIL_INLINE Avx512Mask bitmask() {
     return static_cast<__mmask16>(
         detail::
             buildBitmask<B0, B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15>());
@@ -625,22 +625,22 @@ struct FloatTraits<Avx512Uint32> {
 
 // --- Util function overloads for AVX-512 types ---
 
-DISPENSO_INLINE Avx512Float floor_small(Avx512Float x) {
+DISPENSO_DETAIL_INLINE Avx512Float floor_small(Avx512Float x) {
   return _mm512_floor_ps(x.v);
 }
 
-DISPENSO_INLINE Avx512Int32 convert_to_int_trunc(Avx512Float f) {
+DISPENSO_DETAIL_INLINE Avx512Int32 convert_to_int_trunc(Avx512Float f) {
   return _mm512_cvttps_epi32(f.v);
 }
 
-DISPENSO_INLINE Avx512Int32 convert_to_int_trunc_safe(Avx512Float f) {
+DISPENSO_DETAIL_INLINE Avx512Int32 convert_to_int_trunc_safe(Avx512Float f) {
   Avx512Int32 fi = bit_cast<Avx512Int32>(f);
   __mmask16 norm = static_cast<__mmask16>(~_mm512_cmpeq_epi32_mask(
       _mm512_and_si512(fi.v, _mm512_set1_epi32(0x7f800000)), _mm512_set1_epi32(0x7f800000)));
   return _mm512_maskz_cvttps_epi32(norm, f.v);
 }
 
-DISPENSO_INLINE Avx512Int32 convert_to_int(Avx512Float f) {
+DISPENSO_DETAIL_INLINE Avx512Int32 convert_to_int(Avx512Float f) {
   // _mm512_cvtps_epi32 uses round-to-nearest-even.
   // Use maskz to zero non-normal lanes and avoid undefined behavior.
   Avx512Int32 fi = bit_cast<Avx512Int32>(f);
@@ -650,30 +650,30 @@ DISPENSO_INLINE Avx512Int32 convert_to_int(Avx512Float f) {
 }
 
 template <>
-DISPENSO_INLINE Avx512Float min<Avx512Float>(Avx512Float x, Avx512Float mn) {
+DISPENSO_DETAIL_INLINE Avx512Float min<Avx512Float>(Avx512Float x, Avx512Float mn) {
   // Ordering: if x is NaN, result is mn (second operand).
   return _mm512_min_ps(x.v, mn.v);
 }
 
 template <>
-DISPENSO_INLINE Avx512Float
+DISPENSO_DETAIL_INLINE Avx512Float
 clamp_allow_nan<Avx512Float>(Avx512Float x, Avx512Float mn, Avx512Float mx) {
   return _mm512_max_ps(mn.v, _mm512_min_ps(mx.v, x.v));
 }
 
 template <>
-DISPENSO_INLINE Avx512Float
+DISPENSO_DETAIL_INLINE Avx512Float
 clamp_no_nan<Avx512Float>(Avx512Float x, Avx512Float mn, Avx512Float mx) {
   return _mm512_max_ps(mn.v, _mm512_min_ps(x.v, mx.v));
 }
 
 template <>
-DISPENSO_INLINE Avx512Float gather<Avx512Float>(const float* table, Avx512Int32 index) {
+DISPENSO_DETAIL_INLINE Avx512Float gather<Avx512Float>(const float* table, Avx512Int32 index) {
   // Note: AVX-512 gather has index as first arg, base as second.
   return _mm512_i32gather_ps(index.v, table, 4);
 }
 
-DISPENSO_INLINE Avx512Int32 int_div_by_3(Avx512Int32 i) {
+DISPENSO_DETAIL_INLINE Avx512Int32 int_div_by_3(Avx512Int32 i) {
   // Multiply each lane by 0x55555556 and take the high 32 bits.
   // Process even and odd lanes separately since _mm512_mul_epu32 only uses lanes 0,2,...
   __m512i multiplier = _mm512_set1_epi32(0x55555556);
@@ -688,51 +688,51 @@ DISPENSO_INLINE Avx512Int32 int_div_by_3(Avx512Int32 i) {
 }
 
 // nonnormal/nonnormalOrZero: return Avx512Mask for AVX-512 types.
-DISPENSO_INLINE Avx512Mask nonnormal(Avx512Int32 i) {
+DISPENSO_DETAIL_INLINE Avx512Mask nonnormal(Avx512Int32 i) {
   return _mm512_cmpeq_epi32_mask(
       _mm512_and_si512(i.v, _mm512_set1_epi32(0x7f800000)), _mm512_set1_epi32(0x7f800000));
 }
 
-DISPENSO_INLINE Avx512Mask nonnormalOrZero(Avx512Int32 i) {
+DISPENSO_DETAIL_INLINE Avx512Mask nonnormalOrZero(Avx512Int32 i) {
   __m512i masked = _mm512_and_si512(i.v, _mm512_set1_epi32(0x7f800000));
   __mmask16 isInfNan = _mm512_cmpeq_epi32_mask(masked, _mm512_set1_epi32(0x7f800000));
   __mmask16 isZero = _mm512_cmpeq_epi32_mask(masked, _mm512_setzero_si512());
   return static_cast<__mmask16>(isInfNan | isZero);
 }
 
-DISPENSO_INLINE Avx512Mask nonnormal(Avx512Float f) {
+DISPENSO_DETAIL_INLINE Avx512Mask nonnormal(Avx512Float f) {
   return nonnormal(bit_cast<Avx512Int32>(f));
 }
 
 // any_true: reduce mask to scalar bool (Avx512Mask wraps __mmask16).
-DISPENSO_INLINE bool any_true(Avx512Mask mask) {
+DISPENSO_DETAIL_INLINE bool any_true(Avx512Mask mask) {
   return mask.m != 0;
 }
 
-DISPENSO_INLINE Avx512Float signof(Avx512Float x) {
+DISPENSO_DETAIL_INLINE Avx512Float signof(Avx512Float x) {
   Avx512Uint32 xi = bit_cast<Avx512Uint32>(x);
   return bit_cast<Avx512Float>((xi & 0x80000000u) | FloatTraits<Avx512Float>::kOne);
 }
 
-DISPENSO_INLINE Avx512Float rsqrt_approx(Avx512Float x) {
+DISPENSO_DETAIL_INLINE Avx512Float rsqrt_approx(Avx512Float x) {
   return _mm512_rsqrt14_ps(x.v);
 }
 
-DISPENSO_INLINE Avx512Float rsqrt(Avx512Float x) {
+DISPENSO_DETAIL_INLINE Avx512Float rsqrt(Avx512Float x) {
   Avx512Float y = _mm512_rsqrt14_ps(x.v);
   return y * FloatTraits<Avx512Float>::fma(y * y, Avx512Float(-0.5f) * x, Avx512Float(1.5f));
 }
 
-DISPENSO_INLINE Avx512Float rcp_approx(Avx512Float x) {
+DISPENSO_DETAIL_INLINE Avx512Float rcp_approx(Avx512Float x) {
   return _mm512_rcp14_ps(x.v);
 }
 
-DISPENSO_INLINE Avx512Float rcp(Avx512Float x) {
+DISPENSO_DETAIL_INLINE Avx512Float rcp(Avx512Float x) {
   Avx512Float y = _mm512_rcp14_ps(x.v);
   return y * FloatTraits<Avx512Float>::fma(y, -x, Avx512Float(2.0f));
 }
 
-DISPENSO_INLINE Avx512Int32 signofi(Avx512Int32 i) {
+DISPENSO_DETAIL_INLINE Avx512Int32 signofi(Avx512Int32 i) {
   // Use mask blend: +1 for i >= 0, -1 for i < 0.
   __mmask16 neg = _mm512_cmplt_epi32_mask(i.v, _mm512_setzero_si512());
   return _mm512_mask_blend_epi32(neg, _mm512_set1_epi32(1), _mm512_set1_epi32(-1));
@@ -740,18 +740,18 @@ DISPENSO_INLINE Avx512Int32 signofi(Avx512Int32 i) {
 
 // nbool_as_one: 0 if mask is true, 1 if false.
 template <>
-DISPENSO_INLINE Avx512Float nbool_as_one<Avx512Float, Avx512Mask>(Avx512Mask b) {
+DISPENSO_DETAIL_INLINE Avx512Float nbool_as_one<Avx512Float, Avx512Mask>(Avx512Mask b) {
   // Where mask is false (0 in mask bit), load 1.0f; where true, load 0.
   return _mm512_maskz_mov_ps(static_cast<__mmask16>(~b.m), _mm512_set1_ps(1.0f));
 }
 
 template <>
-DISPENSO_INLINE Avx512Int32 nbool_as_one<Avx512Int32, Avx512Mask>(Avx512Mask b) {
+DISPENSO_DETAIL_INLINE Avx512Int32 nbool_as_one<Avx512Int32, Avx512Mask>(Avx512Mask b) {
   return _mm512_maskz_set1_epi32(static_cast<__mmask16>(~b.m), 1);
 }
 
 template <>
-DISPENSO_INLINE Avx512Int32 nbool_as_one<Avx512Int32, Avx512Int32>(Avx512Int32 b) {
+DISPENSO_DETAIL_INLINE Avx512Int32 nbool_as_one<Avx512Int32, Avx512Int32>(Avx512Int32 b) {
   // Lane-wide mask: non-zero → "true" → return 0; zero → "false" → return 1.
   __mmask16 isZero = _mm512_cmpeq_epi32_mask(b.v, _mm512_setzero_si512());
   return _mm512_maskz_set1_epi32(isZero, 1);
@@ -759,61 +759,61 @@ DISPENSO_INLINE Avx512Int32 nbool_as_one<Avx512Int32, Avx512Int32>(Avx512Int32 b
 
 // bool_as_one: 1 if mask is true, 0 if false.
 template <>
-DISPENSO_INLINE Avx512Float bool_as_one<Avx512Float, Avx512Mask>(Avx512Mask b) {
+DISPENSO_DETAIL_INLINE Avx512Float bool_as_one<Avx512Float, Avx512Mask>(Avx512Mask b) {
   return _mm512_maskz_mov_ps(b.m, _mm512_set1_ps(1.0f));
 }
 
 template <>
-DISPENSO_INLINE Avx512Int32 bool_as_one<Avx512Int32, Avx512Mask>(Avx512Mask b) {
+DISPENSO_DETAIL_INLINE Avx512Int32 bool_as_one<Avx512Int32, Avx512Mask>(Avx512Mask b) {
   return _mm512_maskz_set1_epi32(b.m, 1);
 }
 
 // bool_as_mask: convert Avx512Mask to lane-wide Avx512Int32 mask.
 template <>
-DISPENSO_INLINE Avx512Int32 bool_as_mask<Avx512Int32, Avx512Mask>(Avx512Mask b) {
+DISPENSO_DETAIL_INLINE Avx512Int32 bool_as_mask<Avx512Int32, Avx512Mask>(Avx512Mask b) {
   return _mm512_maskz_set1_epi32(b.m, -1);
 }
 
 template <>
-DISPENSO_INLINE Avx512Int32 bool_as_mask<Avx512Int32, Avx512Int32>(Avx512Int32 b) {
+DISPENSO_DETAIL_INLINE Avx512Int32 bool_as_mask<Avx512Int32, Avx512Int32>(Avx512Int32 b) {
   return b;
 }
 
 template <>
-DISPENSO_INLINE Avx512Int32 bool_as_mask<Avx512Int32, Avx512Uint32>(Avx512Uint32 b) {
+DISPENSO_DETAIL_INLINE Avx512Int32 bool_as_mask<Avx512Int32, Avx512Uint32>(Avx512Uint32 b) {
   return b.v;
 }
 
 template <>
-DISPENSO_INLINE Avx512Uint32 bool_as_mask<Avx512Uint32, Avx512Mask>(Avx512Mask b) {
+DISPENSO_DETAIL_INLINE Avx512Uint32 bool_as_mask<Avx512Uint32, Avx512Mask>(Avx512Mask b) {
   return _mm512_maskz_set1_epi32(b.m, -1);
 }
 
 template <>
-DISPENSO_INLINE Avx512Uint32 bool_as_mask<Avx512Uint32, Avx512Uint32>(Avx512Uint32 b) {
+DISPENSO_DETAIL_INLINE Avx512Uint32 bool_as_mask<Avx512Uint32, Avx512Uint32>(Avx512Uint32 b) {
   return b;
 }
 
 template <>
-DISPENSO_INLINE Avx512Uint32 bool_as_mask<Avx512Uint32, Avx512Int32>(Avx512Int32 b) {
+DISPENSO_DETAIL_INLINE Avx512Uint32 bool_as_mask<Avx512Uint32, Avx512Int32>(Avx512Int32 b) {
   return b.v;
 }
 
 // bool_apply_or_zero: specialized for Avx512Mask to use native masked operations.
 template <>
-DISPENSO_INLINE Avx512Float
+DISPENSO_DETAIL_INLINE Avx512Float
 bool_apply_or_zero<Avx512Float, Avx512Mask>(Avx512Mask b, Avx512Float val) {
   return _mm512_maskz_mov_ps(b.m, val.v);
 }
 
 template <>
-DISPENSO_INLINE Avx512Int32
+DISPENSO_DETAIL_INLINE Avx512Int32
 bool_apply_or_zero<Avx512Int32, Avx512Mask>(Avx512Mask b, Avx512Int32 val) {
   return _mm512_maskz_mov_epi32(b.m, val.v);
 }
 
 template <>
-DISPENSO_INLINE Avx512Uint32
+DISPENSO_DETAIL_INLINE Avx512Uint32
 bool_apply_or_zero<Avx512Uint32, Avx512Mask>(Avx512Mask b, Avx512Uint32 val) {
   return _mm512_maskz_mov_epi32(b.m, val.v);
 }

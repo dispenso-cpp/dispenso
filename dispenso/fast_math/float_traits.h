@@ -73,31 +73,31 @@ struct FloatTraits<float> {
   static constexpr bool kBoolIsMask = false;
   static constexpr uint32_t kLanes = 1;
 
-  static DISPENSO_INLINE float load(const float* ptr) {
+  static DISPENSO_DETAIL_INLINE float load(const float* ptr) {
     return *ptr;
   }
-  static DISPENSO_INLINE void store(float* ptr, float val) {
+  static DISPENSO_DETAIL_INLINE void store(float* ptr, float val) {
     *ptr = val;
   }
-  static DISPENSO_INLINE float extract(float val, uint32_t /*lane*/) {
+  static DISPENSO_DETAIL_INLINE float extract(float val, uint32_t /*lane*/) {
     return val;
   }
-  static DISPENSO_INLINE bool testBit(bool val, uint32_t /*lane*/) {
+  static DISPENSO_DETAIL_INLINE bool testBit(bool val, uint32_t /*lane*/) {
     return val;
   }
-  static DISPENSO_INLINE uint32_t maskBits(bool val) {
+  static DISPENSO_DETAIL_INLINE uint32_t maskBits(bool val) {
     return val ? 1u : 0u;
   }
-  static DISPENSO_INLINE float maskLoad(const float* ptr, uint32_t count) {
+  static DISPENSO_DETAIL_INLINE float maskLoad(const float* ptr, uint32_t count) {
     return count > 0 ? *ptr : 0.0f;
   }
-  static DISPENSO_INLINE void maskStore(float* ptr, uint32_t count, float val) {
+  static DISPENSO_DETAIL_INLINE void maskStore(float* ptr, uint32_t count, float val) {
     if (count > 0) {
       *ptr = val;
     }
   }
 
-  static DISPENSO_INLINE float sqrt(float x) {
+  static DISPENSO_DETAIL_INLINE float sqrt(float x) {
 #if defined(__CUDACC__)
     return sqrtf(x);
 #else
@@ -105,7 +105,7 @@ struct FloatTraits<float> {
 #endif
   }
 
-  static DISPENSO_INLINE float floor(float x) {
+  static DISPENSO_DETAIL_INLINE float floor(float x) {
 #if defined(__CUDACC__)
     return floorf(x);
 #else
@@ -113,7 +113,7 @@ struct FloatTraits<float> {
 #endif
   }
 
-  static DISPENSO_INLINE float rcp(float x) {
+  static DISPENSO_DETAIL_INLINE float rcp(float x) {
 #if defined(__CUDACC__)
 #if defined(__CUDA_ARCH__)
     return __frcp_rn(x);
@@ -130,25 +130,25 @@ struct FloatTraits<float> {
   }
 
   template <typename Arg>
-  static DISPENSO_INLINE Arg conditional(bool b, Arg x, Arg y) {
+  static DISPENSO_DETAIL_INLINE Arg conditional(bool b, Arg x, Arg y) {
     return b ? x : y;
   }
 
   template <typename Arg>
-  static DISPENSO_INLINE Arg apply(bool b, Arg x) {
+  static DISPENSO_DETAIL_INLINE Arg apply(bool b, Arg x) {
     // For kBoolIsMask cases, this is b & x
     return b * x;
   }
 
-  static DISPENSO_INLINE float min(float a, float b) {
+  static DISPENSO_DETAIL_INLINE float min(float a, float b) {
     return a < b ? a : b;
   }
 
-  static DISPENSO_INLINE float max(float a, float b) {
+  static DISPENSO_DETAIL_INLINE float max(float a, float b) {
     return a > b ? a : b;
   }
 
-  static DISPENSO_INLINE float fma(float a, float b, float c) {
+  static DISPENSO_DETAIL_INLINE float fma(float a, float b, float c) {
 #if defined(__CUDACC__)
 #if defined(__CUDA_ARCH__)
     return __fmaf_rn(a, b, c);
@@ -166,14 +166,14 @@ struct FloatTraits<float> {
 
   // shuffle: for scalar, only identity permutation (index 0) is valid.
   template <int I0>
-  static DISPENSO_INLINE float shuffle(float v) {
+  static DISPENSO_DETAIL_INLINE float shuffle(float v) {
     static_assert(I0 == 0, "scalar shuffle index must be 0");
     return v;
   }
 
   // bitmask: for scalar, returns bool.
   template <int B0>
-  static DISPENSO_INLINE bool bitmask() {
+  static DISPENSO_DETAIL_INLINE bool bitmask() {
     static_assert(B0 == 0 || B0 == 1, "bitmask values must be 0 or 1");
     return B0 != 0;
   }
@@ -191,7 +191,7 @@ struct FloatTraits<uint32_t> {
 
 #if defined(__CUDACC__)
 namespace detail {
-DISPENSO_INLINE double doubleSqrt(double x) {
+DISPENSO_DETAIL_INLINE double doubleSqrt(double x) {
 #if defined(__CUDA_ARCH__)
   return __dsqrt_rn(x);
 #elif defined(_MSC_VER)
@@ -201,7 +201,7 @@ DISPENSO_INLINE double doubleSqrt(double x) {
 #endif
 }
 
-DISPENSO_INLINE double doubleFma(double a, double b, double c) {
+DISPENSO_DETAIL_INLINE double doubleFma(double a, double b, double c) {
 #if defined(__CUDA_ARCH__)
   return __fma_rn(a, b, c);
 #elif defined(_MSC_VER)
@@ -218,7 +218,7 @@ struct FloatTraits<double> {
   using IntType = int64_t;
   using UintType = uint64_t;
 
-  static DISPENSO_INLINE double sqrt(double x) {
+  static DISPENSO_DETAIL_INLINE double sqrt(double x) {
 #if defined(__CUDACC__)
     return detail::doubleSqrt(x);
 #else
@@ -226,7 +226,7 @@ struct FloatTraits<double> {
 #endif
   }
 
-  static DISPENSO_INLINE double fma(double a, double b, double c) {
+  static DISPENSO_DETAIL_INLINE double fma(double a, double b, double c) {
 #if defined(__CUDACC__)
     return detail::doubleFma(a, b, c);
 #else

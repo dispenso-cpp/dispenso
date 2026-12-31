@@ -39,7 +39,7 @@ struct alignas(64) Work {
 Work g_work[1025];
 std::atomic<int> g_tCounter{0};
 inline int testTid() {
-  static DISPENSO_THREAD_LOCAL int t = -1;
+  static DISPENSO_DETAIL_THREAD_LOCAL int t = -1;
   if (t < 0) {
     t = g_tCounter.fetch_add(1, std::memory_order_acq_rel);
   }
@@ -47,7 +47,7 @@ inline int testTid() {
 }
 
 inline Work& work() {
-  static DISPENSO_THREAD_LOCAL Work* w = nullptr;
+  static DISPENSO_DETAIL_THREAD_LOCAL Work* w = nullptr;
 
   if (!w) {
     if (testTid() == 0) {

@@ -27,9 +27,9 @@ clear messages like "constraint not satisfied: F must be invocable with (size_t,
 // In dispenso/platform.h or a new dispenso/concepts.h
 
 #if __cplusplus >= 202002L && defined(__cpp_concepts) && __cpp_concepts >= 201907L
-#define DISPENSO_HAS_CONCEPTS 1
+#define DISPENSO_DETAIL_HAS_CONCEPTS 1
 #else
-#define DISPENSO_HAS_CONCEPTS 0
+#define DISPENSO_DETAIL_HAS_CONCEPTS 0
 #endif
 ```
 
@@ -42,7 +42,7 @@ clear messages like "constraint not satisfied: F must be invocable with (size_t,
 
 #include <dispenso/platform.h>
 
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
 
 #include <concepts>
 #include <type_traits>
@@ -94,7 +94,7 @@ concept ForwardIterator = std::forward_iterator<It>;
 
 }  // namespace dispenso
 
-#endif  // DISPENSO_HAS_CONCEPTS
+#endif  // DISPENSO_DETAIL_HAS_CONCEPTS
 ```
 
 ### Applying Concepts to APIs
@@ -104,7 +104,7 @@ Use `requires` clauses that are conditionally compiled:
 ```cpp
 // Example: parallel_for
 
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
 template <typename F>
   requires ParallelForCallable<F>
 #else
@@ -117,15 +117,15 @@ Or use a macro for cleaner syntax:
 
 ```cpp
 // In platform.h or concepts.h
-#if DISPENSO_HAS_CONCEPTS
-#define DISPENSO_REQUIRES(...) requires (__VA_ARGS__)
+#if DISPENSO_DETAIL_HAS_CONCEPTS
+#define DISPENSO_DETAIL_REQUIRES(...) requires (__VA_ARGS__)
 #else
-#define DISPENSO_REQUIRES(...)
+#define DISPENSO_DETAIL_REQUIRES(...)
 #endif
 
 // Usage
 template <typename F>
-DISPENSO_REQUIRES(ParallelForCallable<F>)
+DISPENSO_DETAIL_REQUIRES(ParallelForCallable<F>)
 void parallel_for(size_t begin, size_t end, F&& f);
 ```
 
@@ -184,9 +184,9 @@ note: because 'std::invocable<int, size_t, size_t>' evaluated to false
 ## Implementation Phases
 
 ### Phase 1: Infrastructure
-- [ ] Add `DISPENSO_HAS_CONCEPTS` macro to platform.h
+- [ ] Add `DISPENSO_DETAIL_HAS_CONCEPTS` macro to platform.h
 - [ ] Create `dispenso/concepts.h` with core concept definitions
-- [ ] Add `DISPENSO_REQUIRES` macro
+- [ ] Add `DISPENSO_DETAIL_REQUIRES` macro
 
 ### Phase 2: Core APIs
 - [ ] `parallel_for` (all overloads)

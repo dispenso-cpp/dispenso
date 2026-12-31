@@ -41,13 +41,14 @@ namespace dispenso {
  * single wait at the top of the algorithm.
  **/
 template <typename F>
-DISPENSO_INLINE void parallel_invoke(ConcurrentTaskSet& /*tasks*/, F&& f) {
+DISPENSO_DETAIL_INLINE void parallel_invoke(ConcurrentTaskSet& /*tasks*/, F&& f) {
   // Single-functor base case: run inline.
   std::forward<F>(f)();
 }
 
 template <typename F1, typename F2, typename... Fs>
-DISPENSO_INLINE void parallel_invoke(ConcurrentTaskSet& tasks, F1&& f1, F2&& f2, Fs&&... fs) {
+DISPENSO_DETAIL_INLINE void
+parallel_invoke(ConcurrentTaskSet& tasks, F1&& f1, F2&& f2, Fs&&... fs) {
   // skipRecheck=true: the per-call inline gate's TaskSet check is enough; the
   // pool-level recheck is redundant when the caller is in a fork-join
   // pattern.
@@ -57,12 +58,12 @@ DISPENSO_INLINE void parallel_invoke(ConcurrentTaskSet& tasks, F1&& f1, F2&& f2,
 
 namespace detail {
 template <typename F>
-DISPENSO_INLINE void invokeSpawnRest(F&& f) {
+DISPENSO_DETAIL_INLINE void invokeSpawnRest(F&& f) {
   std::forward<F>(f)();
 }
 
 template <typename F1, typename F2, typename... Fs>
-DISPENSO_INLINE void invokeSpawnRest(F1&& f1, F2&& f2, Fs&&... fs) {
+DISPENSO_DETAIL_INLINE void invokeSpawnRest(F1&& f1, F2&& f2, Fs&&... fs) {
   // Captured by reference: the enclosing region or scope waits for the spawn.
   jobSpawn([&f1]() { f1(); });
   invokeSpawnRest(std::forward<F2>(f2), std::forward<Fs>(fs)...);

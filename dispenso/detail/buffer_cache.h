@@ -34,14 +34,14 @@ namespace detail {
 // bufferAlloc returns memory aligned to `alignment` (at most 4096); bufferFree takes only the
 // pointer (the size is kept in a header before it). Never returns null: throws std::bad_alloc
 // (aborts without exceptions).
-DISPENSO_DLL_ACCESS void* bufferAlloc(size_t bytes, size_t alignment);
-DISPENSO_DLL_ACCESS void bufferFree(void* p);
+DISPENSO_DETAIL_DLL_ACCESS void* bufferAlloc(size_t bytes, size_t alignment);
+DISPENSO_DETAIL_DLL_ACCESS void bufferFree(void* p);
 
 // Returns buffers idle for more than a second to malloc, from every node's cache. Expiry otherwise
 // happens only when a cache is used again, so a process that frees a large container and then
 // goes quiet would keep its buffers. Idle pool threads call this when their sleep times out; it
 // reads one line when nothing is cached, and sweeps at most every 250 ms.
-DISPENSO_DLL_ACCESS void bufferCacheTrimIdle();
+DISPENSO_DETAIL_DLL_ACCESS void bufferCacheTrimIdle();
 
 } // namespace detail
 } // namespace dispenso

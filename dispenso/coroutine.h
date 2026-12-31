@@ -14,11 +14,11 @@
 
 #include <dispenso/coroutine/detail/config.h>
 
-#if defined(DISPENSO_HAS_COROUTINES) && DISPENSO_HAS_COROUTINES
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES) && DISPENSO_DETAIL_HAS_COROUTINES
 
 #include <dispenso/coroutine/future_awaitable.h>
 #include <dispenso/coroutine/schedule.h>
 #include <dispenso/coroutine/sync_wait.h>
 #include <dispenso/coroutine/task.h>
 
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES

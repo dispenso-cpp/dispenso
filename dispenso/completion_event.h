@@ -53,14 +53,14 @@ class CompletionEvent {
    **/
   bool completed() const {
     const bool done = impl_.intrusiveStatus().load(std::memory_order_acquire);
-#if DISPENSO_HAS_TSAN
+#if DISPENSO_DETAIL_HAS_TSAN
     // Callers often poll this in a loop. Under TSAN every atomic access to the event goes through
     // the sanitizer's own lock for its address, and enough pollers can starve the notifier's
     // compare-exchange indefinitely, so back off there (as ConcurrentVector's spinners do).
     if (!done) {
       std::this_thread::sleep_for(std::chrono::microseconds(1));
     }
-#endif // DISPENSO_HAS_TSAN
+#endif // DISPENSO_DETAIL_HAS_TSAN
     return done;
   }
 

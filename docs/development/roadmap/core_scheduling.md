@@ -185,7 +185,7 @@ Open `TODO` comments in the source, each named by file and function. See
 - **Graph allocator cache sizes** (`dispenso/graph.cpp`, `kMaxCache` and `kMaxChunkCapacity`). Per node type, the node-pool cache keeps up to 8 released allocators, each with capacity under 2^16 nodes. Make the limits macro-configurable for memory-constrained platforms.
 - **Lock-free queue for `TimedTaskScheduler`** (`dispenso/timed_task.h`). The queue is a `std::priority_queue` under a mutex. The comment expects little benefit, since timed tasks rarely contend heavily; measure before changing it.
 - **Taskflow partial-evaluation variant** of the scene-graph benchmark (`benchmarks/graph_scene_benchmark.cpp`), possibly with Taskflow's conditional tasks, to match dispenso's partial-evaluation case.
-- **Portability of `platform.h`.** `DISPENSO_THREAD_LOCAL` supports only GCC, Clang and MSVC, and fails to compile elsewhere. `cpuRelax()` is a no-op except on x86, 64-bit ARM, PowerPC, and 32-bit ARM under MSVC; that includes 32-bit ARM with GCC or Clang (which has `yield`) and RISC-V (which has `pause` in Zihintpause).
+- **Portability of `platform.h`.** `DISPENSO_DETAIL_THREAD_LOCAL` supports only GCC, Clang and MSVC, and fails to compile elsewhere. `cpuRelax()` is a no-op except on x86, 64-bit ARM, PowerPC, and 32-bit ARM under MSVC; that includes 32-bit ARM with GCC or Clang (which has `yield`) and RISC-V (which has `pause` in Zihintpause).
 
 ## Open investigations
 

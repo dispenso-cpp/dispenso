@@ -22,7 +22,7 @@
 
 namespace dispenso {
 
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
 /**
  * @concept OnceCallableFunc
  * @brief A callable suitable for wrapping in OnceFunction or scheduling as a task.
@@ -33,7 +33,7 @@ namespace dispenso {
  **/
 template <typename F>
 concept OnceCallableFunc = std::invocable<F>;
-#endif // DISPENSO_HAS_CONCEPTS
+#endif // DISPENSO_DETAIL_HAS_CONCEPTS
 
 namespace detail {
 template <typename Result>
@@ -70,7 +70,7 @@ class OnceFunction {
    * overhead for double type erasure.
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   OnceFunction(F&& f) : ops_(detail::createOnceCallable(std::forward<F>(f), buf_)) {}
 
   OnceFunction(const OnceFunction& other) = delete;
@@ -114,7 +114,7 @@ class OnceFunction {
   // Moves are a 64-byte memcpy, except for inline functors that are not trivially copyable, which
   // the operations' relocate entry move-constructs into place.
   void moveFrom(OnceFunction& other) noexcept {
-    if (DISPENSO_EXPECT(other.ops_->relocate == nullptr, true)) {
+    if (DISPENSO_DETAIL_EXPECT(other.ops_->relocate == nullptr, true)) {
       std::memcpy(static_cast<void*>(this), &other, sizeof(OnceFunction));
     } else {
       ops_ = other.ops_;

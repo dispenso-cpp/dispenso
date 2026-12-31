@@ -58,7 +58,7 @@ namespace detail {
 template <typename T>
 T* consumeLoad(std::atomic<T*>& ptr) {
   T* p = ptr.load(std::memory_order_relaxed);
-  DISPENSO_TSAN_ANNOTATE_HAPPENS_AFTER(&ptr);
+  DISPENSO_DETAIL_TSAN_ANNOTATE_HAPPENS_AFTER(&ptr);
   return p;
 }
 } // namespace detail
@@ -181,14 +181,14 @@ static_assert(
  * stealing by related types (e.g. TaskSet, Future, etc...), which prevents deadlock when waiting
  * for pool-recursive tasks.
  */
-class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
+class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
  public:
   /**
    * Construct a thread pool with default options.
    *
    * @param n The number of threads to spawn at construction.
    **/
-  DISPENSO_DLL_ACCESS explicit ThreadPool(size_t n);
+  DISPENSO_DETAIL_DLL_ACCESS explicit ThreadPool(size_t n);
 
   /**
    * Construct a thread pool whose threads are set up as options says (see ThreadPoolOptions).
@@ -204,7 +204,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
    * @param n The number of threads to spawn at construction.
    * @param options How each of the pool's threads is set up when it starts and before it exits.
    **/
-  DISPENSO_DLL_ACCESS ThreadPool(size_t n, ThreadPoolOptions options);
+  DISPENSO_DETAIL_DLL_ACCESS ThreadPool(size_t n, ThreadPoolOptions options);
 
   /**
    * Set what the pool's threads do when they run out of work (see IdleMode). Takes effect at
@@ -213,7 +213,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
    *
    * @param mode The new idle mode.
    **/
-  DISPENSO_DLL_ACCESS void setIdleMode(IdleMode mode);
+  DISPENSO_DETAIL_DLL_ACCESS void setIdleMode(IdleMode mode);
 
   /**
    * @return The pool's idle mode (IdleMode::kSleep unless set).
@@ -233,7 +233,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
    *
    * @param n The number of threads in use after call completion
    **/
-  DISPENSO_DLL_ACCESS void resize(ssize_t n) DISPENSO_NO_THREAD_SAFETY_ANALYSIS {
+  DISPENSO_DETAIL_DLL_ACCESS void resize(ssize_t n) DISPENSO_DETAIL_NO_THREAD_SAFETY_ANALYSIS {
     std::lock_guard<std::mutex> lk(threadsMutex_);
     resizeLocked(n);
   }
@@ -257,7 +257,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
    * std::function or similarly type-erased objects will also work.
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedule(F&& f);
 
   /**
@@ -269,7 +269,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
    * std::function or similarly type-erased objects will also work.
    **/
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedule(F&& f, ForceQueuingTag);
 
   /**
@@ -292,7 +292,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
    * illegal to call the destructor while any other thread makes calls to the pool (as is generally
    * the case with C++ classes).
    **/
-  DISPENSO_DLL_ACCESS ~ThreadPool();
+  DISPENSO_DETAIL_DLL_ACCESS ~ThreadPool();
 
  private:
   class PerThreadData {
@@ -309,9 +309,9 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
     std::atomic<bool> running_{true};
   };
 
-  DISPENSO_DLL_ACCESS uint32_t waitOnThread(int32_t threadIdx, uint32_t priorEpoch);
+  DISPENSO_DETAIL_DLL_ACCESS uint32_t waitOnThread(int32_t threadIdx, uint32_t priorEpoch);
 
-  DISPENSO_DLL_ACCESS void resizeLocked(ssize_t n);
+  DISPENSO_DETAIL_DLL_ACCESS void resizeLocked(ssize_t n);
 
   void executeNext(OnceFunction work);
 
@@ -330,7 +330,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // numNotWorking_ as "threads still searching", so a thread that found work must leave that
   // count before its task runs, not after its run of tasks ends. A thread that stops searching
   // for a central-queue task continues the wake chain (chainWake).
-  DISPENSO_INLINE void startWork(bool& isWorking, bool fromQueue) {
+  DISPENSO_DETAIL_INLINE void startWork(bool& isWorking, bool fromQueue) {
     if (!isWorking) {
       markWorkDone(isWorking);
       if (fromQueue) {
@@ -346,17 +346,19 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
 
   // Load-factor check shared by all inline-or-queue schedule overloads. t is the calling thread's
   // record: callers that already hold it pass it, so the thread-local is read once per schedule.
-  DISPENSO_INLINE bool shouldRunInline() {
+  DISPENSO_DETAIL_INLINE bool shouldRunInline() {
     return shouldRunInline(detail::PerPoolPerThreadInfo::current());
   }
-  DISPENSO_INLINE bool shouldRunInline(detail::PerThreadInfo& t);
+  DISPENSO_DETAIL_INLINE bool shouldRunInline(detail::PerThreadInfo& t);
 
   // Core scheduling: central queue + bulk-like wake (default, throughput-oriented).
-  DISPENSO_INLINE void scheduleImpl(OnceFunction task, moodycamel::ProducerToken* token);
+  DISPENSO_DETAIL_INLINE void scheduleImpl(OnceFunction task, moodycamel::ProducerToken* token);
 
   // Placed scheduling: central queue + a proactive wake whenever few spinners are left.
   // Higher per-call cost but better latency for individual tasks (futures, pipelines).
-  DISPENSO_INLINE void scheduleImplPlaced(OnceFunction task, moodycamel::ProducerToken* token);
+  DISPENSO_DETAIL_INLINE void scheduleImplPlaced(
+      OnceFunction task,
+      moodycamel::ProducerToken* token);
 
   // Shared body for all ForceQueuingTag overloads. kPlaced selects
   // scheduleImplPlaced (true) vs scheduleImpl (false).
@@ -391,11 +393,11 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
 
   // Placed scheduling: public-like API but private — only for internal dispenso callers.
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedulePlaced(F&& f);
 
   template <typename F>
-  DISPENSO_REQUIRES(OnceCallableFunc<F>)
+  DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
   void schedulePlaced(F&& f, ForceQueuingTag);
 
   // Shared body for scheduleBulk/scheduleBulkPlaced. kPlaced selects
@@ -450,16 +452,18 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // drop work (which would deadlock TaskSet::wait via inflated outstanding
   // counts). Out-of-memory recovery from individual small allocs is not
   // tractable in general; throwing lets the application unwind or terminate.
-  DISPENSO_INLINE void enqueueToCentralQueue(OnceFunction task, moodycamel::ProducerToken* token) {
-    DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+  DISPENSO_DETAIL_INLINE void enqueueToCentralQueue(
+      OnceFunction task,
+      moodycamel::ProducerToken* token) {
+    DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
     bool enqueued;
     if (token) {
       enqueued = work_.enqueue(*token, std::move(task));
     } else {
       enqueued = work_.enqueue(std::move(task));
     }
-    DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
-    if (DISPENSO_EXPECT(!enqueued, false)) {
+    DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
+    if (DISPENSO_DETAIL_EXPECT(!enqueued, false)) {
 #if defined(__cpp_exceptions)
       throw std::bad_alloc();
 #else
@@ -479,18 +483,18 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // nothing scans. The resizer stores the new count, issues the heavy fence and drains them again
   // (resizeLocked): either that drain sees our push, or this load sees the new count. One relaxed
   // load of a line written only by resize (strandCheckThreads_).
-  DISPENSO_INLINE void runIfStranded(size_t usedRings) {
+  DISPENSO_DETAIL_INLINE void runIfStranded(size_t usedRings) {
     const ssize_t live = strandCheckThreads_.load(std::memory_order_relaxed);
-    if (DISPENSO_EXPECT(live == 0 || static_cast<size_t>(live) < usedRings, false)) {
+    if (DISPENSO_DETAIL_EXPECT(live == 0 || static_cast<size_t>(live) < usedRings, false)) {
       runStranded(static_cast<size_t>(live), usedRings);
     }
   }
   // Runs the tasks in rings [live, usedRings) and, with no threads left, the central queue. Pool
   // tasks must not throw (on a pool thread a throw terminates); noexcept keeps that true here, so
   // one cannot escape into a producer's rollback.
-  DISPENSO_DLL_ACCESS void runStranded(size_t live, size_t usedRings) noexcept;
+  DISPENSO_DETAIL_DLL_ACCESS void runStranded(size_t live, size_t usedRings) noexcept;
   // Runs the tasks in rings [from, to).
-  DISPENSO_DLL_ACCESS void runStrandedRings(size_t from, size_t to) noexcept;
+  DISPENSO_DETAIL_DLL_ACCESS void runStrandedRings(size_t from, size_t to) noexcept;
 
   // Push task i to ring i (linear layout) for fork-join scheduling.
   // Tasks that don't fit in their ring go to central queue via fallbackToken.
@@ -507,7 +511,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
 
   // Both count the tasks they push in done.
   template <typename Generator>
-  DISPENSO_INLINE void scheduleBulkToRingsFastPath(
+  DISPENSO_DETAIL_INLINE void scheduleBulkToRingsFastPath(
       size_t count,
       size_t ringCount,
       Generator&& gen,
@@ -515,7 +519,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
       size_t& done);
 
   template <typename Generator>
-  DISPENSO_INLINE void scheduleBulkToRingsBatched(
+  DISPENSO_DETAIL_INLINE void scheduleBulkToRingsBatched(
       size_t count,
       size_t ringCount,
       size_t tasksPerRing,
@@ -530,7 +534,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // central queue. Returns true if work was found and executed.
   // preferRing: sticky hint — true = try ring first, false = try central queue first.
   // isWorking: the thread's working flag; set (see startWork) before a found task runs.
-  DISPENSO_INLINE bool tryFindAndExecuteWork(
+  DISPENSO_DETAIL_INLINE bool tryFindAndExecuteWork(
       Ring& myRing,
       moodycamel::ConsumerToken& ctoken,
       bool& preferRing,
@@ -587,12 +591,12 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // asleep, or the thread sees the task. The producer's side is the light one, a compiler barrier
   // where the platform has a heavy fence (it ran on every enqueue: a full fence here cost ~100 ns
   // per task with one worker, 2-3x on a two-thread pool).
-  DISPENSO_INLINE void setQueueHint() {
+  DISPENSO_DETAIL_INLINE void setQueueHint() {
     enqueueFence_.light();
     centralQueueNonEmpty_.store(true, std::memory_order_relaxed);
   }
   // After a try_dequeue found nothing.
-  DISPENSO_INLINE void clearQueueHint() {
+  DISPENSO_DETAIL_INLINE void clearQueueHint() {
     centralQueueNonEmpty_.store(false, std::memory_order_relaxed);
   }
 
@@ -602,9 +606,9 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // destroyed with the pool (steal tokens queued on the pool hold it until the queue drains).
   detail::WsJob* sharedWsJob() {
     detail::WsJob* job = sharedWs_.load(std::memory_order_acquire);
-    return DISPENSO_EXPECT(job != nullptr, true) ? job : makeSharedWsJob();
+    return DISPENSO_DETAIL_EXPECT(job != nullptr, true) ? job : makeSharedWsJob();
   }
-  DISPENSO_DLL_ACCESS detail::WsJob* makeSharedWsJob();
+  DISPENSO_DETAIL_DLL_ACCESS detail::WsJob* makeSharedWsJob();
   // Read on every TaskSet schedule from a pool thread: on a line of its own, not beside
   // workRemaining_, which every enqueue and finished task writes.
   alignas(kDestructiveInterferenceSize) std::atomic<detail::WsJob*> sharedWs_{nullptr};
@@ -694,7 +698,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // rethrown here once every slot has finished. Returns false without running anything when
   // every job entry is busy or the arguments are outside what a job entry supports; the caller
   // then dispatches another way.
-  DISPENSO_DLL_ACCESS bool tryForkJoin(
+  DISPENSO_DETAIL_DLL_ACCESS bool tryForkJoin(
       detail::JobDescriptor& job,
       size_t numSlots,
       size_t numOwners,
@@ -710,7 +714,7 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
   // For an idle job region participant: one pass over the open fork-join jobs other than
   // regions, taking the unclaimed slots it may (at once in shared jobs, once owners are late in
   // owned ones). Returns how many slots it ran.
-  DISPENSO_DLL_ACCESS size_t helpOpenJobs(size_t hint);
+  DISPENSO_DETAIL_DLL_ACCESS size_t helpOpenJobs(size_t hint);
   // For the caller of the job open in self at generation gen while it waits: one pass over the
   // open jobs opened, directly or through other open jobs, from inside that job's slots, taking
   // the unclaimed slots it may. Its job cannot finish before they do, so running them adds no
@@ -911,7 +915,7 @@ struct ForkJoinAccess {
  *
  * @return the global thread pool
  **/
-DISPENSO_DLL_ACCESS ThreadPool& globalThreadPool();
+DISPENSO_DETAIL_DLL_ACCESS ThreadPool& globalThreadPool();
 
 /**
  * Change the number of threads backing the global thread pool. Other threads may schedule work on
@@ -920,11 +924,11 @@ DISPENSO_DLL_ACCESS ThreadPool& globalThreadPool();
  *
  * @param numThreads The number of threads to back the global thread pool.
  **/
-DISPENSO_DLL_ACCESS void resizeGlobalThreadPool(size_t numThreads);
+DISPENSO_DETAIL_DLL_ACCESS void resizeGlobalThreadPool(size_t numThreads);
 
 // ----------------------------- Implementation details -------------------------------------
 
-DISPENSO_INLINE bool ThreadPool::shouldRunInline(detail::PerThreadInfo& t) {
+DISPENSO_DETAIL_INLINE bool ThreadPool::shouldRunInline(detail::PerThreadInfo& t) {
   // Run inline while the pool holds more queued work than its load factor. The work count is
   // written by every enqueue and every finished task, so reading it on every schedule pulled its
   // line from the threads updating it: half of all cycles with 111 threads scheduling tiny tasks
@@ -986,7 +990,7 @@ ThreadPool::forceEnqueue(F&& f, moodycamel::ProducerToken* token, detail::PerThr
 }
 
 template <typename F>
-DISPENSO_REQUIRES(OnceCallableFunc<F>)
+DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
 inline void ThreadPool::schedule(F&& f) {
   if (shouldRunInline()) {
     f();
@@ -996,7 +1000,7 @@ inline void ThreadPool::schedule(F&& f) {
 }
 
 template <typename F>
-DISPENSO_REQUIRES(OnceCallableFunc<F>)
+DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
 inline void ThreadPool::schedule(F&& f, ForceQueuingTag) {
   auto* token =
       static_cast<moodycamel::ProducerToken*>(detail::PerPoolPerThreadInfo::producer(this));
@@ -1018,7 +1022,7 @@ inline void ThreadPool::schedule(moodycamel::ProducerToken& token, F&& f, ForceQ
 }
 
 template <typename F>
-DISPENSO_REQUIRES(OnceCallableFunc<F>)
+DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
 inline void ThreadPool::schedulePlaced(F&& f) {
   if (shouldRunInline()) {
     f();
@@ -1028,7 +1032,7 @@ inline void ThreadPool::schedulePlaced(F&& f) {
 }
 
 template <typename F>
-DISPENSO_REQUIRES(OnceCallableFunc<F>)
+DISPENSO_DETAIL_REQUIRES(OnceCallableFunc<F>)
 inline void ThreadPool::schedulePlaced(F&& f, ForceQueuingTag) {
   auto* token =
       static_cast<moodycamel::ProducerToken*>(detail::PerPoolPerThreadInfo::producer(this));
@@ -1049,7 +1053,9 @@ inline void ThreadPool::schedulePlaced(moodycamel::ProducerToken& token, F&& f, 
   forceEnqueue<true>(std::forward<F>(f), &token);
 }
 
-DISPENSO_INLINE void ThreadPool::scheduleImpl(OnceFunction task, moodycamel::ProducerToken* token) {
+DISPENSO_DETAIL_INLINE void ThreadPool::scheduleImpl(
+    OnceFunction task,
+    moodycamel::ProducerToken* token) {
   enqueueToCentralQueue(std::move(task), token);
 
   // Wake when pending work exceeds awake threads. Each schedule()
@@ -1071,7 +1077,7 @@ DISPENSO_INLINE void ThreadPool::scheduleImpl(OnceFunction task, moodycamel::Pro
   }
 }
 
-DISPENSO_INLINE void ThreadPool::scheduleImplPlaced(
+DISPENSO_DETAIL_INLINE void ThreadPool::scheduleImplPlaced(
     OnceFunction task,
     moodycamel::ProducerToken* token) {
   // The task always goes to the central queue, where whichever thread is free first (a spinner,
@@ -1095,9 +1101,9 @@ DISPENSO_INLINE void ThreadPool::scheduleImplPlaced(
 
 inline bool ThreadPool::tryExecuteNext() {
   OnceFunction next;
-  DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+  DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
   bool dequeued = work_.try_dequeue(next);
-  DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+  DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
   if (dequeued) {
     executeNext(std::move(next));
     return true;
@@ -1139,7 +1145,7 @@ inline void ThreadPool::executeNext(OnceFunction next) {
   workRemaining_.fetch_add(-1, std::memory_order_relaxed);
 }
 
-DISPENSO_INLINE bool ThreadPool::tryFindAndExecuteWork(
+DISPENSO_DETAIL_INLINE bool ThreadPool::tryFindAndExecuteWork(
     Ring& myRing,
     moodycamel::ConsumerToken& ctoken,
     bool& preferRing,
@@ -1154,9 +1160,9 @@ DISPENSO_INLINE bool ThreadPool::tryFindAndExecuteWork(
       return true;
     }
     if (checkQueue && centralQueueNonEmpty_.load(std::memory_order_relaxed)) {
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
       bool got = work_.try_dequeue(ctoken, task);
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
       if (got) {
         preferRing = false;
         startWork(isWorking, true);
@@ -1167,9 +1173,9 @@ DISPENSO_INLINE bool ThreadPool::tryFindAndExecuteWork(
     }
   } else {
     if (checkQueue && centralQueueNonEmpty_.load(std::memory_order_relaxed)) {
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
       bool got = work_.try_dequeue(ctoken, task);
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
       if (got) {
         startWork(isWorking, true);
         task();
@@ -1190,7 +1196,7 @@ DISPENSO_INLINE bool ThreadPool::tryFindAndExecuteWork(
 }
 
 template <typename Generator>
-DISPENSO_INLINE void ThreadPool::scheduleBulkToRingsFastPath(
+DISPENSO_DETAIL_INLINE void ThreadPool::scheduleBulkToRingsFastPath(
     size_t count,
     size_t ringCount,
     Generator&& gen,
@@ -1225,7 +1231,7 @@ DISPENSO_INLINE void ThreadPool::scheduleBulkToRingsFastPath(
 }
 
 template <typename Generator>
-DISPENSO_INLINE void ThreadPool::scheduleBulkToRingsBatched(
+DISPENSO_DETAIL_INLINE void ThreadPool::scheduleBulkToRingsBatched(
     size_t count,
     size_t ringCount,
     size_t tasksPerRing,
@@ -1353,7 +1359,7 @@ struct BulkGenIter {
   BulkGenState* state;
   OnceFunction operator*() {
 #if defined(__cpp_exceptions)
-    if (DISPENSO_EXPECT(!state->failed, true)) {
+    if (DISPENSO_DETAIL_EXPECT(!state->failed, true)) {
       try {
         return (*gen)(index);
       } catch (...) {
@@ -1392,7 +1398,7 @@ void ThreadPool::scheduleBulkEnqueue(
   // Single atomic update + bulk enqueue
   workRemaining_.fetch_add(static_cast<ssize_t>(count), std::memory_order_release);
 
-  DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+  DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
   bool enqueued;
 #if defined(__cpp_exceptions)
   try {
@@ -1400,7 +1406,7 @@ void ThreadPool::scheduleBulkEnqueue(
     // A token whose producer could not be allocated is invalid; enqueueing through it would
     // dereference a null producer.  Checking also tells GCC the producer is non-null, which
     // otherwise reports -Wstringop-overflow on that path inside moodycamel.
-    if (token && DISPENSO_EXPECT(token->valid(), true)) {
+    if (token && DISPENSO_DETAIL_EXPECT(token->valid(), true)) {
       enqueued = work_.enqueue_bulk(*token, it, count);
     } else {
       enqueued = work_.enqueue_bulk(it, count);
@@ -1409,13 +1415,13 @@ void ThreadPool::scheduleBulkEnqueue(
   } catch (...) {
     // The queue threw before making any element (BulkGenIter itself never throws), so none of the
     // batch is queued.
-    DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+    DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
     workRemaining_.fetch_sub(static_cast<ssize_t>(count), std::memory_order_relaxed);
     throw;
   }
 #endif // __cpp_exceptions
-  DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
-  if (DISPENSO_EXPECT(!enqueued, false)) {
+  DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
+  if (DISPENSO_DETAIL_EXPECT(!enqueued, false)) {
     workRemaining_.fetch_sub(static_cast<ssize_t>(count), std::memory_order_relaxed);
 #if defined(__cpp_exceptions)
     throw std::bad_alloc();
@@ -1449,7 +1455,7 @@ void ThreadPool::scheduleBulkEnqueue(
   }
   runIfStranded(0);
 #if defined(__cpp_exceptions)
-  if (DISPENSO_EXPECT(genState.failed, false)) {
+  if (DISPENSO_DETAIL_EXPECT(genState.failed, false)) {
     if (published != nullptr) {
       *published += genState.failedAt;
     }

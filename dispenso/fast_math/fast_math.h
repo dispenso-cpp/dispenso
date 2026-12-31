@@ -56,7 +56,7 @@ struct PowInternalTraits {
 // Returns 0 if y is not an integer, 1 if even integer, 2 if odd integer.
 // Works regardless of sign bit (sign is masked off from exponent field).
 // Branching version — used inside the rare negative-x path.
-DISPENSO_INLINE int32_t checkint(uint32_t iy) {
+DISPENSO_DETAIL_INLINE int32_t checkint(uint32_t iy) {
   int32_t e = static_cast<int32_t>(iy >> 23) & 0xff;
   if (e < 127)
     return 0; // |y| < 1 → not integer (includes 0, subnormals)
@@ -75,7 +75,7 @@ DISPENSO_INLINE int32_t checkint(uint32_t iy) {
 // Returns 0 if not integer, 1 if even integer, 2 if odd integer.
 // For the non-bounds default path, we want to avoid branches on the hot path.
 // The negative-x case is rare, but mixed-sign workloads benefit from branchless.
-DISPENSO_INLINE int32_t checkint_branchless(uint32_t iy) {
+DISPENSO_DETAIL_INLINE int32_t checkint_branchless(uint32_t iy) {
   int32_t e = static_cast<int32_t>(iy >> 23) & 0xff;
   // Clamp shift to [0, 31] to avoid UB from shifting >= 32. When e < 127
   // (|y| < 1, not integer), the clamped shift reads a garbage bit, but
@@ -111,12 +111,12 @@ struct PowLog2Entry {
   double logc;
 };
 
-// Pow lookup tables and polynomial coefficients. Wrapped in DISPENSO_INLINE
+// Pow lookup tables and polynomial coefficients. Wrapped in DISPENSO_DETAIL_INLINE
 // accessor functions so that the constexpr arrays are function-local, which
 // nvcc handles correctly for both __host__ and __device__ code (namespace-scope
 // constexpr arrays are not implicitly __host__ __device__).
 
-DISPENSO_INLINE const uint64_t* powExp2Tab() {
+DISPENSO_DETAIL_INLINE const uint64_t* powExp2Tab() {
   // EXP2F_TABLE_BITS = 5 → 32 entries.
   // tab[i] = uint64(2^(i/32)) - (i << (52-5)).
   // To reconstruct 2^(k/32): double(tab[k%32] + (k << 47)).
@@ -135,7 +135,7 @@ DISPENSO_INLINE const uint64_t* powExp2Tab() {
 
 // log2 table: 16 entries, each {1/c, log2(c)} where c is the center of
 // the ith subinterval of [OFF, 2*OFF] (OFF = 0x3f330000).
-DISPENSO_INLINE const PowLog2Entry* powLog2Tab() {
+DISPENSO_DETAIL_INLINE const PowLog2Entry* powLog2Tab() {
   static constexpr PowLog2Entry kTab[16] = {
       {0x1.661ec6a5122f9p+0, -0x1.efec61b011f85p-2}, // i=0,  c=0.71484375
       {0x1.571ed3c506b3ap+0, -0x1.b0b67f4f46810p-2}, // i=1,  c=0.74609375
@@ -159,7 +159,7 @@ DISPENSO_INLINE const PowLog2Entry* powLog2Tab() {
 
 // log2(1+r)/r polynomial coefficients (degree 4, Sollya fpminimax).
 // Relative error < 2^-32 on |r| < 0.0297.
-DISPENSO_INLINE const double* powLog2Poly() {
+DISPENSO_DETAIL_INLINE const double* powLog2Poly() {
   static constexpr double kPoly[5] = {
       0x1.27bc533354f16p-2, // P[0]: r^4 coeff
       -0x1.719a02b5d4c08p-2, // P[1]: r^3 coeff
@@ -172,7 +172,7 @@ DISPENSO_INLINE const double* powLog2Poly() {
 
 // exp2 polynomial coefficients (degree 3 on [-1/64, 1/64], Sollya fpminimax).
 // Relative error < 2^-27 on (2^r - 1)/r.
-DISPENSO_INLINE const double* powExp2Poly() {
+DISPENSO_DETAIL_INLINE const double* powExp2Poly() {
   static constexpr double kPoly[3] = {
       0x1.c6b08d7047f43p-5, // C[0]: r^2 coeff
       0x1.ebfccc582d012p-3, // C[1]: r   coeff
@@ -181,7 +181,7 @@ DISPENSO_INLINE const double* powExp2Poly() {
   return kPoly;
 }
 
-DISPENSO_INLINE float pow_double_core(float ax, float y) {
+DISPENSO_DETAIL_INLINE float pow_double_core(float ax, float y) {
   constexpr uint32_t kOff = 0x3f330000;
 
   // --- log2 ---
@@ -256,7 +256,7 @@ DISPENSO_INLINE float pow_double_core(float ax, float y) {
 //
 // Works for both scalar (Flt=float) and SIMD (Flt=SseFloat, etc.).
 template <typename Flt>
-DISPENSO_INLINE Flt pow_double_hybrid_core(Flt ax, Flt y) {
+DISPENSO_DETAIL_INLINE Flt pow_double_hybrid_core(Flt ax, Flt y) {
   using DV = DoubleVec<Flt>;
   using IntT = IntType_t<Flt>;
   using UintT = UintType_t<Flt>;
@@ -328,7 +328,7 @@ DISPENSO_INLINE Flt pow_double_hybrid_core(Flt ax, Flt y) {
 //
 // Works for both scalar (Flt=float) and SIMD (Flt=SseFloat, etc.).
 template <typename Flt>
-DISPENSO_INLINE Flt pow_double_poly_core(Flt ax, Flt y) {
+DISPENSO_DETAIL_INLINE Flt pow_double_poly_core(Flt ax, Flt y) {
   using DV = DoubleVec<Flt>;
 
   // --- Range reduction (float/uint32) ---
@@ -410,7 +410,8 @@ DISPENSO_INLINE Flt pow_double_poly_core(Flt ax, Flt y) {
 //                       So "2u*val - 1u >= 2u*0x7f800000u - 1u" tests whether
 //                       val is zero, inf, or NaN in one branch-free comparison.
 //   ix & 0x7FFFFFFFu  — clears the sign bit, giving |x| as raw bits.
-DISPENSO_INLINE bool pow_scalar_y_special(float x, float y, uint32_t ix, uint32_t iy, float* out) {
+DISPENSO_DETAIL_INLINE bool
+pow_scalar_y_special(float x, float y, uint32_t ix, uint32_t iy, float* out) {
   if (2u * iy == 0u) {
     *out = 1.0f;
     return true; // pow(x, ±0) = 1
@@ -446,7 +447,7 @@ DISPENSO_INLINE bool pow_scalar_y_special(float x, float y, uint32_t ix, uint32_
 // in the caller already filtered normal positive x). Returns true if the
 // result is determined (stored in *out). Otherwise adjusts ix (to |x|, with
 // subnormals normalized) and sign_bias for the core computation.
-DISPENSO_INLINE bool
+DISPENSO_DETAIL_INLINE bool
 pow_scalar_x_special(uint32_t& ix, uint32_t iy, uint32_t& sign_bias, float* out) {
   if (ix & 0x80000000u) {
     // Negative x: check integer parity of y to determine sign of result.
@@ -495,7 +496,7 @@ pow_scalar_x_special(uint32_t& ix, uint32_t iy, uint32_t& sign_bias, float* out)
 // zero/inf/NaN bit patterns. This cold-path fixup corrects only the affected
 // lanes; the branch is almost never taken for normal workloads.
 template <typename Flt>
-DISPENSO_INLINE void pow_simd_special_fixup(Flt ax, Flt y, Flt& r) {
+DISPENSO_DETAIL_INLINE void pow_simd_special_fixup(Flt ax, Flt y, Flt& r) {
   using IntT = IntType_t<Flt>;
   using UintT = UintType_t<Flt>;
   IntT axi = bit_cast<IntT>(ax);
@@ -504,7 +505,7 @@ DISPENSO_INLINE void pow_simd_special_fixup(Flt ax, Flt y, Flt& r) {
   // nonnormal() checks exponent == 0xFF (inf/NaN). Combined with < 0x00800000
   // (subnormal/zero), this covers all non-normal inputs.
   auto is_special = (axi < IntT(0x00800000)) | nonnormal<Flt>(axi);
-  if (DISPENSO_EXPECT(any_true(is_special), 0)) {
+  if (DISPENSO_DETAIL_EXPECT(any_true(is_special), 0)) {
     // Subnormals: the hybrid core's range reduction (ix - kOff) can't handle
     // exponent-0 bit patterns. Recompute these lanes via poly core, whose
     // logarithmSep prescales subnormals by 2^23 before extraction.
@@ -534,7 +535,7 @@ DISPENSO_INLINE void pow_simd_special_fixup(Flt ax, Flt y, Flt& r) {
 // binary squaring for small integer exponents. Sets y_is_int and y_is_odd
 // as output for the caller's sign-handling path when returning false.
 template <typename Flt>
-DISPENSO_INLINE bool
+DISPENSO_DETAIL_INLINE bool
 pow_scalar_y_fast_path(Flt x, float y, bool& y_is_int, bool& y_is_odd, Flt& out) {
   using UintT = UintType_t<Flt>;
   if (y == 0.0f) {
@@ -609,7 +610,7 @@ constexpr void assert_float_type() {
  * @return Square root of @p x. Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt sqrt(Flt x) {
+DISPENSO_DETAIL_INLINE Flt sqrt(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return FloatTraits<SimdType_t<Flt>>::sqrt(SimdType_t<Flt>(x)).v;
@@ -627,7 +628,7 @@ DISPENSO_INLINE Flt sqrt(Flt x) {
  * @return Cube root of @p x. Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt cbrt(Flt x) {
+DISPENSO_DETAIL_INLINE Flt cbrt(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     // Raw intrinsic type (__m128, Vec512<float>, etc.) — forward to wrapper.
@@ -641,10 +642,10 @@ DISPENSO_INLINE Flt cbrt(Flt x) {
     uint32_t uabs = ui & 0x7fffffffu;
 
     if constexpr (AccuracyTraits::kBoundsValues) {
-      if (DISPENSO_EXPECT((uabs & 0x7f800000u) == 0x7f800000u, 0)) {
+      if (DISPENSO_DETAIL_EXPECT((uabs & 0x7f800000u) == 0x7f800000u, 0)) {
         return x; // inf/NaN
       }
-      if (DISPENSO_EXPECT(uabs == 0u, 0)) {
+      if (DISPENSO_DETAIL_EXPECT(uabs == 0u, 0)) {
         return x; // ±0 (preserves -0)
       }
     }
@@ -710,7 +711,7 @@ DISPENSO_INLINE Flt cbrt(Flt x) {
  *   subnormal inputs.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt frexp(Flt x, IntType_t<Flt>* eptr) {
+DISPENSO_DETAIL_INLINE Flt frexp(Flt x, IntType_t<Flt>* eptr) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return frexp<SimdType_t<Flt>>(SimdType_t<Flt>(x), eptr).v;
@@ -733,7 +734,7 @@ DISPENSO_INLINE Flt frexp(Flt x, IntType_t<Flt>* eptr) {
  *   Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt ldexp(Flt x, IntType_t<Flt> e) {
+DISPENSO_DETAIL_INLINE Flt ldexp(Flt x, IntType_t<Flt> e) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return ldexp<SimdType_t<Flt>>(SimdType_t<Flt>(x), e).v;
@@ -753,7 +754,7 @@ DISPENSO_INLINE Flt ldexp(Flt x, IntType_t<Flt> e) {
  * @return Arc cosine of @p x in radians. Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt acos(Flt x) {
+DISPENSO_DETAIL_INLINE Flt acos(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return acos<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -810,7 +811,7 @@ DISPENSO_INLINE Flt acos(Flt x) {
  * @return Arc sine of @p x in radians. Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt asin(Flt x) {
+DISPENSO_DETAIL_INLINE Flt asin(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return asin<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -852,7 +853,7 @@ DISPENSO_INLINE Flt asin(Flt x) {
  * SIMD:   pi reduction, single sin polynomial, sign flip (no blending, ~30-40% faster).
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt sin(Flt x) {
+DISPENSO_DETAIL_INLINE Flt sin(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return sin<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -889,7 +890,7 @@ DISPENSO_INLINE Flt sin(Flt x) {
  *         sign flip (no blending, ~30% faster).
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt cos(Flt x) {
+DISPENSO_DETAIL_INLINE Flt cos(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return cos<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -952,7 +953,7 @@ DISPENSO_INLINE Flt cos(Flt x) {
  *   reduction and polynomial evaluation (SIMD). Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE void sincos(Flt x, Flt* out_sin, Flt* out_cos) {
+DISPENSO_DETAIL_INLINE void sincos(Flt x, Flt* out_sin, Flt* out_cos) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     SimdType_t<Flt> s, c;
@@ -988,7 +989,7 @@ DISPENSO_INLINE void sincos(Flt x, Flt* out_sin, Flt* out_cos) {
  * @return sin(pi * x). Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt sinpi(Flt x) {
+DISPENSO_DETAIL_INLINE Flt sinpi(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return sinpi<SimdType_t<Flt>>(SimdType_t<Flt>(x)).v;
@@ -1011,7 +1012,7 @@ DISPENSO_INLINE Flt sinpi(Flt x) {
  * @return cos(pi * x). Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt cospi(Flt x) {
+DISPENSO_DETAIL_INLINE Flt cospi(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return cospi<SimdType_t<Flt>>(SimdType_t<Flt>(x)).v;
@@ -1035,7 +1036,7 @@ DISPENSO_INLINE Flt cospi(Flt x) {
  *   Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE void sincospi(Flt x, Flt* out_sin, Flt* out_cos) {
+DISPENSO_DETAIL_INLINE void sincospi(Flt x, Flt* out_sin, Flt* out_cos) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     SimdType_t<Flt> s, c;
@@ -1060,7 +1061,7 @@ DISPENSO_INLINE void sincospi(Flt x, Flt* out_sin, Flt* out_cos) {
  * @return Tangent of @p x. Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt tan(Flt x) {
+DISPENSO_DETAIL_INLINE Flt tan(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return tan<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -1092,7 +1093,7 @@ DISPENSO_INLINE Flt tan(Flt x) {
  * @return Arc tangent of @p x in radians. Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt atan(Flt x) {
+DISPENSO_DETAIL_INLINE Flt atan(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return atan<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -1134,7 +1135,7 @@ DISPENSO_INLINE Flt atan(Flt x) {
  * @return 2^x. Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt exp2(Flt x) {
+DISPENSO_DETAIL_INLINE Flt exp2(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return exp2<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -1194,7 +1195,7 @@ DISPENSO_INLINE Flt exp2(Flt x) {
  * @return e^x. Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt exp(Flt x) {
+DISPENSO_DETAIL_INLINE Flt exp(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return exp<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -1277,7 +1278,7 @@ DISPENSO_INLINE Flt exp(Flt x) {
  * @return 10^x. Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt exp10(Flt x) {
+DISPENSO_DETAIL_INLINE Flt exp10(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return exp10<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -1336,7 +1337,7 @@ DISPENSO_INLINE Flt exp10(Flt x) {
  * @return log2(x). Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt log2(Flt x) {
+DISPENSO_DETAIL_INLINE Flt log2(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return log2<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -1382,7 +1383,7 @@ DISPENSO_INLINE Flt log2(Flt x) {
  * @return ln(x). Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt log(Flt x) {
+DISPENSO_DETAIL_INLINE Flt log(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return log<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -1426,7 +1427,7 @@ DISPENSO_INLINE Flt log(Flt x) {
  * @return log10(x). Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt log10(Flt x) {
+DISPENSO_DETAIL_INLINE Flt log10(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return log10<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -1478,7 +1479,7 @@ DISPENSO_INLINE Flt log10(Flt x) {
  * @return atan2(y, x) in radians. Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt atan2(Flt y, Flt x) {
+DISPENSO_DETAIL_INLINE Flt atan2(Flt y, Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return atan2<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(y), SimdType_t<Flt>(x)).v;
@@ -1540,7 +1541,7 @@ DISPENSO_INLINE Flt atan2(Flt y, Flt x) {
  * @return sqrt(x*x + y*y). Compatible with all SIMD backends.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt hypot(Flt x, Flt y) {
+DISPENSO_DETAIL_INLINE Flt hypot(Flt x, Flt y) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return hypot<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x), SimdType_t<Flt>(y)).v;
@@ -1548,10 +1549,10 @@ DISPENSO_INLINE Flt hypot(Flt x, Flt y) {
     if constexpr (AccuracyTraits::kBoundsValues) {
       uint32_t ax = bit_cast<uint32_t>(x) & 0x7fffffffu;
       uint32_t ay = bit_cast<uint32_t>(y) & 0x7fffffffu;
-      if (DISPENSO_EXPECT(ax == 0x7f800000u || ay == 0x7f800000u, 0)) {
+      if (DISPENSO_DETAIL_EXPECT(ax == 0x7f800000u || ay == 0x7f800000u, 0)) {
         return std::numeric_limits<float>::infinity();
       }
-      if (DISPENSO_EXPECT(ax > 0x7f800000u || ay > 0x7f800000u, 0)) {
+      if (DISPENSO_DETAIL_EXPECT(ax > 0x7f800000u || ay > 0x7f800000u, 0)) {
         return std::numeric_limits<float>::quiet_NaN();
       }
     }
@@ -1614,7 +1615,7 @@ DISPENSO_INLINE Flt hypot(Flt x, Flt y) {
  * SIMD uses float-precision exp2/log2 with FMA error-free transform.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt pow(Flt x, NonDeduced<Flt> y) {
+DISPENSO_DETAIL_INLINE Flt pow(Flt x, NonDeduced<Flt> y) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return pow<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x), SimdType_t<Flt>(y)).v;
@@ -1640,7 +1641,7 @@ DISPENSO_INLINE Flt pow(Flt x, NonDeduced<Flt> y) {
       // avoiding a separate negative-x check.
       // Second term: 2u*iy - 1u >= 0xFEFFFFFF tests y = ±0, ±inf, or NaN
       // (see bit trick comments in pow_scalar_y_special).
-      if (DISPENSO_EXPECT(
+      if (DISPENSO_DETAIL_EXPECT(
               ix - 0x00800000u >= 0x7f800000u - 0x00800000u ||
                   2u * iy - 1u >= 2u * 0x7f800000u - 1u,
               0)) {
@@ -1656,7 +1657,7 @@ DISPENSO_INLINE Flt pow(Flt x, NonDeduced<Flt> y) {
     } else {
       // Non-bounds path: one branch for the common case (positive x),
       // branchless checkint in the else (rare negative-x path avoids further mispredicts).
-      if (DISPENSO_EXPECT(!(ix & 0x80000000u), 1)) {
+      if (DISPENSO_DETAIL_EXPECT(!(ix & 0x80000000u), 1)) {
         // Positive x: nothing to do.
       } else {
         ix &= 0x7fffffffu;
@@ -1758,7 +1759,7 @@ template <
     typename Flt,
     typename AccuracyTraits = DefaultAccuracyTraits,
     typename = std::enable_if_t<!std::is_same_v<Flt, float>>>
-DISPENSO_INLINE Flt pow(Flt x, float y) {
+DISPENSO_DETAIL_INLINE Flt pow(Flt x, float y) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return pow<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x), y).v;
@@ -1826,7 +1827,7 @@ DISPENSO_INLINE Flt pow(Flt x, float y) {
  * domain (no polynomial/fallback transition).
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt expm1(Flt x) {
+DISPENSO_DETAIL_INLINE Flt expm1(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return expm1<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -1930,7 +1931,7 @@ DISPENSO_INLINE Flt expm1(Flt x) {
  * range reduction as log() (logarithmSep), and the result is log(u) + c/u.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt log1p(Flt x) {
+DISPENSO_DETAIL_INLINE Flt log1p(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return log1p<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -2017,7 +2018,7 @@ DISPENSO_INLINE Flt log1p(Flt x) {
  * exactly in float, and the clamp prevents expm1 overflow for large |x|.
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt tanh(Flt x) {
+DISPENSO_DETAIL_INLINE Flt tanh(Flt x) {
   assert_float_type<Flt>();
   if constexpr (!std::is_same_v<Flt, SimdType_t<Flt>>) {
     return tanh<SimdType_t<Flt>, AccuracyTraits>(SimdType_t<Flt>(x)).v;
@@ -2076,7 +2077,7 @@ DISPENSO_INLINE Flt tanh(Flt x) {
  *   |x| >= 3.92:  erf(x) = ±1  (saturated in float).
  */
 template <typename Flt, typename AccuracyTraits = DefaultAccuracyTraits>
-DISPENSO_INLINE Flt erf(Flt x) {
+DISPENSO_DETAIL_INLINE Flt erf(Flt x) {
   assert_float_type<Flt>();
   // AccuracyTraits accepted for API consistency; erf uses the same polynomial for all traits.
   (void)sizeof(AccuracyTraits);

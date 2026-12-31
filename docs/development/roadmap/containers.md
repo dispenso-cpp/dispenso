@@ -15,7 +15,7 @@ Current design: [concurrent_vector](../architecture/concurrent_vector.md).
 
 ## ConcurrentVector follow-on
 
-- **Server ARM (Graviton) benchmarking**: The `DISPENSO_HAS_CACHED_PTRS`
+- **Server ARM (Graviton) benchmarking**: The `DISPENSO_DETAIL_HAS_CACHED_PTRS`
   guard currently disables the cache on all ARM (`__aarch64__`). If server ARM
   shows different cache pressure characteristics than mobile ARM, a more
   targeted guard could re-enable it selectively.

@@ -152,9 +152,9 @@ void parallel_for_staticImpl(
     // caller writes the job just before publishing it and every worker then reads it, so it is
     // one cache line: the chunk mapping by value, and no states pointer for stateless loops. It
     // lives in the calling thread's job scratch, not on its stack (see JobScratch).
-    struct DISPENSO_EMPTY_BASES alignas(kCacheLineSize) Job : JobDescriptor,
-                                                              JobStates<StateContainer>,
-                                                              detail::JobBodyLock<Fn> {
+    struct DISPENSO_DETAIL_EMPTY_BASES alignas(kCacheLineSize) Job : JobDescriptor,
+                                                                     JobStates<StateContainer>,
+                                                                     detail::JobBodyLock<Fn> {
       Job(const StaticChunkMapper<IntegerT>& c, TaskSetT* t, const Fn* fn, StateContainer& st)
           : JobDescriptor{&runChunk}, JobStates<StateContainer>(st), chunks(c), taskSet(t), f(fn) {}
       StaticChunkMapper<IntegerT> chunks;

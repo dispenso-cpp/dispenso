@@ -166,12 +166,12 @@ namespace dispenso {
  * @endcode
  */
 template <typename T, size_t Capacity = 16, bool RoundUpToPowerOfTwo = true>
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
   requires std::move_constructible<T> && std::is_nothrow_move_constructible_v<T>
 #endif
 class MpmcRingBuffer {
   static_assert(Capacity >= 2, "MpmcRingBuffer capacity must be at least 2");
-#if !DISPENSO_HAS_CONCEPTS
+#if !DISPENSO_DETAIL_HAS_CONCEPTS
   static_assert(
       std::is_move_constructible<T>::value,
       "MpmcRingBuffer element type must be move-constructible");
@@ -284,7 +284,7 @@ class MpmcRingBuffer {
    * @note This operation is lock-free and fail-fast (no retry loop).
    * @note Prefer try_push(T&&) when the source element is no longer needed.
    */
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
   bool try_push(const T& item)
     requires std::is_nothrow_copy_constructible_v<T>
   {
@@ -318,7 +318,7 @@ class MpmcRingBuffer {
    * }
    * @endcode
    */
-#if DISPENSO_HAS_CONCEPTS
+#if DISPENSO_DETAIL_HAS_CONCEPTS
   template <typename... Args>
     requires std::is_nothrow_constructible_v<T, Args...>
   bool try_emplace(Args&&... args) {
@@ -636,7 +636,7 @@ class MpmcRingBuffer {
   // tip a slot that would have fit in one cache line over the boundary. The trailing
   // alignas(kCacheLineSize) still rounds the whole slot up to a cache-line multiple to prevent
   // false sharing between neighbors.
-  struct DISPENSO_CACHELINE_ALIGNED Slot {
+  struct DISPENSO_DETAIL_CACHELINE_ALIGNED Slot {
     alignas(T) char data[sizeof(T)];
     std::atomic<Counter> seq;
   };

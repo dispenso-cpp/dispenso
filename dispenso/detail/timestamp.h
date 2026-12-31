@@ -8,7 +8,7 @@
 // INTERNAL ONLY. Cheap monotonic timestamp wrapper for paths that want raw
 // cycle counts without going through std::chrono. Serializing variant only —
 // reorder-safe on x86 (lfence;rdtsc) and uses cntvct_el0 on aarch64.
-// DISPENSO_HAS_TIMESTAMP is defined when a timestamp is available on the
+// DISPENSO_DETAIL_HAS_TIMESTAMP is defined when a timestamp is available on the
 // target platform.
 
 #pragma once
@@ -30,10 +30,10 @@ namespace detail {
 // Timestamp ticks per nanosecond, from the calibration getTime() runs during static
 // initialization (dispenso/timing.cpp). 0 when there is no usable timestamp: no counter on this
 // target, a counter whose rate is not invariant, or a calibration that failed.
-DISPENSO_DLL_ACCESS double timestampTicksPerNs();
+DISPENSO_DETAIL_DLL_ACCESS double timestampTicksPerNs();
 
 #if defined(__x86_64__) || defined(_M_AMD64)
-#define DISPENSO_HAS_TIMESTAMP
+#define DISPENSO_DETAIL_HAS_TIMESTAMP
 
 // Serializing: ~25-30 cycles; waits for prior instructions to retire before
 // sampling. Use for calibration or interval measurement where bias from
@@ -100,7 +100,7 @@ inline bool hasInvariantTimestamp() {
 }
 
 #elif (defined(__GNUC__) || defined(__clang__)) && defined(__aarch64__)
-#define DISPENSO_HAS_TIMESTAMP
+#define DISPENSO_DETAIL_HAS_TIMESTAMP
 
 // aarch64 virtual counter (cntvct_el0). No separate serializing variant.
 inline uint64_t timestamp() {
@@ -139,22 +139,22 @@ class FastClock {
 
   // Unordered read (see timestampRelaxed): for spin windows, budgets and moving averages.
   static uint64_t now() {
-#if defined(DISPENSO_HAS_TIMESTAMP)
+#if defined(DISPENSO_DETAIL_HAS_TIMESTAMP)
     if (counter()) {
       return timestampRelaxed();
     }
-#endif // DISPENSO_HAS_TIMESTAMP
+#endif // DISPENSO_DETAIL_HAS_TIMESTAMP
     return steadyNs();
   }
 
   // Serializing read (see timestamp): for timing a stretch of work, where reordering would bias
   // the measurement.
   static uint64_t nowSerialized() {
-#if defined(DISPENSO_HAS_TIMESTAMP)
+#if defined(DISPENSO_DETAIL_HAS_TIMESTAMP)
     if (counter()) {
       return timestamp();
     }
-#endif // DISPENSO_HAS_TIMESTAMP
+#endif // DISPENSO_DETAIL_HAS_TIMESTAMP
     return steadyNs();
   }
 
@@ -168,11 +168,11 @@ class FastClock {
 
  private:
   static double measuredRate() {
-#if defined(DISPENSO_HAS_TIMESTAMP)
+#if defined(DISPENSO_DETAIL_HAS_TIMESTAMP)
     return timestampTicksPerNs();
 #else
     return 0.0;
-#endif // DISPENSO_HAS_TIMESTAMP
+#endif // DISPENSO_DETAIL_HAS_TIMESTAMP
   }
   static bool counter() {
     static const bool c = measuredRate() > 0.0;

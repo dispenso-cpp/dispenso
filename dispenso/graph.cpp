@@ -209,8 +209,8 @@ SubgraphT<N>& GraphT<N>::addSubgraph() {
   return subgraphs_.back();
 }
 
-template class DISPENSO_DLL_ACCESS SubgraphT<Node>;
-template class DISPENSO_DLL_ACCESS SubgraphT<BiPropNode>;
-template class DISPENSO_DLL_ACCESS GraphT<Node>;
-template class DISPENSO_DLL_ACCESS GraphT<BiPropNode>;
+template class DISPENSO_DETAIL_DLL_ACCESS SubgraphT<Node>;
+template class DISPENSO_DETAIL_DLL_ACCESS SubgraphT<BiPropNode>;
+template class DISPENSO_DETAIL_DLL_ACCESS GraphT<Node>;
+template class DISPENSO_DETAIL_DLL_ACCESS GraphT<BiPropNode>;
 } // namespace dispenso

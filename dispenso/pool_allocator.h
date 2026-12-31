@@ -38,7 +38,7 @@ class PoolAllocatorT {
    * @param allocFunc The underlying allocation function for allocating slabs
    * @param deallocFunc The underlying deallocation function.  Currently only called on destruction.
    **/
-  DISPENSO_DLL_ACCESS PoolAllocatorT(
+  DISPENSO_DETAIL_DLL_ACCESS PoolAllocatorT(
       size_t chunkSize,
       size_t allocSize,
       std::function<void*(size_t)> allocFunc,
@@ -49,21 +49,21 @@ class PoolAllocatorT {
    *
    * @return The pointer to a buffer of chunkSize bytes
    **/
-  DISPENSO_DLL_ACCESS char* alloc();
+  DISPENSO_DETAIL_DLL_ACCESS char* alloc();
 
   /**
    * Deallocate a previously allocated chunk
    *
    * @param ptr The chunk to return to the available pool
    **/
-  DISPENSO_DLL_ACCESS void dealloc(char* ptr);
+  DISPENSO_DETAIL_DLL_ACCESS void dealloc(char* ptr);
 
   /**
    * Effectively dealloc all previously allocated chunks.  Useful for arenas.
    * This function is not thread safe, and no previously allocated chunks may be dealloc'd after
    * clear.
    **/
-  DISPENSO_DLL_ACCESS void clear();
+  DISPENSO_DETAIL_DLL_ACCESS void clear();
 
   /**
    * Get the total capicity allocated in chunks (how many alloc() could be called without triggering
@@ -75,7 +75,7 @@ class PoolAllocatorT {
   /**
    * Destruct a PoolAllocator
    **/
-  DISPENSO_DLL_ACCESS ~PoolAllocatorT();
+  DISPENSO_DETAIL_DLL_ACCESS ~PoolAllocatorT();
 
  private:
   const size_t chunkSize_;

@@ -114,7 +114,7 @@ struct RegionTaskOf : RegionTask {
 // A participant's record: its deque, which other participants steal from. Records live in their
 // job's block (see RegionJob::create); a record's deque is empty whenever no region is running in
 // the block, so a reused block needs no reset.
-struct DISPENSO_INTERFERENCE_ALIGNED RegionRecord {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED RegionRecord {
   static constexpr size_t kDequeCapacity = 64;
   ChaseLevDeque<RegionTask*, kDequeCapacity> deque;
   // Owner-only: whether the record's thread is inside the region now (a rejoin token it picks up
@@ -134,7 +134,7 @@ struct DISPENSO_INTERFERENCE_ALIGNED RegionRecord {
 
 // The part of a region's block that outlives each region in it: a count of the regions it has
 // held, which tells a record whether its owner-only notes are about this region.
-struct DISPENSO_INTERFERENCE_ALIGNED RegionBlockState {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED RegionBlockState {
   std::atomic<uint64_t> gen{0};
 };
 
@@ -179,11 +179,11 @@ struct RegionContext {
   std::exception_ptr* serialError = nullptr;
 };
 // The calling thread's context, which the library owns (one per thread across all modules).
-DISPENSO_DLL_ACCESS RegionContext& regionContextImpl();
+DISPENSO_DETAIL_DLL_ACCESS RegionContext& regionContextImpl();
 // Through this module's slot (see ModuleSlot): read around every region task.
-DISPENSO_INLINE RegionContext& regionContext() {
+DISPENSO_DETAIL_INLINE RegionContext& regionContext() {
   RegionContext* c = ModuleSlot<RegionContext>::get();
-  if (DISPENSO_EXPECT(c == nullptr, false)) {
+  if (DISPENSO_DETAIL_EXPECT(c == nullptr, false)) {
     c = &regionContextImpl();
     ModuleSlot<RegionContext>::get() = c;
   }
@@ -304,7 +304,7 @@ struct RegionJob : JobDescriptor {
   std::exception_ptr exception;
   // Parked participants (asleep on waiter). Read by every push; written only when someone parks or
   // wakes, so the read stays a cache hit while nobody parks.
-  struct DISPENSO_INTERFERENCE_ALIGNED IdleCounts {
+  struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED IdleCounts {
     std::atomic<int32_t> parked{0};
   } idle;
   alignas(kDestructiveInterferenceSize) EpochWaiter waiter;

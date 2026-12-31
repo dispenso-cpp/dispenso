@@ -18,12 +18,12 @@ message("SOURCES:  ${SOURCES}")
 if(DISPENSO_SHARED_LIB)
   add_library(dispenso SHARED ${SOURCES} ${HEADERS})
   # DISPENSO_SHARED_LIB is PUBLIC: consumers need it too, so that on Windows
-  # DISPENSO_DLL_ACCESS expands to dllimport for them (dllexport only while
-  # building dispenso itself, via the PRIVATE DISPENSO_LIB_EXPORT). It is also
+  # DISPENSO_DETAIL_DLL_ACCESS expands to dllimport for them (dllexport only while
+  # building dispenso itself, via the PRIVATE DISPENSO_DETAIL_LIB_EXPORT). It is also
   # recorded on the exported target, so find_package(Dispenso) users get it.
   target_compile_definitions(dispenso
     PUBLIC DISPENSO_SHARED_LIB
-    PRIVATE DISPENSO_LIB_EXPORT
+    PRIVATE DISPENSO_DETAIL_LIB_EXPORT
   )
 
   target_compile_options(dispenso PRIVATE
@@ -48,6 +48,13 @@ if(NOT DISPENSO_ISOLATION_CACHE_BYTES STREQUAL "")
   target_compile_definitions(dispenso PRIVATE
     DISPENSO_ISOLATION_CACHE_BYTES=${DISPENSO_ISOLATION_CACHE_BYTES})
 endif()
+
+# Only the library's buffer cache and small buffer allocator read these.
+foreach(budget DISPENSO_BUFFER_CACHE_BYTES DISPENSO_SMALL_BUFFER_SLAB_BYTES DISPENSO_SMALL_BUFFER_THREAD_CACHE_BYTES)
+  if(NOT ${budget} STREQUAL "")
+    target_compile_definitions(dispenso PRIVATE ${budget}=${${budget}})
+  endif()
+endforeach()
 
 if(NOT DISPENSO_ASYMMETRIC_FENCE)
   # Only the library's own sources test it (asymmetric_fence.cpp); headers ask the library.

@@ -133,9 +133,9 @@ class ResourcePool {
    **/
   Resource<T> acquire() {
     T* t;
-    DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+    DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
     pool_.wait_dequeue(t);
-    DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+    DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
     return Resource<T>(t, this);
   }
 
@@ -157,9 +157,9 @@ class ResourcePool {
     }
     for (size_t i = 0; i < size_; ++i) {
       T* t;
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
       pool_.wait_dequeue(t);
-      DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+      DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
       t->~T();
     }
     detail::alignedFree(backingResources_);
@@ -171,9 +171,9 @@ class ResourcePool {
   static constexpr size_t kStride = (sizeof(T) + kAlignment - 1) / kAlignment * kAlignment;
 
   void recycle(T* t) {
-    DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
+    DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
     pool_.enqueue(t);
-    DISPENSO_TSAN_ANNOTATE_IGNORE_WRITES_END();
+    DISPENSO_DETAIL_TSAN_ANNOTATE_IGNORE_WRITES_END();
   }
 
   moodycamel::BlockingConcurrentQueue<T*> pool_;

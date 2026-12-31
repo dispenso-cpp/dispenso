@@ -81,11 +81,11 @@
 // Disabled on ARM where cache-line writes on every growth operation cause store buffer
 // pressure that exceeds the read-path benefit (acquire loads are effectively free for
 // sequential access patterns on ARM).
-#if !defined(DISPENSO_HAS_CACHED_PTRS)
+#if !defined(DISPENSO_DETAIL_HAS_CACHED_PTRS)
 #if !defined(__aarch64__) && !defined(_M_ARM64)
-#define DISPENSO_HAS_CACHED_PTRS 1
+#define DISPENSO_DETAIL_HAS_CACHED_PTRS 1
 #else
-#define DISPENSO_HAS_CACHED_PTRS 0
+#define DISPENSO_DETAIL_HAS_CACHED_PTRS 0
 #endif
 #endif
 
@@ -455,7 +455,7 @@ class ConcurrentVector {
    **/
   void clear() {
 #if defined(__cpp_exceptions)
-    if (DISPENSO_EXPECT(gaps_.load(std::memory_order_relaxed) != nullptr, false)) {
+    if (DISPENSO_DETAIL_EXPECT(gaps_.load(std::memory_order_relaxed) != nullptr, false)) {
       clearWithGaps();
       return;
     }
@@ -790,7 +790,7 @@ class ConcurrentVector {
    * still the users responsibility to avoid racing on the element itself.
    **/
   const T& operator[](size_type index) const {
-#if DISPENSO_HAS_CACHED_PTRS
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
     return *reinterpret_cast<T*>(biasedPtrs_[bucketOf(index)] + index * sizeof(T));
 #else
     auto binfo = bucketAndSubIndexForIndex(index);
@@ -808,7 +808,7 @@ class ConcurrentVector {
    * still the users responsibility to avoid racing on the element itself.
    **/
   T& operator[](size_type index) {
-#if DISPENSO_HAS_CACHED_PTRS
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
     return *reinterpret_cast<T*>(biasedPtrs_[bucketOf(index)] + index * sizeof(T));
 #else
     auto binfo = bucketAndSubIndexForIndex(index);
@@ -1123,7 +1123,7 @@ class ConcurrentVector {
         std::random_access_iterator_tag{});
   }
 
-  DISPENSO_INLINE cv::BucketInfo bucketAndSubIndexForIndex(size_t index) const {
+  DISPENSO_DETAIL_INLINE cv::BucketInfo bucketAndSubIndexForIndex(size_t index) const {
 #if defined(_MSC_VER) || defined(__aarch64__) || defined(_M_ARM64)
     // Branching fast path — benefits MSVC and ARM where branch prediction handles
     // sequential access patterns well, avoiding log2/division for the common case.
@@ -1145,15 +1145,15 @@ class ConcurrentVector {
   // The bucket holding index, without branches or selects: every index below firstBucketLen_ maps
   // to log2(firstBucketLen_ - 1) + 1 - firstBucketShift_ = 0 (firstBucketLen_ is a power of two of
   // at least 2), and index in [firstBucketLen_ << (b - 1), firstBucketLen_ << b) maps to b.
-  DISPENSO_INLINE size_t bucketOf(size_t index) const {
+  DISPENSO_DETAIL_INLINE size_t bucketOf(size_t index) const {
     return detail::log2(index | (firstBucketLen_ - 1)) + 1 - firstBucketShift_;
   }
   // The index of bucket's first element.
-  DISPENSO_INLINE size_t bucketStart(size_t bucket) const {
+  DISPENSO_DETAIL_INLINE size_t bucketStart(size_t bucket) const {
     return bucket == 0 ? 0 : firstBucketLen_ << (bucket - 1);
   }
 
-  DISPENSO_INLINE cv::BucketInfo bucketAndSubIndex(size_t index) const {
+  DISPENSO_DETAIL_INLINE cv::BucketInfo bucketAndSubIndex(size_t index) const {
     size_t l2idx = detail::log2(index | 1);
     size_t bucket = (l2idx + 1) - firstBucketShift_;
     size_t bucketCapacity = size_t{1} << l2idx;
@@ -1339,7 +1339,7 @@ class ConcurrentVector {
   static constexpr size_t kMaxBuffers =
       detail::log2const(SizeTraits::kMaxVectorSize / (SizeTraits::kDefaultCapacity / 2)) + 1;
 
-#if DISPENSO_HAS_CACHED_PTRS
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
   // Non-atomic cache of buffer pointers for read-hot paths. Buffer pointers are write-once
   // (never change after allocation) and are stored here BEFORE the release store to buffers_[],
   // so any thread that acquires from buffers_[] is guaranteed to see the cached value.
@@ -1362,8 +1362,8 @@ class ConcurrentVector {
 
   alignas(kCacheLineSize) std::atomic<size_t> size_{0};
 
-  DISPENSO_INLINE T* cachedBuffer(size_t bucket) const {
-#if DISPENSO_HAS_CACHED_PTRS
+  DISPENSO_DETAIL_INLINE T* cachedBuffer(size_t bucket) const {
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
     return cachedPtrs_[bucket];
 #else
     // Relaxed is sufficient: callers only access indices that have been fully constructed, which
@@ -1375,17 +1375,17 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_INLINE void allocateBuffer(const cv::BucketInfo& binfo) {
-#if DISPENSO_HAS_CACHED_PTRS
+  DISPENSO_DETAIL_INLINE void allocateBuffer(const cv::BucketInfo& binfo) {
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
     buffers_.allocAsNecessaryWith(binfo, [this](size_t b, T* p) { setCachedPtr(b, p); });
 #else
     buffers_.allocAsNecessary(binfo);
 #endif
   }
 
-  DISPENSO_INLINE void
+  DISPENSO_DETAIL_INLINE void
   allocateBufferRange(const cv::BucketInfo& binfo, ssize_t rangeLen, const cv::BucketInfo& bend) {
-#if DISPENSO_HAS_CACHED_PTRS
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
     buffers_.allocAsNecessaryWith(
         binfo, rangeLen, bend, [this](size_t b, T* p) { setCachedPtr(b, p); });
 #else
@@ -1393,8 +1393,8 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_INLINE void initCachedPtrs() {
-#if DISPENSO_HAS_CACHED_PTRS
+  DISPENSO_DETAIL_INLINE void initCachedPtrs() {
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
     for (size_t i = 0; i < kMaxBuffers; ++i) {
       cachedPtrs_[i] = nullptr;
       biasedPtrs_[i] = 0;
@@ -1402,8 +1402,8 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_INLINE void setCachedPtr(size_t bucket, T* ptr) {
-#if DISPENSO_HAS_CACHED_PTRS
+  DISPENSO_DETAIL_INLINE void setCachedPtr(size_t bucket, T* ptr) {
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
     cachedPtrs_[bucket] = ptr;
     biasedPtrs_[bucket] = reinterpret_cast<uintptr_t>(ptr) - bucketStart(bucket) * sizeof(T);
 #else
@@ -1412,8 +1412,8 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_INLINE void clearCachedPtr(size_t bucket) {
-#if DISPENSO_HAS_CACHED_PTRS
+  DISPENSO_DETAIL_INLINE void clearCachedPtr(size_t bucket) {
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
     cachedPtrs_[bucket] = nullptr;
     biasedPtrs_[bucket] = 0;
 #else
@@ -1421,8 +1421,8 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_INLINE void moveCachedPtrsFrom(ConcurrentVector& other) {
-#if DISPENSO_HAS_CACHED_PTRS
+  DISPENSO_DETAIL_INLINE void moveCachedPtrsFrom(ConcurrentVector& other) {
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
     for (size_t i = 0; i < kMaxBuffers; ++i) {
       cachedPtrs_[i] = other.cachedPtrs_[i];
       other.cachedPtrs_[i] = nullptr;
@@ -1434,8 +1434,8 @@ class ConcurrentVector {
 #endif
   }
 
-  DISPENSO_INLINE void swapCachedPtrs(ConcurrentVector& other) {
-#if DISPENSO_HAS_CACHED_PTRS
+  DISPENSO_DETAIL_INLINE void swapCachedPtrs(ConcurrentVector& other) {
+#if DISPENSO_DETAIL_HAS_CACHED_PTRS
     for (size_t i = 0; i < kMaxBuffers; ++i) {
       T* cur = cachedPtrs_[i];
       cachedPtrs_[i] = other.cachedPtrs_[i];

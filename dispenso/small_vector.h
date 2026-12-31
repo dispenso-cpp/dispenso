@@ -507,10 +507,10 @@ class SmallVector {
     // x86-32, aarch64, riscv32 and riscv64, which is not what a genuine logic
     // error would look like. Simplifying the move paths to a single size_
     // assignment did not change its mind either.
-    DISPENSO_DISABLE_WARNING_PUSH
-    DISPENSO_DISABLE_WARNING_FREE_NONHEAP_OBJECT
+    DISPENSO_DETAIL_DISABLE_WARNING_PUSH
+    DISPENSO_DETAIL_DISABLE_WARNING_FREE_NONHEAP_OBJECT
     std::allocator<T>().deallocate(ptr, count);
-    DISPENSO_DISABLE_WARNING_POP
+    DISPENSO_DETAIL_DISABLE_WARNING_POP
   }
 
   // Grow to heap storage with the specified capacity.

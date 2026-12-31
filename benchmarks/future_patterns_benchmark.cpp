@@ -46,7 +46,7 @@ uint32_t busyWork(uint32_t seed, size_t iterations) {
   return h;
 }
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 
 dispenso::Task<int> dispensoCoroSyncChain(int depth) {
   if (depth <= 1) {
@@ -93,7 +93,7 @@ dispenso::Task<uint32_t> dispensoCoroAwaitFuture(dispenso::Future<uint32_t> fut)
   co_return co_await fut;
 }
 
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 
 #if defined(BENCHMARK_WITH_LIBCORO)
 
@@ -149,7 +149,7 @@ std::unique_ptr<coro::thread_pool> makeLibcoroPool() {
 // 1. Synchronous chain (coroutine frame / future continuation overhead).
 // ============================================================================
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 void BM_syncChain_dispensoCoro(benchmark::State& state) {
   const int depth = static_cast<int>(state.range(0));
   for (auto _ : state) {
@@ -157,7 +157,7 @@ void BM_syncChain_dispensoCoro(benchmark::State& state) {
     benchmark::DoNotOptimize(v);
   }
 }
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 
 void BM_syncChain_dispensoFuture(benchmark::State& state) {
   const int depth = static_cast<int>(state.range(0));
@@ -185,7 +185,7 @@ void BM_syncChain_libcoro(benchmark::State& state) {
 // 2. ThreadPool single dispatch & await.
 // ============================================================================
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 void BM_poolDispatch_dispensoCoro(benchmark::State& state) {
   dispenso::ThreadPool pool(kNumPoolThreads);
   for (auto _ : state) {
@@ -193,7 +193,7 @@ void BM_poolDispatch_dispensoCoro(benchmark::State& state) {
     benchmark::DoNotOptimize(v);
   }
 }
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 
 void BM_poolDispatch_dispensoFuture(benchmark::State& state) {
   dispenso::ThreadPool pool(kNumPoolThreads);
@@ -219,7 +219,7 @@ void BM_poolDispatch_libcoro(benchmark::State& state) {
 // 3. Multi-hop ThreadPool chain.
 // ============================================================================
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 void BM_poolChain_dispensoCoro(benchmark::State& state) {
   dispenso::ThreadPool pool(kNumPoolThreads);
   const int hops = static_cast<int>(state.range(0));
@@ -228,7 +228,7 @@ void BM_poolChain_dispensoCoro(benchmark::State& state) {
     benchmark::DoNotOptimize(v);
   }
 }
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 
 void BM_poolChain_dispensoFuture(benchmark::State& state) {
   dispenso::ThreadPool pool(kNumPoolThreads);
@@ -267,7 +267,7 @@ void BM_poolChain_libcoro(benchmark::State& state) {
 // 4. Parallel fan-out / fan-in (when_all).
 // ============================================================================
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 void BM_fanOutFanIn_dispensoCoro(benchmark::State& state) {
   dispenso::ThreadPool pool(kNumPoolThreads);
   const size_t count = static_cast<size_t>(state.range(0));
@@ -276,7 +276,7 @@ void BM_fanOutFanIn_dispensoCoro(benchmark::State& state) {
     benchmark::DoNotOptimize(v);
   }
 }
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 
 void BM_fanOutFanIn_dispensoFuture(benchmark::State& state) {
   dispenso::ThreadPool pool(kNumPoolThreads);
@@ -312,7 +312,7 @@ void BM_fanOutFanIn_libcoro(benchmark::State& state) {
 // 5. Awaiting a dispenso::Future from a coroutine vs Future::get().
 // ============================================================================
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 void BM_racingFuture_dispensoCoroAwait(benchmark::State& state) {
   dispenso::ThreadPool pool(kNumPoolThreads);
   for (auto _ : state) {
@@ -322,7 +322,7 @@ void BM_racingFuture_dispensoCoroAwait(benchmark::State& state) {
     benchmark::DoNotOptimize(v);
   }
 }
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 
 void BM_racingFuture_dispensoFutureGet(benchmark::State& state) {
   dispenso::ThreadPool pool(kNumPoolThreads);
@@ -350,7 +350,7 @@ dispenso::Future<uint32_t> gatedFuture(dispenso::ThreadPool& pool, std::atomic<b
       dispenso::kNotDeferred);
 }
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 struct GatedAwaiter {
   decltype(dispenso::operator co_await(std::declval<dispenso::Future<uint32_t>&>())) inner;
   std::atomic<bool>& gate;
@@ -399,28 +399,28 @@ void BM_pendingFuture_dispensoFutureGet(benchmark::State& state) {
 
 } // namespace
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 BENCHMARK(BM_syncChain_dispensoCoro)->Arg(1)->Arg(8)->Arg(32)->UseRealTime();
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 BENCHMARK(BM_syncChain_dispensoFuture)->Arg(1)->Arg(8)->Arg(32)->UseRealTime();
 #if defined(BENCHMARK_WITH_LIBCORO)
 BENCHMARK(BM_syncChain_libcoro)->Arg(1)->Arg(8)->Arg(32)->UseRealTime();
 #endif // BENCHMARK_WITH_LIBCORO
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 BENCHMARK(BM_poolDispatch_dispensoCoro)->UseRealTime();
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 BENCHMARK(BM_poolDispatch_dispensoFuture)->UseRealTime();
 #if defined(BENCHMARK_WITH_LIBCORO)
 BENCHMARK(BM_poolDispatch_libcoro)->UseRealTime();
 #endif // BENCHMARK_WITH_LIBCORO
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 BENCHMARK(BM_poolChain_dispensoCoro)
     ->ArgNames({"hops", "force_queue"})
     ->ArgsProduct({{4, 16}, {0, 1}})
     ->UseRealTime();
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 BENCHMARK(BM_poolChain_dispensoFuture)
     ->ArgNames({"hops", "force_queue"})
     ->ArgsProduct({{4, 16}, {0, 1}})
@@ -429,18 +429,18 @@ BENCHMARK(BM_poolChain_dispensoFuture)
 BENCHMARK(BM_poolChain_libcoro)->Arg(4)->Arg(16)->UseRealTime();
 #endif // BENCHMARK_WITH_LIBCORO
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 BENCHMARK(BM_fanOutFanIn_dispensoCoro)->Arg(8)->Arg(32)->UseRealTime();
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 BENCHMARK(BM_fanOutFanIn_dispensoFuture)->Arg(8)->Arg(32)->UseRealTime();
 #if defined(BENCHMARK_WITH_LIBCORO)
 BENCHMARK(BM_fanOutFanIn_libcoro)->Arg(8)->Arg(32)->UseRealTime();
 #endif // BENCHMARK_WITH_LIBCORO
 
-#if defined(DISPENSO_HAS_COROUTINES)
+#if defined(DISPENSO_DETAIL_HAS_COROUTINES)
 BENCHMARK(BM_pendingFuture_dispensoCoroAwait)->UseRealTime();
 BENCHMARK(BM_racingFuture_dispensoCoroAwait)->UseRealTime();
-#endif // DISPENSO_HAS_COROUTINES
+#endif // DISPENSO_DETAIL_HAS_COROUTINES
 BENCHMARK(BM_pendingFuture_dispensoFutureGet)->UseRealTime();
 BENCHMARK(BM_racingFuture_dispensoFutureGet)->UseRealTime();
 

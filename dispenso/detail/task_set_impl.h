@@ -60,12 +60,12 @@ struct ThreadTaskStack {
   }
 };
 // The calling thread's stack, which the library owns.
-DISPENSO_DLL_ACCESS ThreadTaskStack& threadTaskStackImpl();
+DISPENSO_DETAIL_DLL_ACCESS ThreadTaskStack& threadTaskStackImpl();
 
 // Through this module's slot (see ModuleSlot): it is read around every task.
-DISPENSO_INLINE ThreadTaskStack& threadTaskStack() {
+DISPENSO_DETAIL_INLINE ThreadTaskStack& threadTaskStack() {
   ThreadTaskStack* s = ModuleSlot<ThreadTaskStack>::get();
-  if (DISPENSO_EXPECT(s == nullptr, false)) {
+  if (DISPENSO_DETAIL_EXPECT(s == nullptr, false)) {
     s = &threadTaskStackImpl();
     ModuleSlot<ThreadTaskStack>::get() = s;
   }
@@ -123,7 +123,7 @@ struct TaskSetOwnerState {
   alignas(moodycamel::ProducerToken) unsigned char tokenStorage[sizeof(moodycamel::ProducerToken)];
 };
 
-struct DISPENSO_INTERFERENCE_ALIGNED TaskSetCounters {
+struct DISPENSO_DETAIL_INTERFERENCE_ALIGNED TaskSetCounters {
   std::atomic<TaskCount> pushed{0};
   mutable std::atomic<TaskCount> doneSeen{0};
   // A TaskSet's tasks finished on its owner's thread, counted by the owner
@@ -176,8 +176,8 @@ inline ssize_t countDifference(TaskCount pushed, TaskCount done) {
 // (the pool, the cancel flag) into every writer's cache. (A TaskSet has one producer at a time and
 // keeps its counters in the object, after the base's line, as does a ConcurrentTaskSet under
 // DISPENSO_NO_REGION_ISOLATION.)
-DISPENSO_DLL_ACCESS TaskSetCounters* acquireTaskSetCounters();
-DISPENSO_DLL_ACCESS void releaseTaskSetCounters(TaskSetCounters* counters);
+DISPENSO_DETAIL_DLL_ACCESS TaskSetCounters* acquireTaskSetCounters();
+DISPENSO_DETAIL_DLL_ACCESS void releaseTaskSetCounters(TaskSetCounters* counters);
 } // namespace detail
 
 namespace detail {
@@ -459,7 +459,7 @@ class TaskSetBase {
   // Run gen(i)() inline with exception handling. Shared by scheduleBulkImpl's
   // overloaded and at-capacity paths.
   template <typename Generator>
-  DISPENSO_INLINE void invokeInline(Generator&& gen, size_t i) {
+  DISPENSO_DETAIL_INLINE void invokeInline(Generator&& gen, size_t i) {
     detail::InlineDepthGuard depthGuard;
 #if defined(__cpp_exceptions)
     try {
@@ -475,7 +475,7 @@ class TaskSetBase {
   // Check pool-level overload: recursive load factor (tight, numThreads*1.5)
   // for pool-recursive callers, global poolLoadFactor_ (loose, numThreads*32)
   // for external callers. Separated from scheduleBulkImpl for CCN reduction.
-  DISPENSO_INLINE bool
+  DISPENSO_DETAIL_INLINE bool
   shouldInlineBulk(ssize_t curWork, ssize_t numPool, float poolRecursiveLoadFactor) const {
     return (detail::PerPoolPerThreadInfo::isPoolRecursive(&pool_) &&
             curWork >
@@ -487,7 +487,7 @@ class TaskSetBase {
   // run most tasks inline once the pool is loaded, and inlining the queueing (and its unwinding for
   // a throw) into them costs that inline path registers and stack spills.
   template <bool kSingleProducer, typename Generator>
-  DISPENSO_NOINLINE void
+  DISPENSO_DETAIL_NOINLINE void
   enqueueBulkChunk(size_t base, size_t n, Generator& gen, moodycamel::ProducerToken* token) {
     // Typed: chunks here are small and their tasks often tiny, so an indirect call per task
     // shows (the ring and placed paths below take the erased maker).
@@ -502,7 +502,7 @@ class TaskSetBase {
 
   // As enqueueBulkChunk, through the pool's placed path.
   template <bool kSingleProducer, typename Generator>
-  DISPENSO_NOINLINE void placeBulkChunk(size_t base, size_t n, Generator& gen) {
+  DISPENSO_DETAIL_NOINLINE void placeBulkChunk(size_t base, size_t n, Generator& gen) {
     const TaskGenCtx<Generator> ctx{this, &gen, base};
     placeBulkErased<kSingleProducer>(n, ErasedTaskGen{&makeErasedTask<Generator>, &ctx});
   }
@@ -537,7 +537,7 @@ class TaskSetBase {
         n, [&](size_t& published) { pool_.template scheduleBulkImpl<true>(n, gen, &published); });
   }
   template <bool kSingleProducer>
-  DISPENSO_NOINLINE void
+  DISPENSO_DETAIL_NOINLINE void
   ringBulkErased(size_t n, ErasedTaskGen gen, moodycamel::ProducerToken* token) {
     publishCounted<kSingleProducer>(
         n, [&](size_t& published) { pool_.scheduleBulkToRings(n, gen, token, &published); });
@@ -686,10 +686,10 @@ class TaskSetBase {
   // Under clang on Windows, std::current_exception() called across that
   // boundary returns null for an exception thrown in the other module, which
   // silently loses the exception. Capturing at the catch site keeps it.
-  DISPENSO_DLL_ACCESS void trySetCurrentException(std::exception_ptr e);
+  DISPENSO_DETAIL_DLL_ACCESS void trySetCurrentException(std::exception_ptr e);
   bool testAndResetException();
 
-  void registerChild(TaskSetBase* child) DISPENSO_NO_THREAD_SAFETY_ANALYSIS {
+  void registerChild(TaskSetBase* child) DISPENSO_DETAIL_NO_THREAD_SAFETY_ANALYSIS {
     std::lock_guard<detail::ByteLock> lk(lock_);
 
     child->prev_ = tail_;
@@ -702,7 +702,7 @@ class TaskSetBase {
     }
   }
 
-  void unregisterChild(TaskSetBase* child) DISPENSO_NO_THREAD_SAFETY_ANALYSIS {
+  void unregisterChild(TaskSetBase* child) DISPENSO_DETAIL_NO_THREAD_SAFETY_ANALYSIS {
     std::lock_guard<detail::ByteLock> lk(lock_);
 
     if (child->prev_) {
@@ -721,7 +721,7 @@ class TaskSetBase {
     }
   }
 
-  void cancelChildren() DISPENSO_NO_THREAD_SAFETY_ANALYSIS {
+  void cancelChildren() DISPENSO_DETAIL_NO_THREAD_SAFETY_ANALYSIS {
     std::lock_guard<detail::ByteLock> lk(lock_);
 
     auto* node = head_;

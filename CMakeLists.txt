@@ -131,6 +131,13 @@ option(DISPENSO_NO_REGION_ISOLATION "Keep scheduler state in ordinary memory ins
 # Bytes of free isolation blocks the library keeps per run length (empty: the default, 1 MiB; 0:
 # no cache).
 set(DISPENSO_ISOLATION_CACHE_BYTES "" CACHE STRING "Bytes of free isolation blocks cached per run length")
+# The small buffer allocator's budgets, times log2 of the block size (empty: the defaults, 4096 and
+# 2048; a slab budget of 0 allocates each small buffer on its own). See docs/building.md.
+# Bytes per NUMA node of ConcurrentVector's large-bucket cache (empty: a share of available memory;
+# 0: no cache).
+set(DISPENSO_BUFFER_CACHE_BYTES "" CACHE STRING "Bytes per NUMA node of ConcurrentVector's bucket cache")
+set(DISPENSO_SMALL_BUFFER_SLAB_BYTES "" CACHE STRING "Small buffer slab bytes, times log2 of the block size")
+set(DISPENSO_SMALL_BUFFER_THREAD_CACHE_BYTES "" CACHE STRING "Small buffer bytes cached per thread, times log2 of the block size")
 # Intel's JCC erratum microcode (Skylake through Comet Lake and Cascade Lake) stops a jump that
 # crosses or ends on a 32-byte boundary from running out of the decoded-uop cache, so where the
 # linker happens to place a tight loop decides whether it runs from that cache or the legacy
