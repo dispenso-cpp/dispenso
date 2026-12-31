@@ -60,6 +60,7 @@ var hierarchy =
     ] ],
     [ "dispenso::ThreadGroup", "structdispenso_1_1_thread_group.html", null ],
     [ "dispenso::ThreadPool", "classdispenso_1_1_thread_pool.html", null ],
+    [ "dispenso::ThreadPoolOptions", "structdispenso_1_1_thread_pool_options.html", null ],
     [ "dispenso::TimedTask", "classdispenso_1_1_timed_task.html", null ],
     [ "dispenso::TimedTaskScheduler", "classdispenso_1_1_timed_task_scheduler.html", null ]
 ];

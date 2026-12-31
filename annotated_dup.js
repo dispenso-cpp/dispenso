@@ -46,6 +46,7 @@ var annotated_dup =
       [ "TaskSet", "classdispenso_1_1_task_set.html", "classdispenso_1_1_task_set" ],
       [ "ThreadGroup", "structdispenso_1_1_thread_group.html", "structdispenso_1_1_thread_group" ],
       [ "ThreadPool", "classdispenso_1_1_thread_pool.html", "classdispenso_1_1_thread_pool" ],
+      [ "ThreadPoolOptions", "structdispenso_1_1_thread_pool_options.html", "structdispenso_1_1_thread_pool_options" ],
       [ "TimedTask", "classdispenso_1_1_timed_task.html", "classdispenso_1_1_timed_task" ],
       [ "TimedTaskScheduler", "classdispenso_1_1_timed_task_scheduler.html", "classdispenso_1_1_timed_task_scheduler" ],
       [ "UnalignedRWLock", "classdispenso_1_1_unaligned_r_w_lock.html", null ]

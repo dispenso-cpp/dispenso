@@ -115,8 +115,10 @@ $(function(){initNavTree('classdispenso_1_1_thread_pool.html',''); initResizable
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aff84991b150f3e27711d277bcbc9f6f3" id="r_aff84991b150f3e27711d277bcbc9f6f3"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff84991b150f3e27711d277bcbc9f6f3">ThreadPool</a> (size_t n, size_t poolLoadMultiplier=32)</td></tr>
-<tr class="separator:aff84991b150f3e27711d277bcbc9f6f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a21da860eb6b994800d0814c27dd8f10c" id="r_a21da860eb6b994800d0814c27dd8f10c"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21da860eb6b994800d0814c27dd8f10c">ThreadPool</a> (size_t n)</td></tr>
+<tr class="separator:a21da860eb6b994800d0814c27dd8f10c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aba0ebd6ef42b0801e9275fb8b4f8c95b" id="r_aba0ebd6ef42b0801e9275fb8b4f8c95b"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba0ebd6ef42b0801e9275fb8b4f8c95b">ThreadPool</a> (size_t n, <a class="el" href="structdispenso_1_1_thread_pool_options.html">ThreadPoolOptions</a> options)</td></tr>
+<tr class="separator:aba0ebd6ef42b0801e9275fb8b4f8c95b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6cb59551b21a29838c826696bdfda71e" id="r_a6cb59551b21a29838c826696bdfda71e"><td class="memItemLeft" align="right" valign="top">DISPENSO_DLL_ACCESS void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6cb59551b21a29838c826696bdfda71e">setIdleMode</a> (<a class="el" href="thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdf">IdleMode</a> mode)</td></tr>
 <tr class="separator:a6cb59551b21a29838c826696bdfda71e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8245cfd2950385d9c0bbb853b0c04ff5" id="r_a8245cfd2950385d9c0bbb853b0c04ff5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdf">IdleMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8245cfd2950385d9c0bbb853b0c04ff5">idleMode</a> () const</td></tr>
@@ -147,10 +149,42 @@ Friends</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The basic executor for dispenso. It provides typical thread pool functionality, plus allows work stealing by related types (e.g. <a class="el" href="classdispenso_1_1_task_set.html">TaskSet</a>, <a class="el" href="classdispenso_1_1_future.html">Future</a>, etc...), which prevents deadlock when waiting for pool-recursive tasks. </p>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00133">133</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00184">184</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="aff84991b150f3e27711d277bcbc9f6f3" name="aff84991b150f3e27711d277bcbc9f6f3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aff84991b150f3e27711d277bcbc9f6f3">&#9670;&#160;</a></span>ThreadPool()</h2>
+<a id="a21da860eb6b994800d0814c27dd8f10c" name="a21da860eb6b994800d0814c27dd8f10c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21da860eb6b994800d0814c27dd8f10c">&#9670;&#160;</a></span>ThreadPool() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">DISPENSO_DLL_ACCESS dispenso::ThreadPool::ThreadPool </td>
+          <td>(</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>n</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Construct a thread pool with default options.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">n</td><td>The number of threads to spawn at construction. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aba0ebd6ef42b0801e9275fb8b4f8c95b" name="aba0ebd6ef42b0801e9275fb8b4f8c95b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba0ebd6ef42b0801e9275fb8b4f8c95b">&#9670;&#160;</a></span>ThreadPool() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -163,15 +197,16 @@ Friends</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>poolLoadMultiplier</em></span><span class="paramdefsep"> = </span><span class="paramdefval">32</span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="structdispenso_1_1_thread_pool_options.html">ThreadPoolOptions</a></td>          <td class="paramname"><span class="paramname"><em>options</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Construct a thread pool.</p>
+<p>Construct a thread pool whose threads are set up as options says (see <a class="el" href="structdispenso_1_1_thread_pool_options.html">ThreadPoolOptions</a>). The constructor, and <a class="el" href="#a80196d2cb48d6b612f78592dde3af8d1">resize()</a>, return once every new thread has applied the options and returned from onThreadStart. <a class="el" href="#a80196d2cb48d6b612f78592dde3af8d1">resize()</a> and the destructor return once every thread they stop has returned from onThreadStop. (<a class="el" href="#a80196d2cb48d6b612f78592dde3af8d1">resize()</a> replaces all of the pool's threads.)</p>
+<p>The hooks run on the pool's threads, several at once, so they must be safe to call concurrently. They must not call into this pool (schedule work, wait for it, resize or destroy it): the pool may still be under construction, or resizing, when they run. An exception that leaves a hook terminates the program, as for any exception leaving a thread's function.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">n</td><td>The number of threads to spawn at construction. </td></tr>
-    <tr><td class="paramname">poolLoadMultiplier</td><td>A parameter that specifies how overloaded the pool should be before allowing the current thread to self-steal work. </td></tr>
+    <tr><td class="paramname">options</td><td>How each of the pool's threads is set up when it starts and before it exits. </td></tr>
   </table>
   </dd>
 </dl>
@@ -221,7 +256,7 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The pool's idle mode (<a class="el" href="thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdfa9416220534323f0dd222cfbf5864d849">IdleMode::kSleep</a> unless set). </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00156">156</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00221">221</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -250,7 +285,7 @@ Friends</h2></td></tr>
 <p>Get the number of threads backing the pool. If called concurrently to <code>resize</code>, the number returned may be stale.</p>
 <dl class="section return"><dt>Returns</dt><dd>The current number of threads backing the pool. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00182">182</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00247">247</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -285,7 +320,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00171">171</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00236">236</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -321,7 +356,7 @@ template&lt;typename F &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00945">945</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l01021">1021</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -361,7 +396,7 @@ template&lt;typename F &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00955">955</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l01031">1031</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -395,7 +430,7 @@ template&lt;typename Generator &gt; </div>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>Work is enqueued in chunks and interleaved with inline execution based on the pool's load factor, preventing both pool thread starvation and excessive queueing overhead. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l01489">1489</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l01565">1565</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -444,7 +479,7 @@ template&lt;typename Generator &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00714">714</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00790">790</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>
@@ -468,7 +503,7 @@ template&lt;typename Generator &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00715">715</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00791">791</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>

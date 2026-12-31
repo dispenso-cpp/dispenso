@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['reservetag_0',['ReserveTag',['../concurrent__vector_8h.html#ad1fd37ed3358d0c441b10e30f073d317',1,'dispenso']]],
-  ['reuseexistingstate_1',['reuseExistingState',['../structdispenso_1_1_par_for_options.html#a84a0af7b2f1c7e7d9335173f91c1b075',1,'dispenso::ParForOptions']]]
+  ['poolloadmultiplier_0',['poolLoadMultiplier',['../structdispenso_1_1_thread_pool_options.html#a82f6f05a7038da75db78e073937fef9b',1,'dispenso::ThreadPoolOptions']]]
 ];

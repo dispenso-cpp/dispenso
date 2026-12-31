@@ -116,8 +116,11 @@ $(function(){initNavTree('thread__pool_8h.html',''); initResizable(true); });
 <code>#include &lt;cstdlib&gt;</code><br />
 <code>#include &lt;deque&gt;</code><br />
 <code>#include &lt;exception&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;iterator&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;thread&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &lt;moodycamel/concurrentqueue.h&gt;</code><br />
@@ -133,12 +136,15 @@ $(function(){initNavTree('thread__pool_8h.html',''); initResizable(true); });
 <code>#include &lt;<a class="el" href="mpmc__ring__buffer_8h_source.html">dispenso/mpmc_ring_buffer.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="once__function_8h_source.html">dispenso/once_function.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="platform_8h_source.html">dispenso/platform.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="priority_8h_source.html">dispenso/priority.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="tsan__annotations_8h_source.html">dispenso/tsan_annotations.h</a>&gt;</code><br />
 </div>
 <p><a href="thread__pool_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdispenso_1_1_thread_pool_options.html">dispenso::ThreadPoolOptions</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classdispenso_1_1_thread_pool.html">dispenso::ThreadPool</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -188,7 +194,7 @@ Functions</h2></td></tr>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00085">85</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="thread__pool_8h_source.html#l00090">90</a> of file <a class="el" href="thread__pool_8h_source.html">thread_pool.h</a>.</p>
 
 </div>
 </div>

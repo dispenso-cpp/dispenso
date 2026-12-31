@@ -38,7 +38,7 @@ var searchData=
   ['count_5fdown_35',['count_down',['../classdispenso_1_1_latch.html#a32b1cd1f97ba95656204c9ba90de41fb',1,'dispenso::Latch']]],
   ['cpu_5fset_2eh_36',['cpu_set.h',['../cpu__set_8h.html',1,'']]],
   ['cpupriority_37',['CpuPriority',['../priority_8h.html#a1d013c01d6fd941926c69f30139f2baf',1,'dispenso']]],
-  ['cpupriority_38',['cpuPriority',['../priority_8h.html#a43484815a61996126df21628bf140311',1,'dispenso']]],
+  ['cpupriority_38',['cpuPriority',['../structdispenso_1_1_thread_pool_options.html#a1931baa103fb7f0aeec0c3940ace00fa',1,'dispenso::ThreadPoolOptions::cpuPriority'],['../priority_8h.html#a43484815a61996126df21628bf140311',1,'dispenso::cpuPriority()']]],
   ['cpupriorityresult_39',['CpuPriorityResult',['../structdispenso_1_1_cpu_priority_result.html',1,'dispenso']]],
   ['cpuprioritystate_40',['CpuPriorityState',['../structdispenso_1_1_cpu_priority_state.html',1,'dispenso']]],
   ['cpuqueryischeap_41',['cpuQueryIsCheap',['../classdispenso_1_1_cpu_set.html#a9b78c53de50b492a87e0144932b79b2e',1,'dispenso::CpuSet']]],

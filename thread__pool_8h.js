@@ -1,5 +1,6 @@
 var thread__pool_8h =
 [
+    [ "dispenso::ThreadPoolOptions", "structdispenso_1_1_thread_pool_options.html", "structdispenso_1_1_thread_pool_options" ],
     [ "dispenso::ThreadPool", "classdispenso_1_1_thread_pool.html", "classdispenso_1_1_thread_pool" ],
     [ "IdleMode", "thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdf", [
       [ "kSleep", "thread__pool_8h.html#a70192e46085656a13d3a3b869027fcdfa9416220534323f0dd222cfbf5864d849", null ],

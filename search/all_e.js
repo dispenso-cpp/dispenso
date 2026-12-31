@@ -13,9 +13,10 @@ var searchData=
   ['pool_5fallocator_2eh_10',['pool_allocator.h',['../pool__allocator_8h.html',1,'']]],
   ['poolallocator_11',['PoolAllocator',['../pool__allocator_8h.html#ad5408f27675c858d8df6a3d46b789b67',1,'dispenso']]],
   ['poolallocatort_12',['PoolAllocatorT',['../classdispenso_1_1_pool_allocator_t.html',1,'dispenso::PoolAllocatorT&lt; kThreadSafe &gt;'],['../classdispenso_1_1_pool_allocator_t.html#aca4e28eddba3aac2339563d8ab1624b7',1,'dispenso::PoolAllocatorT::PoolAllocatorT()']]],
-  ['pop_5fback_13',['pop_back',['../classdispenso_1_1_concurrent_vector.html#a6df17279a0127ce60af3abb56121678b',1,'dispenso::ConcurrentVector::pop_back()'],['../classdispenso_1_1_small_vector.html#a6457f104e34ac4cd494f0d3a73e370c5',1,'dispenso::SmallVector::pop_back()']]],
-  ['priority_2eh_14',['priority.h',['../priority_8h.html',1,'']]],
-  ['prioritystatus_15',['PriorityStatus',['../priority_8h.html#aec770175ea2759cd0cd460ac158bfb05',1,'dispenso']]],
-  ['proactivetrycachecpuid_16',['proactiveTryCacheCpuId',['../classdispenso_1_1_cpu_set.html#ac5e621ad7fa181c92d08fd2cb1c18e86',1,'dispenso::CpuSet']]],
-  ['push_5fback_17',['push_back',['../classdispenso_1_1_concurrent_vector.html#a0cc5821267defcaf8eaec2bb77ae19ff',1,'dispenso::ConcurrentVector::push_back(const T &amp;val)'],['../classdispenso_1_1_concurrent_vector.html#a1306ac315f6e7062a6b1ee39e2978b22',1,'dispenso::ConcurrentVector::push_back(T &amp;&amp;val)'],['../classdispenso_1_1_small_vector.html#a1cb140530fc0fce66ffa49d866d096a3',1,'dispenso::SmallVector::push_back(const T &amp;value)'],['../classdispenso_1_1_small_vector.html#a2c5ce1d5bf59607fba6b99aa735c9002',1,'dispenso::SmallVector::push_back(T &amp;&amp;value)']]]
+  ['poolloadmultiplier_13',['poolLoadMultiplier',['../structdispenso_1_1_thread_pool_options.html#a82f6f05a7038da75db78e073937fef9b',1,'dispenso::ThreadPoolOptions']]],
+  ['pop_5fback_14',['pop_back',['../classdispenso_1_1_concurrent_vector.html#a6df17279a0127ce60af3abb56121678b',1,'dispenso::ConcurrentVector::pop_back()'],['../classdispenso_1_1_small_vector.html#a6457f104e34ac4cd494f0d3a73e370c5',1,'dispenso::SmallVector::pop_back()']]],
+  ['priority_2eh_15',['priority.h',['../priority_8h.html',1,'']]],
+  ['prioritystatus_16',['PriorityStatus',['../priority_8h.html#aec770175ea2759cd0cd460ac158bfb05',1,'dispenso']]],
+  ['proactivetrycachecpuid_17',['proactiveTryCacheCpuId',['../classdispenso_1_1_cpu_set.html#ac5e621ad7fa181c92d08fd2cb1c18e86',1,'dispenso::CpuSet']]],
+  ['push_5fback_18',['push_back',['../classdispenso_1_1_concurrent_vector.html#a0cc5821267defcaf8eaec2bb77ae19ff',1,'dispenso::ConcurrentVector::push_back(const T &amp;val)'],['../classdispenso_1_1_concurrent_vector.html#a1306ac315f6e7062a6b1ee39e2978b22',1,'dispenso::ConcurrentVector::push_back(T &amp;&amp;val)'],['../classdispenso_1_1_small_vector.html#a1cb140530fc0fce66ffa49d866d096a3',1,'dispenso::SmallVector::push_back(const T &amp;value)'],['../classdispenso_1_1_small_vector.html#a2c5ce1d5bf59607fba6b99aa735c9002',1,'dispenso::SmallVector::push_back(T &amp;&amp;value)']]]
 ];

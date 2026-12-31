@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['status_0',['status',['../structdispenso_1_1_cpu_priority_result.html#ae69323ab4a053bec2b48df82f4e15470',1,'dispenso::CpuPriorityResult::status'],['../structdispenso_1_1_io_priority_result.html#a1090cebbeb36841418f5a862af743c9d',1,'dispenso::IoPriorityResult::status']]]
+  ['reservetag_0',['ReserveTag',['../concurrent__vector_8h.html#ad1fd37ed3358d0c441b10e30f073d317',1,'dispenso']]],
+  ['reuseexistingstate_1',['reuseExistingState',['../structdispenso_1_1_par_for_options.html#a84a0af7b2f1c7e7d9335173f91c1b075',1,'dispenso::ParForOptions']]]
 ];

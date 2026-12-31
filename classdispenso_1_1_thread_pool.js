@@ -1,6 +1,7 @@
 var classdispenso_1_1_thread_pool =
 [
-    [ "ThreadPool", "classdispenso_1_1_thread_pool.html#aff84991b150f3e27711d277bcbc9f6f3", null ],
+    [ "ThreadPool", "classdispenso_1_1_thread_pool.html#a21da860eb6b994800d0814c27dd8f10c", null ],
+    [ "ThreadPool", "classdispenso_1_1_thread_pool.html#aba0ebd6ef42b0801e9275fb8b4f8c95b", null ],
     [ "~ThreadPool", "classdispenso_1_1_thread_pool.html#a44c17acaa3e40881b0ab2260849a7f7f", null ],
     [ "idleMode", "classdispenso_1_1_thread_pool.html#a8245cfd2950385d9c0bbb853b0c04ff5", null ],
     [ "numThreads", "classdispenso_1_1_thread_pool.html#a790fecdf2ce448db2f02af9117c7f538", null ],
