@@ -567,41 +567,6 @@ TEST(ThreadPool, SpinIdleParallelFor) {
   }
 }
 
-// The deprecated setSignalingWake maps onto the idle modes: a zero sleep spins, anything else
-// sleeps.
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma warning(push)
-#pragma warning(disable : 4996)
-#endif
-TEST(ThreadPool, DeprecatedSetSignalingWakeMapsToIdleMode) {
-  using namespace std::chrono_literals;
-  dispenso::ThreadPool pool(2);
-  pool.setSignalingWake(false, 0us);
-  EXPECT_EQ(pool.idleMode(), dispenso::IdleMode::kSpin);
-  pool.setSignalingWake(true, 100us);
-  EXPECT_EQ(pool.idleMode(), dispenso::IdleMode::kSleep);
-  pool.setSignalingWake(true, 0us);
-  EXPECT_EQ(pool.idleMode(), dispenso::IdleMode::kSpin);
-  pool.setSignalingWake(false, 200us);
-  EXPECT_EQ(pool.idleMode(), dispenso::IdleMode::kSleep);
-  std::atomic<int> ran(0);
-  {
-    dispenso::TaskSet tasks(pool);
-    for (int i = 0; i < 100; ++i) {
-      tasks.schedule([&ran]() { ran.fetch_add(1); });
-    }
-  }
-  EXPECT_EQ(ran.load(), 100);
-}
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop)
-#endif
-
 TEST(ThreadPool, SingleThreadSpinIdle) {
   constexpr int kWorkItems = 100;
   std::vector<int> outputs(kWorkItems, 0);

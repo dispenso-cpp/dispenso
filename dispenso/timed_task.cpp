@@ -21,7 +21,6 @@
 #endif
 #endif // _WIN32
 
-#include <dispenso/detail/priority_impl.h>
 #include <dispenso/detail/quanta.h>
 #include <dispenso/detail/thread_state.h>
 #include <dispenso/platform.h>
@@ -35,26 +34,13 @@ RunningTimedTask*& runningTimedTasks() {
 } // namespace detail
 
 namespace {
-// The scheduler thread's priority: prio, but kNormal a little above the process's normal threads
-// where the OS allows it without privilege (see raiseTimerThreadPriority), and kHigh where the OS
-// refuses kRealtime. kNormal on a thread that still has the priority it was created with sets
-// nothing first: the thread already runs as the process's threads do, and setting it outright
-// would override how the process was started (Linux: a process run under `nice -n 10` could not
-// return the thread to nice 0 without privilege, so the default scheduler failed and said so, or
-// with privilege made it less nice than the rest of the process).
-bool applySchedulerPriority(ThreadPriority prio, bool inherited) {
-  if (!(prio == ThreadPriority::kNormal && inherited) && !detail::setThreadPriority(prio) &&
-      (prio != ThreadPriority::kRealtime || !detail::setThreadPriority(ThreadPriority::kHigh))) {
-    return false;
-  }
-  if (prio == ThreadPriority::kNormal) {
-    detail::raiseTimerThreadPriority();
-  }
-  return true;
-}
-
-// The default constructor's priority: normal (set only once the thread has had another), raised a
-// little where the OS allows it without privilege.
+// The default constructor's priority: normal, raised a little where the OS allows it without
+// privilege (see raiseTimerThreadPriority). Normal is set only once the thread has had another
+// level: a thread that still has the priority it was created with already runs as the process's
+// threads do, and setting it outright would override how the process was started (Linux: a
+// process run under `nice -n 10` could not return the thread to nice 0 without privilege, so the
+// default scheduler would fail and say so, or with privilege make it less nice than the rest of
+// the process).
 bool applyDefaultSchedulerPriority(bool inherited) {
   if (!inherited && !setCpuPriority(CpuPriority::kNormal)) {
     return false;
@@ -69,27 +55,14 @@ TimedTaskScheduler::TimedTaskScheduler() {
 }
 
 TimedTaskScheduler::TimedTaskScheduler(CpuPriority priority)
-    : priority_{Priority::kLevel, priority, ThreadPriority::kNormal} {
-  start();
-}
-
-TimedTaskScheduler::TimedTaskScheduler(ThreadPriority priority)
-    : priority_{Priority::kLegacy, CpuPriority::kNormal, priority} {
+    : priority_{Priority::kLevel, priority} {
   start();
 }
 
 void TimedTaskScheduler::setPriority(CpuPriority priority) {
   {
     std::lock_guard<std::mutex> lk(queueMutex_);
-    priority_ = Priority{Priority::kLevel, priority, ThreadPriority::kNormal};
-  }
-  wake();
-}
-
-void TimedTaskScheduler::setPriority(ThreadPriority priority) {
-  {
-    std::lock_guard<std::mutex> lk(queueMutex_);
-    priority_ = Priority{Priority::kLegacy, CpuPriority::kNormal, priority};
+    priority_ = Priority{Priority::kLevel, priority};
   }
   wake();
 }
@@ -206,7 +179,7 @@ void TimedTaskScheduler::timeQueueRunLoop() {
   // The priority last asked of the OS, applied once per change: a priority the OS refuses is not
   // retried on every pass.
   bool priorityApplied = false;
-  Priority appliedPriority{Priority::kDefault, CpuPriority::kNormal, ThreadPriority::kNormal};
+  Priority appliedPriority{Priority::kDefault, CpuPriority::kNormal};
   // Whether the thread still has the priority it was created with (nothing but kNormal applied).
   bool inherited = true;
 
@@ -216,26 +189,13 @@ void TimedTaskScheduler::timeQueueRunLoop() {
       if (!priorityApplied || priority_ != appliedPriority) {
         priorityApplied = true;
         appliedPriority = priority_;
-        bool applied;
-        switch (appliedPriority.kind) {
-          case Priority::kDefault:
-            applied = applyDefaultSchedulerPriority(inherited);
-            break;
-          case Priority::kLevel:
-            applied = static_cast<bool>(setCpuPriority(appliedPriority.level));
-            break;
-          case Priority::kLegacy:
-          default:
-            applied = applySchedulerPriority(appliedPriority.legacyLevel, inherited);
-            break;
-        }
+        const bool applied = appliedPriority.kind == Priority::kDefault
+            ? applyDefaultSchedulerPriority(inherited)
+            : static_cast<bool>(setCpuPriority(appliedPriority.level));
         if (!applied) {
           std::cerr << "Couldn't set thread priority" << std::endl;
         }
-        inherited = inherited &&
-            (appliedPriority.kind == Priority::kDefault ||
-             (appliedPriority.kind == Priority::kLegacy &&
-              appliedPriority.legacyLevel == ThreadPriority::kNormal));
+        inherited = inherited && appliedPriority.kind == Priority::kDefault;
       }
 
       if (!running_) {

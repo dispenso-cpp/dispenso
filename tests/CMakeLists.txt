@@ -96,7 +96,6 @@ LIST(REMOVE_ITEM TEST_FILES
 # guaranteed, and only really useful for manual runs when making changes to the related functionality.  Note that
 # possibly an even better test for both priority and timed_task behavior is to use the timed_task_benchmark.
 LIST(REMOVE_ITEM TEST_FILES
-  ${CMAKE_CURRENT_SOURCE_DIR}/priority_test.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/timed_task_test.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/timing_test.cpp)
 
@@ -177,7 +176,7 @@ if(DISPENSO_SHARED_LIB)
   endif()
 endif()
 
-SET(FLAKY_TEST_FILES ${CMAKE_CURRENT_SOURCE_DIR}/priority_test.cpp ${CMAKE_CURRENT_SOURCE_DIR}/timed_task_test.cpp ${CMAKE_CURRENT_SOURCE_DIR}/timing_test.cpp)
+SET(FLAKY_TEST_FILES ${CMAKE_CURRENT_SOURCE_DIR}/timed_task_test.cpp ${CMAKE_CURRENT_SOURCE_DIR}/timing_test.cpp)
 
 foreach(TEST_FILE ${FLAKY_TEST_FILES})
   set(TEST_NAME)

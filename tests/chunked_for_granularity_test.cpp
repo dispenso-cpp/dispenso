@@ -446,26 +446,6 @@ TEST(ChunkedFor, AdaptiveTinyRangeInlinesCorrectly) {
   EXPECT_EQ(chunks[0].second, 5);
 }
 
-// Verify the kAuto alias maps to the same behavior as kAdaptive.
-TEST(ChunkedFor, KAutoAliasesKAdaptive) {
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma warning(push)
-#pragma warning(disable : 4996)
-#endif
-  static_assert(
-      static_cast<int>(dispenso::ParForChunking::kAuto) ==
-          static_cast<int>(dispenso::ParForChunking::kAdaptive),
-      "kAuto must alias kAdaptive");
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop)
-#endif
-}
-
 // Steal-split helper: ensures computeStealSplit honors the granularity floor.
 TEST(ChunkedFor, AdaptiveStealsHonorGranularity) {
   // Pick a viewport where the work is wildly uneven: a fake bin-pack-style

@@ -173,27 +173,7 @@ void BM_folly_mixed(benchmark::State& state) {
 #endif
 
 dispenso::TimedTaskScheduler& getScheduler() {
-  static const bool rtEnv = getenv("TEST_WITH_REALTIME") != nullptr;
-  if (rtEnv) {
-    // Real-time is not a CpuPriority (it needs a period and budget); until 2.0 this run uses the
-    // deprecated ThreadPriority::kRealtime.
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma warning(push)
-#pragma warning(disable : 4996)
-#endif
-    static dispenso::TimedTaskScheduler sched(dispenso::ThreadPriority::kRealtime);
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop)
-#endif
-    return sched;
-  } else {
-    return dispenso::globalTimedTaskScheduler();
-  }
+  return dispenso::globalTimedTaskScheduler();
 }
 
 template <size_t kInMs, bool kSteady>

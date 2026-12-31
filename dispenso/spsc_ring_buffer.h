@@ -23,6 +23,7 @@
 #include <atomic>
 #include <cstddef>
 #include <new>
+#include <optional>
 #include <type_traits>
 #include <utility>
 
@@ -332,18 +333,17 @@ class SPSCRingBuffer {
   /**
    * @brief Attempts to pop an element from the buffer, returning an optional.
    *
-   * If the buffer has elements, moves the front element into an OpResult
-   * and returns it. If the buffer is empty, returns an empty OpResult.
+   * If the buffer has elements, moves the front element into a std::optional
+   * and returns it. If the buffer is empty, returns an empty std::optional.
    *
    * This provides a cleaner API than try_pop(T&) when default-constructibility
    * of T is not guaranteed or when a more functional style is preferred.
    *
-   * @return An OpResult containing the popped element, or an empty OpResult
+   * @return A std::optional containing the popped element, or an empty one
    *         if the buffer was empty.
    *
    * @note Only one thread may call this function at any time (single consumer).
    * @note This operation is wait-free.
-   * @note In C++17 and beyond, you may prefer to use std::optional directly.
    *
    * ## Example
    * @code
@@ -355,7 +355,7 @@ class SPSCRingBuffer {
    * }
    * @endcode
    */
-  OpResult<T> try_pop() {
+  std::optional<T> try_pop() {
     const size_t currentHead = head_.load(std::memory_order_relaxed);
 
     // Check if buffer is empty
@@ -364,7 +364,7 @@ class SPSCRingBuffer {
     }
 
     T* elem = elementAt(currentHead);
-    OpResult<T> result(std::move(*elem));
+    std::optional<T> result(std::move(*elem));
     elem->~T();
     head_.store(increment(currentHead), std::memory_order_release);
     return result;

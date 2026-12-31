@@ -153,12 +153,13 @@
  * ### Example: Pipeline Processing
  * @code
  * #include <dispenso/pipeline.h>
+ * #include <optional>
  *
  * int itemIndex = 0;
  *
  * dispenso::pipeline(
  *     // Generator stage: produces items
- *     [&]() -> dispenso::OpResult<int> {
+ *     [&]() -> std::optional<int> {
  *         if (itemIndex < 100) return itemIndex++;
  *         return {};  // Empty result signals completion
  *     },
@@ -312,9 +313,6 @@
  * @endcode
  *
  * ### Thread priority
- * The thread priority functions in priority.h (setCurrentThreadPriority(),
- * getCurrentThreadPriority()) are deprecated and not recommended for new code: above kNormal they
- * change the whole process on Windows, are refused without privilege on Linux, and mean different
- * things on each platform.  See priority.h for what to use instead until their replacement
- * (docs/development/proposals/thread_priority.md) ships.
+ * setCpuPriority() and setIoPriority() in priority.h change the calling thread's priority, and
+ * cpuPriority() reads it back; see priority.h for what each level means on each platform.
  */

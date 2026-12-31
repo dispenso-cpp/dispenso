@@ -17,18 +17,9 @@
 
 #include <dispenso/detail/pipeline_impl.h>
 #include <dispenso/detail/pipeline_job.h>
+#include <dispenso/util.h>
 
 namespace dispenso {
-
-/**
- * OpResult is like a poor-man's std::optional for those who wish to use dispenso pipeline filtering
- * in C++14.  In C++17 and beyond, it is recommended to use std::optional instead.  OpResult has
- * implicit construct from T, just like std::optional, and move/copy constructors and operators,
- * bool conversion, and value() function, but otherwise provides less functionality than
- * std::optional.
- **/
-template <typename T>
-using OpResult = detail::OpResult<T>;
 
 /**
  * A simple constant representing maximum parallelism for a stage.  This number has no particular
@@ -87,12 +78,12 @@ void runPipeline(ConcurrentTaskSet& tasks, Stage0&& s0) {
  * stage, and intermediate stages are Transform stages.
  * - If there is only one stage, it takes no
  * arguments, but returns a bool indicating completion (false means the pipeline is complete).
- * - Otherwise, the Generator stage takes no arguments and  must return an OpResult or std::optional
+ * - Otherwise, the Generator stage takes no arguments and  must return a std::optional
  * value, and an invalid/nullopt result indicates that the Generator is done (no more values
  * forthcoming).
  * - Transform stages should accept the output of the prior stage (or output.value() in the case of
- * OpResult or std::optional), and should return either a value or an OpResult or std::optional
- * value if the Transform is capable of filtering results. Invalid/nullopt OpResult or std::optional
+ * std::optional), and should return either a value or a std::optional
+ * value if the Transform is capable of filtering results. An empty std::optional
  * values indicate that the value should be filtered, and not passed on to the next stage.
  * - The Sink stage should accept the output of the prior stage, just as a Transform stage does, but
  * does not return any value (or at least the pipeline will ignore it).
@@ -127,12 +118,12 @@ void pipeline(ThreadPool& pool, Stages&&... sIn) {
  * stage, and intermediate stages are Transform stages.
  * - If there is only one stage, it takes no
  * arguments, but returns a bool indicating completion (false means the pipeline is complete).
- * - Otherwise, the Generator stage takes no arguments and  must return an OpResult or std::optional
+ * - Otherwise, the Generator stage takes no arguments and  must return a std::optional
  * value, and an invalid/nullopt result indicates that the Generator is done (no more values
  * forthcoming).
  * - Transform stages should accept the output of the prior stage (or output.value() in the case of
- * OpResult or std::optional), and should return either a value or an OpResult or std::optional
- * value if the Transform is capable of filtering results. Invalid/nullopt OpResult or std::optional
+ * std::optional), and should return either a value or a std::optional
+ * value if the Transform is capable of filtering results. An empty std::optional
  * values indicate that the value should be filtered, and not passed on to the next stage.
  * - The Sink stage should accept the output of the prior stage, just as a Transform stage does, but
  * does not return any value (or at least the pipeline will ignore it).

@@ -2,7 +2,7 @@
 
 Status: levels shipped in 1.8 (`CpuPriority`, `IoPriority`, `CpuPriorityResult`, `setCpuPriority()`,
 `setIoPriority()`, `cpuPriority()`, and `TimedTaskScheduler` taking `CpuPriority`); `ThreadPriority` and everything
-taking it are deprecated and removed in 2.0. Pools, scopes and real-time are not built (see
+taking it were deprecated in 1.8 and removed in 2.0. Pools, scopes and real-time are not built (see
 Migration). In 1.7 `setCurrentThreadPriority()` and `getCurrentThreadPriority()` were deprecated,
 with the bugs listed under Current state fixed. Revised 2026-12-03 after a design review (Codex): pool priority is a
 worker setting with no general no-inversion promise, scopes restore the native state they changed,

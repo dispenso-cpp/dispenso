@@ -91,7 +91,7 @@ namespace dispenso {
  * Define DISPENSO_NO_DEPRECATION_WARNINGS before including dispenso (or on the command line) to
  * turn both off, e.g. for a build that treats warnings as errors and cannot migrate yet.
  *
- * Example: <code>kAuto DISPENSO_DEPRECATED_ENUMERATOR("Use kAdaptive") = kAdaptive,</code>
+ * Example: <code>kOld DISPENSO_DEPRECATED_ENUMERATOR("Use kNew") = kNew,</code>
  **/
 #if defined(DISPENSO_NO_DEPRECATION_WARNINGS)
 #define DISPENSO_DEPRECATED(msg)

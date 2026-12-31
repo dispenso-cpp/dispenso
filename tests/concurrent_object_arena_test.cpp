@@ -12,15 +12,19 @@
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
+#include <type_traits>
+#include <utility>
 
 #include <gtest/gtest.h>
 
-// Copying a ConcurrentObjectArena is deprecated (removed in 2.0) but still tested until then.
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma warning(disable : 4996)
-#endif
+static_assert(
+    !std::is_copy_constructible<dispenso::ConcurrentObjectArena<int>>::value &&
+        !std::is_copy_assignable<dispenso::ConcurrentObjectArena<int>>::value,
+    "arenas move and swap, but do not copy");
+static_assert(
+    std::is_nothrow_move_constructible<dispenso::ConcurrentObjectArena<int>>::value &&
+        std::is_nothrow_move_assignable<dispenso::ConcurrentObjectArena<int>>::value,
+    "arenas move without throwing");
 
 TEST(ConcurrentObjectArena, ParallelGrowBy) {
   constexpr size_t numTasks = 20;
@@ -83,14 +87,6 @@ TEST(ConcurrentObjectArena, ObjectsConstuction) {
     EXPECT_EQ((*arena)[i].value, defaultValue);
   }
 
-  dispenso::ConcurrentObjectArena<TestData> copyArena(*arena);
-
-  dispenso::ConcurrentObjectArena<TestData> copyAssignmentArena(bufSize / 2);
-  copyAssignmentArena = *arena;
-
-  EXPECT_EQ(copyArena.size(), arena->size());
-  EXPECT_EQ(copyAssignmentArena.size(), arena->size());
-
   const size_t numBuffers = arena->numBuffers();
   std::vector<const TestData*> bufferPtrs(numBuffers);
   for (size_t i = 0; i < numBuffers; ++i) {
@@ -105,17 +101,14 @@ TEST(ConcurrentObjectArena, ObjectsConstuction) {
 
   delete arena;
 
-  EXPECT_EQ(copyArena.numBuffers(), numBuffers);
-  EXPECT_EQ(copyAssignmentArena.numBuffers(), numBuffers);
+  EXPECT_EQ(moveArena.size(), num);
+  EXPECT_EQ(moveArena.numBuffers(), numBuffers);
 
   for (size_t i = 0; i < num; ++i) {
-    EXPECT_EQ(copyArena[i].value, defaultValue);
-    EXPECT_EQ(copyAssignmentArena[i].value, defaultValue);
+    EXPECT_EQ(moveArena[i].value, defaultValue);
   }
 
   for (size_t i = 0; i < numBuffers; ++i) {
-    EXPECT_NE(copyArena.getBuffer(i), bufferPtrs[i]);
-    EXPECT_NE(copyAssignmentArena.getBuffer(i), bufferPtrs[i]);
     EXPECT_EQ(moveArena.getBuffer(i), bufferPtrs[i]);
   }
 }
@@ -286,8 +279,8 @@ TEST(ConcurrentObjectArena, SingleElementGrowth) {
 }
 
 // The buffer pointer table grows by doubling, so it usually has spare, unset slots past the last
-// allocated buffer. Copying must only copy the allocated buffers.
-TEST(ConcurrentObjectArena, CopyWithSparePointerSlots) {
+// allocated buffer. An arena moved to must keep growing into them.
+TEST(ConcurrentObjectArena, MoveWithSparePointerSlots) {
   constexpr size_t bufSize = 16;
   dispenso::ConcurrentObjectArena<size_t> arena(bufSize);
   // 40 elements need 3 buffers; the pointer table doubles 2 -> 4, leaving one spare slot.
@@ -298,25 +291,25 @@ TEST(ConcurrentObjectArena, CopyWithSparePointerSlots) {
     arena[i] = i * 3;
   }
 
-  dispenso::ConcurrentObjectArena<size_t> copy(arena);
-  ASSERT_EQ(copy.size(), arena.size());
-  ASSERT_EQ(copy.numBuffers(), arena.numBuffers());
-  for (size_t i = 0; i < copy.size(); ++i) {
-    EXPECT_EQ(copy[i], i * 3);
+  dispenso::ConcurrentObjectArena<size_t> moved(std::move(arena));
+  ASSERT_EQ(moved.size(), 40u);
+  ASSERT_EQ(moved.numBuffers(), 3u);
+  for (size_t i = 0; i < moved.size(); ++i) {
+    EXPECT_EQ(moved[i], i * 3);
   }
 
-  // The copy must keep growing correctly into its spare slot and beyond.
-  copy.grow_by(40);
-  EXPECT_EQ(copy.size(), 80u);
-  EXPECT_EQ(copy.numBuffers(), 6u);
+  // The moved-to arena must keep growing correctly into its spare slot and beyond.
+  moved.grow_by(40);
+  EXPECT_EQ(moved.size(), 80u);
+  EXPECT_EQ(moved.numBuffers(), 6u);
   for (size_t i = 0; i < 40; ++i) {
-    EXPECT_EQ(copy[i], i * 3);
+    EXPECT_EQ(moved[i], i * 3);
   }
 
   dispenso::ConcurrentObjectArena<size_t> assigned(bufSize);
-  assigned = arena;
-  ASSERT_EQ(assigned.size(), arena.size());
-  for (size_t i = 0; i < assigned.size(); ++i) {
+  assigned = std::move(moved);
+  ASSERT_EQ(assigned.size(), 80u);
+  for (size_t i = 0; i < 40; ++i) {
     EXPECT_EQ(assigned[i], i * 3);
   }
 }

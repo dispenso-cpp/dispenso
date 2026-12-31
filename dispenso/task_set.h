@@ -928,16 +928,4 @@ inline void cancelCurrentTaskSet() {
   }
 }
 
-/**
- * Get access to the parent task set that scheduled the currently running code. nullptr if called
- * outside the context of a (Concurrent)TaskSet schedule. The note on currentTaskCanceled() about
- * tasks run inline applies.
- *
- * @deprecated Use currentTaskCanceled() and cancelCurrentTaskSet(), or pass the set to the task.
- * It returns TaskSetBase, an implementation type; 2.0 makes it internal.
- **/
-DISPENSO_DEPRECATED(
-    "use currentTaskCanceled() or cancelCurrentTaskSet(); parentTaskSet() becomes internal in 2.0")
-DISPENSO_DLL_ACCESS TaskSetBase* parentTaskSet();
-
 } // namespace dispenso

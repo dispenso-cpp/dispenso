@@ -44,9 +44,9 @@
  * @note On macOS kNormal is the default QoS class, which is where threads start; a GUI app's main
  * thread starts at user-interactive and reads as kHigh, so setCpuPriority(CpuPriority::kNormal)
  * lowers it.  A thread put under a Mach scheduling policy (the time-constraint policy of real-time
- * audio, or the precedence policy the deprecated setCurrentThreadPriority() sets) leaves QoS for
- * good: under the time-constraint policy setCpuPriority() reports PriorityStatus::kRealtimePolicy,
- * otherwise PriorityStatus::kUnsupported.
+ * audio, or the precedence policy that dispenso 1.x's setCurrentThreadPriority() set) leaves QoS
+ * for good: under the time-constraint policy setCpuPriority() reports
+ * PriorityStatus::kRealtimePolicy, otherwise PriorityStatus::kUnsupported.
  *
  * @note New threads inherit their creator's level on Linux (nice value, scheduling policy and I/O
  * class alike), but not on macOS or Windows, where they start at kNormal.  On Linux, then, threads
@@ -200,55 +200,5 @@ DISPENSO_DLL_ACCESS IoPriorityResult setIoPriority(IoPriority io);
  * Read the calling thread's CPU priority from the OS.
  **/
 DISPENSO_DLL_ACCESS CpuPriorityState cpuPriority();
-
-/**
- * A thread priority setting.  Enum values in increasing order of priority.
- *
- * What each level does, by platform:
- * - Linux: kLow is nice 10, kNormal nice 0, kHigh nice -20 with CAP_SYS_NICE (otherwise as low as
- *   RLIMIT_NICE allows, and false where it allows nothing below 0, the default), kRealtime
- *   SCHED_FIFO at priority 99 (needs CAP_SYS_NICE or RLIMIT_RTPRIO). The nice value is the
- *   thread's own. Lowering it back needs the same permission as kHigh, so without it a thread set
- *   to kLow cannot return to kNormal.
- * - macOS: Mach thread precedence (importance 20, 37, 63); kRealtime adds a time-constraint policy
- *   of 1 ms of computation per 10 ms, under which a thread that computes longer is demoted.
- * - Windows: kLow and kNormal set the thread's priority (lowest, normal). kHigh and kRealtime set
- *   it to highest and also change the priority class of the whole process, every thread in it
- *   included, to high or to realtime (realtime only in an elevated process).
- * - FreeBSD: kLow, kNormal and kHigh behave alike; kRealtime is an rtprio real-time priority.
- *
- * @deprecated Use CpuPriority with setCpuPriority().  ThreadPriority, the functions that take it
- * and TimedTaskScheduler's constructor taking it are removed in 2.0.  On macOS a thread that has
- * used setCurrentThreadPriority() is out of QoS, and setCpuPriority() cannot change it (see
- * priority.h), so move a thread's every call at once.  (The enum carries no
- * deprecation attribute so that declarations mentioning it do not warn; using it with any of those
- * functions does.)
- **/
-enum class ThreadPriority { kLow, kNormal, kHigh, kRealtime };
-
-/**
- * Access the current thread priority as set by setCurrentThreadPriority.
- *
- * @return The priority of the current thread
- *
- * @note If the current thread priority has been set via a platform-specific mechanism, this may
- * return an incorrect value.
- **/
-DISPENSO_DEPRECATED("Use cpuPriority(). getCurrentThreadPriority() is removed in 2.0.")
-DISPENSO_DLL_ACCESS ThreadPriority getCurrentThreadPriority();
-
-/**
- * Set the current thread's priority
- *
- * @param prio The priority to set to
- *
- * @return true if the priority was applied, false otherwise.  On failure the thread keeps the
- * priority it had, except on Linux, where a thread leaving kRealtime returns to normal scheduling
- * even if its nice value then cannot be set.
- **/
-DISPENSO_DEPRECATED(
-    "Use setCpuPriority(), which changes only the calling thread on every platform. "
-    "setCurrentThreadPriority() is removed in 2.0.")
-DISPENSO_DLL_ACCESS bool setCurrentThreadPriority(ThreadPriority prio);
 
 } // namespace dispenso

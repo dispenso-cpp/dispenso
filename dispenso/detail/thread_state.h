@@ -16,7 +16,6 @@
 #include <dispenso/detail/module_slot.h>
 #include <dispenso/detail/per_thread_info.h>
 #include <dispenso/detail/weyl_probe.h>
-#include <dispenso/priority.h>
 #include <dispenso/small_buffer_allocator.h>
 #include <dispenso/task_set.h>
 
@@ -58,13 +57,12 @@ struct DISPENSO_CACHELINE_ALIGNED ThreadState {
   uint64_t openJobsSeen[8] = {};
 
   // Rarely used: the fork-join job whose slot this thread runs, innermost (its job entry and
-  // generation; see ThreadPool::forkJoinRun), the thread's id (threadId()), the timed tasks it is
-  // running, and the deprecated ThreadPriority it was set to.
+  // generation; see ThreadPool::forkJoinRun), the thread's id (threadId()), and the timed tasks it
+  // is running.
   alignas(kCacheLineSize) const void* runningJobSlot = nullptr;
   uint64_t runningJobGen = 0;
   uint64_t threadId = ~uint64_t{0};
   RunningTimedTask* runningTimedTasks = nullptr;
-  ThreadPriority legacyPriority = ThreadPriority::kNormal;
 
 #if DISPENSO_THREAD_SLOT_BLOCK
   // Fork-join scratch (see JobScratch), reached from header code through its slot.

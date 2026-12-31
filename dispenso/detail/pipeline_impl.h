@@ -9,15 +9,11 @@
 
 #include <dispenso/platform.h>
 
-#if DISPENSO_CPLUSPLUS >= 201703L
-#include <optional>
-#endif // C++17
-
 #include <exception>
+#include <optional>
 
 #include <dispenso/detail/completion_event_impl.h>
 #include <dispenso/detail/fault_injection.h>
-#include <dispenso/detail/op_result.h>
 #include <dispenso/detail/per_thread_info.h>
 #include <dispenso/detail/result_of.h>
 #include <dispenso/task_set.h>
@@ -66,15 +62,8 @@ struct TransformTraits {
   static constexpr StageClass kStageClass = StageClass::kTransform;
 };
 
-#if DISPENSO_CPLUSPLUS >= 201703L
 template <typename T>
 struct TransformTraits<std::optional<T>> {
-  static constexpr StageClass kStageClass = StageClass::kOpTransform;
-};
-#endif // C++17
-
-template <typename T>
-struct TransformTraits<OpResult<T>> {
   static constexpr StageClass kStageClass = StageClass::kOpTransform;
 };
 
@@ -83,15 +72,8 @@ struct OptionalStrippedTraits {
   using Type = T;
 };
 
-#if DISPENSO_CPLUSPLUS >= 201703L
 template <typename T>
 struct OptionalStrippedTraits<std::optional<T>> {
-  using Type = T;
-};
-#endif // C++17
-
-template <typename T>
-struct OptionalStrippedTraits<OpResult<T>> {
   using Type = T;
 };
 

@@ -41,7 +41,9 @@ struct SchedulePlacedWrapper;
 
 // The calling thread's stack of task sets whose tasks it is running (the innermost is
 // currentTaskSet()). Waits run other tasks, so the depth can exceed kMaxSize; past it, size keeps
-// counting but nothing more is stored, and currentTaskSet() reports none (see parentTaskSet()).
+// counting but nothing more is stored, and currentTaskSet() reports none: the stack records what
+// this thread is running, which past a wait need not be an ancestor, so an older entry could
+// cascade cancellation from an unrelated set.
 struct ThreadTaskStack {
   static constexpr int32_t kMaxSize = 64;
   int32_t size = 0;
@@ -180,20 +182,18 @@ DISPENSO_DLL_ACCESS void releaseTaskSetCounters(TaskSetCounters* counters);
 
 namespace detail {
 // The set whose task the calling thread is running, or null (see ThreadTaskStack). What
-// parentTaskSet(), currentTaskCanceled() and cancelCurrentTaskSet() report.
+// currentTaskCanceled() and cancelCurrentTaskSet() act on.
 inline TaskSetBase* currentTaskSet() {
   return threadTaskStack().top();
 }
 } // namespace detail
 
+/**
+ * What TaskSet and ConcurrentTaskSet share. It is not constructed on its own; its public members
+ * are those of both sets: cancel(), canceled(), hasException(), pool() and numPoolThreads().
+ **/
 class TaskSetBase {
  public:
-  TaskSetBase(
-      ThreadPool& p,
-      ParentCascadeCancel registerForParentCancel = ParentCascadeCancel::kOff,
-      ssize_t stealingLoadMultiplier = 4)
-      : TaskSetBase(p, registerForParentCancel, stealingLoadMultiplier, nullptr) {}
-
   TaskSetBase(TaskSetBase&& other) = delete;
   TaskSetBase& operator=(TaskSetBase&& other) = delete;
 
@@ -230,34 +230,35 @@ class TaskSetBase {
   }
 
  public:
+  /**
+   * @return The number of threads in the pool the set schedules on.
+   **/
   ssize_t numPoolThreads() const {
     return pool_.numThreads();
   }
 
+  /**
+   * @return The pool the set schedules on.
+   **/
   ThreadPool& pool() {
     return pool_;
   }
 
+  /**
+   * Cancel the set: its tasks that have not started are skipped, and sets registered with it
+   * through ParentCascadeCancel::kOn are canceled too.
+   **/
   void cancel() {
     canceled_.store(true, std::memory_order_release);
     cancelChildren();
   }
 
+  /**
+   * @return Whether the set has been canceled (by cancel(), a canceled parent, or a task's
+   * exception).
+   **/
   bool canceled() const {
     return canceled_.load(std::memory_order_acquire);
-  }
-
-  // For a wait that has seen every task finish: clears the canceled state (by cancel() or by a
-  // task's exception), so the set runs what is scheduled next, unless a canceled parent still
-  // cascades it. Returns whether the set was canceled.
-  bool takeCanceled() {
-    if (!canceled_.load(std::memory_order_acquire)) {
-      return false;
-    }
-    if (parent_ == nullptr || !parent_->canceled()) {
-      canceled_.store(false, std::memory_order_release);
-    }
-    return true;
   }
 
   /**
@@ -285,6 +286,19 @@ class TaskSetBase {
   }
 
  protected:
+  // For a wait that has seen every task finish: clears the canceled state (by cancel() or by a
+  // task's exception), so the set runs what is scheduled next, unless a canceled parent still
+  // cascades it. Returns whether the set was canceled.
+  bool takeCanceled() {
+    if (!canceled_.load(std::memory_order_acquire)) {
+      return false;
+    }
+    if (parent_ == nullptr || !parent_->canceled()) {
+      canceled_.store(false, std::memory_order_release);
+    }
+    return true;
+  }
+
   // Counts n more tasks scheduled through this set. kSingleProducer: at most one thread schedules
   // through the set at a time (TaskSet), so no read-modify-write is needed; ConcurrentTaskSet
   // passes false.

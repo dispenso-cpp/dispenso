@@ -14,6 +14,7 @@
 
 #include <cmath>
 #include <iostream>
+#include <optional>
 #include <sstream>
 #include <vector>
 
@@ -26,7 +27,7 @@ int main() {
 
     dispenso::pipeline(
         // Stage 1: Generator - produces values
-        [&counter]() -> dispenso::OpResult<int> {
+        [&counter]() -> std::optional<int> {
           if (counter >= 10) {
             return {}; // Empty result signals end of input
           }
@@ -52,7 +53,7 @@ int main() {
 
     dispenso::pipeline(
         // Generator (serial)
-        [&counter]() -> dispenso::OpResult<int> {
+        [&counter]() -> std::optional<int> {
           if (counter >= 100) {
             return {};
           }
@@ -84,14 +85,14 @@ int main() {
 
     dispenso::pipeline(
         // Generator
-        [&counter]() -> dispenso::OpResult<int> {
+        [&counter]() -> std::optional<int> {
           if (counter >= 20) {
             return {};
           }
           return counter++;
         },
         // Filter: only pass through even numbers
-        [](int value) -> dispenso::OpResult<int> {
+        [](int value) -> std::optional<int> {
           if (value % 2 == 0) {
             return value;
           }
@@ -115,7 +116,7 @@ int main() {
 
     dispenso::pipeline(
         // Generate integers
-        [&counter]() -> dispenso::OpResult<int> {
+        [&counter]() -> std::optional<int> {
           if (counter >= 5) {
             return {};
           }
@@ -148,7 +149,7 @@ int main() {
     dispenso::pipeline(
         customPool,
         // Generator
-        [&counter]() -> dispenso::OpResult<int> {
+        [&counter]() -> std::optional<int> {
           if (counter >= 10) {
             return {};
           }

@@ -10,7 +10,7 @@
 // (far outside the set) to maxIters (inside or on the boundary), and the
 // expensive pixels cluster geometrically. Static partitioning will give some
 // threads many cheap pixels and others many expensive pixels — perfect
-// asymmetry. Work-stealing schedulers (dispenso kAuto, TBB auto_partitioner,
+// asymmetry. Work-stealing schedulers (dispenso kAdaptive, TBB auto_partitioner,
 // OpenMP guided/dynamic) should rebalance and win.
 
 #include <algorithm>

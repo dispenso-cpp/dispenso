@@ -155,20 +155,6 @@ class TimedTaskScheduler {
    **/
   DISPENSO_DLL_ACCESS explicit TimedTaskScheduler(CpuPriority priority);
 
-  /**
-   * Create a TimedTaskScheduler with a deprecated ThreadPriority.  kHigh and kRealtime raise the
-   * priority class of the whole process on Windows; where the OS refuses kRealtime, the thread
-   * runs at kHigh if it can.  ThreadPriority::kNormal raises the thread as the default
-   * constructor does.
-   * @deprecated For ThreadPriority::kNormal use the default constructor, which keeps its behavior
-   * (TimedTaskScheduler(CpuPriority::kNormal) runs at plain normal priority, a little lower); for
-   * the other levels use TimedTaskScheduler(CpuPriority).  Removed in 2.0.
-   **/
-  DISPENSO_DEPRECATED(
-      "For ThreadPriority::kNormal use the default constructor (CpuPriority::kNormal is a little "
-      "lower); otherwise TimedTaskScheduler(CpuPriority). Removed in 2.0.")
-  DISPENSO_DLL_ACCESS explicit TimedTaskScheduler(ThreadPriority priority);
-
   DISPENSO_DLL_ACCESS ~TimedTaskScheduler();
 
   /**
@@ -178,16 +164,6 @@ class TimedTaskScheduler {
    * default constructor's priority.
    **/
   DISPENSO_DLL_ACCESS void setPriority(CpuPriority priority);
-
-  /**
-   * Set a deprecated ThreadPriority for the backing thread.
-   * @deprecated Use setPriority(CpuPriority); removed in 2.0.  ThreadPriority::kNormal raises the
-   * thread as the default constructor does; CpuPriority::kNormal is plain normal priority.
-   **/
-  DISPENSO_DEPRECATED(
-      "Use setPriority(CpuPriority), where kNormal is plain normal priority (ThreadPriority::kNormal "
-      "raised it a little); removed in 2.0.")
-  DISPENSO_DLL_ACCESS void setPriority(ThreadPriority priority);
 
   /**
    * Schedule a task
@@ -357,22 +333,20 @@ class TimedTaskScheduler {
   void* wakeEvent_ = nullptr;
 #endif // _WIN32
   std::thread thread_;
-  // The level the thread should run at: a CpuPriority, or (legacy) a deprecated ThreadPriority.
+  // The level the thread should run at.
   struct Priority {
     // kDefault: the default constructor's (normal, raised a little where the OS allows); kLevel:
-    // a CpuPriority, as setCpuPriority() applies it; kLegacy: a deprecated ThreadPriority.
-    enum Kind { kDefault, kLevel, kLegacy } kind;
+    // a CpuPriority, as setCpuPriority() applies it.
+    enum Kind { kDefault, kLevel } kind;
     CpuPriority level;
-    ThreadPriority legacyLevel;
     bool operator==(const Priority& o) const {
-      return kind == o.kind &&
-          (kind == kLevel ? level == o.level : kind == kLegacy ? legacyLevel == o.legacyLevel : true);
+      return kind == o.kind && (kind != kLevel || level == o.level);
     }
     bool operator!=(const Priority& o) const {
       return !(*this == o);
     }
   };
-  Priority priority_{Priority::kDefault, CpuPriority::kNormal, ThreadPriority::kNormal};
+  Priority priority_{Priority::kDefault, CpuPriority::kNormal};
 
   void start();
 };

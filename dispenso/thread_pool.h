@@ -70,16 +70,6 @@ template <typename Result>
 class FutureImplBase;
 } // namespace detail
 
-// Poll mode (idle threads waking on a timer to look for work) is gone: idle threads are always
-// woken by signaling, or spin (IdleMode::kSpin). Its two defines are ignored, and go in 2.0.
-#if (defined(DISPENSO_WAKEUP_ENABLE) || defined(DISPENSO_POLL_PERIOD_US)) && \
-    !defined(DISPENSO_NO_DEPRECATION_WARNINGS)
-#pragma message(                                                                                \
-    "dispenso: DISPENSO_WAKEUP_ENABLE and DISPENSO_POLL_PERIOD_US are deprecated and ignored; " \
-    "idle pool threads are always woken by signaling. For threads that never sleep, use "       \
-    "ThreadPool::setIdleMode(IdleMode::kSpin). Both defines are removed in 2.0.")
-#endif
-
 // Wake-mode backstop: in wake mode, threads are woken explicitly via
 // futex/WaitOnAddress/ulock. This timeout bounds worst-case latency from rare
 // races (e.g., a thread entering sleep between wakeAll's epoch bump and its
@@ -88,12 +78,6 @@ class FutureImplBase;
 namespace detail {
 constexpr uint32_t kWakeBackstopUs = 100000;
 } // namespace detail
-
-DISPENSO_DEPRECATED("Poll mode is gone; see ThreadPool::setIdleMode. Removed in 2.0.")
-constexpr bool kDefaultWakeupEnable = true;
-
-DISPENSO_DEPRECATED("Poll mode is gone; see ThreadPool::setIdleMode. Removed in 2.0.")
-constexpr uint32_t kDefaultSleepLenUs = detail::kWakeBackstopUs;
 
 /**
  * What a ThreadPool's threads do when they run out of work.
@@ -171,23 +155,6 @@ class DISPENSO_INTERFERENCE_ALIGNED ThreadPool {
    **/
   IdleMode idleMode() const {
     return idleMode_.load(std::memory_order_relaxed);
-  }
-
-  /**
-   * Formerly switched between signaling wake and poll mode. Poll mode is gone: a zero
-   * sleepDuration (with either value of enable) selects IdleMode::kSpin, which is what it did
-   * before; anything else selects IdleMode::kSleep, whose signaled wake-ups are faster than polling
-   * was. The sleep length is no longer used.
-   * @deprecated Use setIdleMode(); setSignalingWake() is removed in 2.0.
-   **/
-  template <class Rep, class Period>
-  DISPENSO_DEPRECATED("Use setIdleMode(). setSignalingWake() is removed in 2.0.")
-  void setSignalingWake(
-      bool enable,
-      const std::chrono::duration<Rep, Period>& sleepDuration =
-          std::chrono::microseconds(detail::kWakeBackstopUs)) {
-    (void)enable;
-    setIdleMode(sleepDuration.count() == 0 ? IdleMode::kSpin : IdleMode::kSleep);
   }
 
   /**

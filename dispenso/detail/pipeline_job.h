@@ -30,7 +30,7 @@
 // it is, a limited stage's pusher keeps it and helps later stages until a permit or a slot frees.
 //
 // dispenso's pipeline contract is unchanged: stage limits bound concurrent invocations of a stage,
-// items are not ordered, an empty optional/OpResult filters an item (or, from the generator, ends
+// items are not ordered, an empty optional filters an item (or, from the generator, ends
 // the input), and the first exception stops the generator and is rethrown once running work
 // finishes (queued items are dropped).
 
@@ -45,6 +45,7 @@
 #include <exception>
 #include <memory>
 #include <new>
+#include <optional>
 #include <thread>
 #include <type_traits>
 #include <utility>
@@ -511,7 +512,7 @@ struct StageGate {
   // (choosing parallelism over locality: the next stage retags the item where it runs, so its
   // chain has new locality from there on). Leaves x alone and returns false if every lane tried is
   // full.
-  bool tryEnqueue(OpResult<In>& x, int32_t tag) {
+  bool tryEnqueue(std::optional<In>& x, int32_t tag) {
     static constexpr int32_t kMaxTries = 8;
     const int32_t home = laneOf(tag);
     const auto& o = map.order[static_cast<size_t>(home)];
@@ -769,7 +770,7 @@ struct StageNode<In, S> {
   }
 
   // Leaves x (tagged tag) for another participant; false if its lanes are full (x untouched).
-  bool tryHandOff(PipelineRun& run, OpResult<In>& x, int32_t tag) {
+  bool tryHandOff(PipelineRun& run, std::optional<In>& x, int32_t tag) {
     if (!gate.tryEnqueue(x, tag)) {
       return false;
     }
@@ -784,7 +785,7 @@ struct StageNode<In, S> {
       runHeld(run, std::move(x));
       return;
     }
-    OpResult<In> held(std::move(x));
+    std::optional<In> held(std::move(x));
     const int32_t tag = tlItemTag();
     uint32_t wait = 1;
     for (;;) {
@@ -848,12 +849,12 @@ struct StageNode<In, S, S2, Rest...> {
 
   // Runs the stage on x (tagged tag). Returns whether it produced an item for the next stage (in
   // out), and its tag in outTag.
-  bool runStage(PipelineRun& run, In&& x, int32_t tag, OpResult<Out>& out, int32_t& outTag) {
+  bool runStage(PipelineRun& run, In&& x, int32_t tag, std::optional<Out>& out, int32_t& outTag) {
     bool have = runStageImpl(run, std::move(x), out, std::integral_constant<bool, kFilters>());
     outTag = gate.serial ? tag : ItemTag::now();
     return have;
   }
-  bool runStageImpl(PipelineRun& /*run*/, In&& x, OpResult<Out>& out, std::true_type) {
+  bool runStageImpl(PipelineRun& /*run*/, In&& x, std::optional<Out>& out, std::true_type) {
     auto r = stage(std::move(x));
     if (!r) {
       return false;
@@ -861,7 +862,7 @@ struct StageNode<In, S, S2, Rest...> {
     out.emplace(std::move(r.value()));
     return true;
   }
-  bool runStageImpl(PipelineRun& /*run*/, In&& x, OpResult<Out>& out, std::false_type) {
+  bool runStageImpl(PipelineRun& /*run*/, In&& x, std::optional<Out>& out, std::false_type) {
     out.emplace(stage(std::move(x)));
     return true;
   }
@@ -874,7 +875,7 @@ struct StageNode<In, S, S2, Rest...> {
   // itself: a limited stage never stalls behind a downstream backlog, and whoever arrives next
   // (or an idle participant) takes over the waiting items.
   void runHeld(PipelineRun& run, In&& x) {
-    OpResult<Out> out;
+    std::optional<Out> out;
     int32_t outTag = -1;
     bool have = runStage(run, std::move(x), tlItemTag(), out, outTag);
     if (!gate.unlimited) {
@@ -919,7 +920,7 @@ struct StageNode<In, S, S2, Rest...> {
   // Carries out through the next stages on this thread; now and then times it, keeping a running
   // average of what carrying costs (gate.downNs), which tells a holder whether to carry or hand
   // off.
-  void carryTimed(PipelineRun& run, OpResult<Out>& out) {
+  void carryTimed(PipelineRun& run, std::optional<Out>& out) {
     static DISPENSO_THREAD_LOCAL uint32_t sample = 0;
     if ((++sample & 7) != 0) {
       next.push(run, std::move(out.value()));
@@ -941,7 +942,7 @@ struct StageNode<In, S, S2, Rest...> {
       runHeld(run, std::move(x));
       return;
     }
-    OpResult<In> held(std::move(x));
+    std::optional<In> held(std::move(x));
     const int32_t tag = tlItemTag();
     uint32_t wait = 1;
     for (;;) {
@@ -986,7 +987,7 @@ struct StageNode<In, S, S2, Rest...> {
 
   // Leaves x for another participant (an idle one takes it; see help); false if its lanes are
   // full (x untouched).
-  bool tryHandOff(PipelineRun& run, OpResult<In>& x, int32_t tag) {
+  bool tryHandOff(PipelineRun& run, std::optional<In>& x, int32_t tag) {
     if (!gate.tryEnqueue(x, tag)) {
       return false;
     }

@@ -1030,19 +1030,11 @@ TEST(ConcurrentTaskSet, ScheduleBulkCancellation) {
 // Waits run other tasks, so task sets can nest deeper on one thread than the parent stack
 // records. Past that depth, nesting must keep working and report no parent instead of writing
 // past the stack.
-// parentTaskSet() is deprecated; this checks it until 2.0 makes it internal.
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma warning(push)
-#pragma warning(disable : 4996)
-#endif
 namespace {
 void nestTaskSets(dispenso::ThreadPool& pool, int depth, int& deepest, int& parentsSeen) {
   dispenso::TaskSet tasks(pool);
   tasks.schedule([&pool, depth, &deepest, &parentsSeen]() {
-    if (dispenso::parentTaskSet() != nullptr) {
+    if (dispenso::detail::currentTaskSet() != nullptr) {
       ++parentsSeen;
     }
     deepest = std::max(deepest, depth);
@@ -1065,11 +1057,6 @@ TEST(TaskSet, NestingDeeperThanParentStack) {
   const int recorded = dispenso::detail::ThreadTaskStack::kMaxSize;
   EXPECT_EQ(parentsSeen, recorded);
 }
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop)
-#endif
 
 // Outside a task there is no current set: nothing reports canceled, and canceling does nothing.
 TEST(TaskSet, CurrentTaskFunctionsOutsideTasks) {
