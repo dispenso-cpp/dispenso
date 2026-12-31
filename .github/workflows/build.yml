@@ -704,8 +704,11 @@ jobs:
             cmake_args: -DTHREAD_SANITIZER=ON
             cc: clang
             cxx: clang++
+          # Unpooled small buffers: each is its own allocation, so ASan sees overruns and
+          # use-after-free between neighbouring buffers, and LeakSanitizer sees leaks that a
+          # pooled slab keeps reachable. Every other job tests the pooled allocator.
           - name: Address Sanitizer
-            cmake_args: -DADDRESS_SANITIZER=ON
+            cmake_args: -DADDRESS_SANITIZER=ON -DDISPENSO_SMALL_BUFFER_SLAB_BYTES=0
     steps:
       - uses: actions/checkout@v5
       - name: Configure

@@ -351,17 +351,20 @@ class DISPENSO_DETAIL_INTERFERENCE_ALIGNED ThreadPool {
   }
   DISPENSO_DETAIL_INLINE bool shouldRunInline(detail::PerThreadInfo& t);
 
-  // Core scheduling: central queue + bulk-like wake (default, throughput-oriented).
-  DISPENSO_DETAIL_INLINE void scheduleImpl(OnceFunction task, moodycamel::ProducerToken* token);
+  // The wake after a task is queued. Core scheduling: a bulk-like wake (default,
+  // throughput-oriented). Placed scheduling: a proactive wake whenever few spinners are left;
+  // higher per-call cost but better latency for individual tasks (futures, pipelines). noexcept:
+  // the task is already queued, so a throw could not be rolled back.
+  DISPENSO_DETAIL_INLINE void wakeAfterSchedule() noexcept;
+  DISPENSO_DETAIL_INLINE void wakeAfterPlacedSchedule() noexcept;
 
-  // Placed scheduling: central queue + a proactive wake whenever few spinners are left.
-  // Higher per-call cost but better latency for individual tasks (futures, pipelines).
+  // Placed scheduling of one task: central queue, then wakeAfterPlacedSchedule().
   DISPENSO_DETAIL_INLINE void scheduleImplPlaced(
       OnceFunction task,
       moodycamel::ProducerToken* token);
 
-  // Shared body for all ForceQueuingTag overloads. kPlaced selects
-  // scheduleImplPlaced (true) vs scheduleImpl (false).
+  // Shared body for all ForceQueuingTag overloads. kPlaced selects the placed wake (true) or the
+  // core one (false).
   template <bool kPlaced, typename F>
   inline void forceEnqueue(F&& f, moodycamel::ProducerToken* token) {
     forceEnqueue<kPlaced>(std::forward<F>(f), token, detail::PerPoolPerThreadInfo::current());
@@ -972,14 +975,13 @@ ThreadPool::forceEnqueue(F&& f, moodycamel::ProducerToken* token, detail::PerThr
   if (t.inlinePool == this) {
     t.inlineSeen = queued;
   }
+  // Only the enqueue is rolled back: once the task is queued it will run, so nothing after it may
+  // throw (the wakes are noexcept). A caller such as schedule_on would otherwise see an exception
+  // for work that still runs, and resume a coroutine twice.
 #if defined(__cpp_exceptions)
   try {
 #endif // __cpp_exceptions
-    if (kPlaced) {
-      scheduleImplPlaced(std::move(task), token);
-    } else {
-      scheduleImpl(std::move(task), token);
-    }
+    enqueueToCentralQueue(std::move(task), token);
 #if defined(__cpp_exceptions)
   } catch (...) {
     // The queue could not take it (allocation): it was not queued.
@@ -987,6 +989,11 @@ ThreadPool::forceEnqueue(F&& f, moodycamel::ProducerToken* token, detail::PerThr
     throw;
   }
 #endif // __cpp_exceptions
+  if constexpr (kPlaced) {
+    wakeAfterPlacedSchedule();
+  } else {
+    wakeAfterSchedule();
+  }
 }
 
 template <typename F>
@@ -1053,11 +1060,7 @@ inline void ThreadPool::schedulePlaced(moodycamel::ProducerToken& token, F&& f, 
   forceEnqueue<true>(std::forward<F>(f), &token);
 }
 
-DISPENSO_DETAIL_INLINE void ThreadPool::scheduleImpl(
-    OnceFunction task,
-    moodycamel::ProducerToken* token) {
-  enqueueToCentralQueue(std::move(task), token);
-
+DISPENSO_DETAIL_INLINE void ThreadPool::wakeAfterSchedule() noexcept {
   // Wake when pending work exceeds awake threads. Each schedule()
   // call wakes at most one sleeper — matching baseline's wake-per-task
   // cadence but using per-thread futexes. The one-at-a-time approach
@@ -1086,7 +1089,10 @@ DISPENSO_DETAIL_INLINE void ThreadPool::scheduleImplPlaced(
   // us) even when the producer or a spinner was free sooner, and serialized every link of a task
   // chain behind a wake.
   enqueueToCentralQueue(std::move(task), token);
+  wakeAfterPlacedSchedule();
+}
 
+DISPENSO_DETAIL_INLINE void ThreadPool::wakeAfterPlacedSchedule() noexcept {
   // Proactive wake: with few threads searching, claim a wake in a group with sleepers to spare.
   // Deeper backlogs are left to the wake chain (chainWake): waking on queue depth here woke
   // threads that arrived ~10 us later to find the work already taken, spun, and parked again.

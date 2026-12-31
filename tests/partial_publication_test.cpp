@@ -14,6 +14,7 @@
 
 #include <atomic>
 #include <cstring>
+#include <memory>
 #include <new>
 #include <thread>
 
@@ -144,11 +145,12 @@ void thenFailsToRegister(const char* site) {
       ? dispenso::Future<int>([&gate]() { return gate.wait(); }, pool, std::launch::async)
       : dispenso::make_ready_future(7);
   std::atomic<int> ran(0);
+  auto owned = std::make_shared<int>(0);
   {
     FaultAt fault(site, 0);
     EXPECT_THROW(
         input.then(
-            [&ran](dispenso::Future<int>&&) {
+            [&ran, owned](dispenso::Future<int>&&) {
               ran.fetch_add(1);
               return 1;
             },
@@ -156,6 +158,8 @@ void thenFailsToRegister(const char* site) {
         std::bad_alloc);
     EXPECT_EQ(gFaults, 1);
   }
+  // The continuation that failed to register was destroyed, with what it captured.
+  EXPECT_EQ(owned.use_count(), 1);
   gate.release();
   EXPECT_EQ(input.get(), 7);
   // The continuation was uncounted: wait() returns, and it never runs.
@@ -189,12 +193,14 @@ TEST(PartialPublication, ThenOnConcurrentTaskSetReadyInput) {
 TEST(PartialPublication, ThenOnPool) {
   dispenso::ThreadPool pool(4);
   auto input = dispenso::make_ready_future(3);
+  auto owned = std::make_shared<int>(0);
   {
     FaultAt fault("then_schedule", 0);
     EXPECT_THROW(
-        input.then([](dispenso::Future<int>&& f) { return f.get(); }, pool), std::bad_alloc);
+        input.then([owned](dispenso::Future<int>&& f) { return f.get(); }, pool), std::bad_alloc);
     EXPECT_EQ(gFaults, 1);
   }
+  EXPECT_EQ(owned.use_count(), 1);
   auto ok = input.then([](dispenso::Future<int>&& f) { return f.get() * 2; }, pool);
   EXPECT_EQ(ok.get(), 6);
 }

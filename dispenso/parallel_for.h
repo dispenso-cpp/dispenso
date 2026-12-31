@@ -747,7 +747,7 @@ void parallel_for(
         chunkSize,
         numChunks,
         index,
-        [](auto) {},
+        [](auto, bool) {},
         options.wait);
     runTail();
   } else {

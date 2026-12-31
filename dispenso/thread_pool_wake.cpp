@@ -56,7 +56,7 @@ PoolWakeState::PoolWakeState(int32_t numThreads, int32_t branchFactor)
 
 PoolWakeState::~PoolWakeState() = default;
 
-int32_t PoolWakeState::claimAndWakeOne() {
+int32_t PoolWakeState::claimAndWakeOne() noexcept {
   if (totalSleeping_.load(std::memory_order_relaxed) <= 0) {
     return -1;
   }
