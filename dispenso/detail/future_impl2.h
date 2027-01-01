@@ -172,7 +172,10 @@ struct WhenAnyWaiter {
   bool claim(size_t idx) {
     int expected = kNoWinner;
     if (winner.intrusiveStatus().compare_exchange_strong(
-            expected, static_cast<int>(idx), std::memory_order_acq_rel)) {
+            expected,
+            static_cast<int>(idx),
+            std::memory_order_acq_rel,
+            std::memory_order_relaxed)) {
       winner.tryNotify();
       return true;
     }

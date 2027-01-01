@@ -43,7 +43,8 @@ class AsyncRequest {
    **/
   void requestUpdate() {
     RequestState state = kNone;
-    state_.compare_exchange_strong(state, kNeedsUpdate, std::memory_order_acq_rel);
+    state_.compare_exchange_strong(
+        state, kNeedsUpdate, std::memory_order_acq_rel, std::memory_order_relaxed);
   }
 
   /**
@@ -67,7 +68,8 @@ class AsyncRequest {
   template <typename... Args>
   bool tryEmplaceUpdate(Args&&... args) {
     RequestState state = kNeedsUpdate;
-    if (!state_.compare_exchange_strong(state, kUpdating, std::memory_order_acq_rel)) {
+    if (!state_.compare_exchange_strong(
+            state, kUpdating, std::memory_order_acq_rel, std::memory_order_relaxed)) {
       return false;
     }
 #if defined(__cpp_exceptions)

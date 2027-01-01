@@ -442,7 +442,8 @@ struct StageGate {
         return *q;
       }
       Ring* made = new Ring();
-      if (ring.compare_exchange_strong(q, made, std::memory_order_acq_rel)) {
+      if (ring.compare_exchange_strong(
+              q, made, std::memory_order_acq_rel, std::memory_order_acquire)) {
         return *made;
       }
       delete made;

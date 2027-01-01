@@ -149,7 +149,8 @@ detail::WsJob* ThreadPool::makeSharedWsJob() {
   detail::WsJob* job = sharedWs_.load(std::memory_order_acquire);
   if (job == nullptr) {
     detail::WsJob* made = detail::WsJob::create(static_cast<size_t>(numThreads()));
-    if (sharedWs_.compare_exchange_strong(job, made, std::memory_order_acq_rel)) {
+    if (sharedWs_.compare_exchange_strong(
+            job, made, std::memory_order_acq_rel, std::memory_order_acquire)) {
       job = made;
     } else {
       detail::WsJob::destroy(made);

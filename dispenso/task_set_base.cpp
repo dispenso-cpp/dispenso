@@ -121,7 +121,8 @@ void TaskSetBase::trySetCurrentException(std::exception_ptr e) {
   // exception_ptr behind. Nothing reported it; the failure surfaced much later,
   // as a std::bad_exception out of wait().
   auto status = kUnset;
-  if (guardException_.compare_exchange_strong(status, kSetting, std::memory_order_acq_rel)) {
+  if (guardException_.compare_exchange_strong(
+          status, kSetting, std::memory_order_acq_rel, std::memory_order_relaxed)) {
     exception_ = std::move(e);
     guardException_.store(kSet, std::memory_order_release);
     canceled_.store(true, std::memory_order_release);
