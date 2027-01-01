@@ -149,12 +149,19 @@ class RWLockImpl {
   }
 };
 
+// While another writer holds the bit, wait with loads and retry the fetch_or only once it looks
+// clear. Retrying the fetch_or itself takes the line exclusively on every spin, away from the
+// holder's unlock and from the readers: with two readers per writer at 32 threads that made
+// DistributedRWLock 7x slower, with runs 2x apart depending on where the threads ran.
 inline void RWLockImpl::setWriteBit() {
   int val = lockWord().fetch_or(kWriteBit, std::memory_order_acq_rel);
   for (int spin = 0; val & kWriteBit; ++spin) {
     if (spin >= kSpinBeforeYield) {
       std::this_thread::yield();
       spin = 0;
+    }
+    if (lockWord().load(std::memory_order_relaxed) & kWriteBit) {
+      continue;
     }
     val = lockWord().fetch_or(kWriteBit, std::memory_order_acq_rel);
   }
