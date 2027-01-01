@@ -670,7 +670,8 @@ class ConcurrentTaskSet : public TaskSetBase {
     detail::WsJob* ws = ws_.load(std::memory_order_acquire);
     if (ws == nullptr) {
       detail::WsJob* made = detail::WsJob::create(static_cast<size_t>(pool_.numThreads()));
-      if (ws_.compare_exchange_strong(ws, made, std::memory_order_acq_rel)) {
+      if (ws_.compare_exchange_strong(
+              ws, made, std::memory_order_acq_rel, std::memory_order_acquire)) {
         ws = made;
       } else {
         detail::WsJob::destroy(made);

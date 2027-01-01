@@ -246,7 +246,8 @@ class FutureImplBase : private FutureImplResultMember<Result> {
  protected:
   bool run(int s) {
     while (s == kNotStarted) {
-      if (status_.intrusiveStatus().compare_exchange_weak(s, kRunning, std::memory_order_acq_rel)) {
+      if (status_.intrusiveStatus().compare_exchange_weak(
+              s, kRunning, std::memory_order_acq_rel, std::memory_order_relaxed)) {
         {
           // Counts this future as running on this thread while its function runs.
           struct Running {
@@ -294,7 +295,8 @@ class FutureImplBase : private FutureImplResultMember<Result> {
     ThenChain* head = thenChain_.load(std::memory_order_acquire);
     // While the chain contains anything, let's try to get it and dispatch the chain.
     while (head) {
-      if (thenChain_.compare_exchange_weak(head, nullptr, std::memory_order_acq_rel)) {
+      if (thenChain_.compare_exchange_weak(
+              head, nullptr, std::memory_order_acq_rel, std::memory_order_relaxed)) {
         // Managed to exchange with head, value of thenChain_ now points to null chain.
         // Head points to the implicit list of items to be executed.
         while (head) {
@@ -380,7 +382,8 @@ class FutureImplBase : private FutureImplResultMember<Result> {
       link->invoke = thenChainInvoke<SomeFutureImpl, Schedulable>;
     }
     link->next = thenChain_.load(std::memory_order_acquire);
-    while (!thenChain_.compare_exchange_weak(link->next, link, std::memory_order_acq_rel)) {
+    while (!thenChain_.compare_exchange_weak(
+        link->next, link, std::memory_order_acq_rel, std::memory_order_relaxed)) {
     }
 
     // Okay, one last thing.  It is possible that we added to the thenChain just after

@@ -201,6 +201,7 @@ class ForkJoinTree {
   // Acquire: a word a newer job wrote must also show that job's generation, so that payload()
   // finds v's job closed and does not take the newer tag for an ancient one (which reads as
   // unclaimed, and would let a stale reader claim, and run, a slot of the newer job).
+  // The compare-and-swap's failure acquires for the same reason: it reloads w for the next try.
   bool claim(const View& v, size_t s) const {
     auto& word = v.claims[s].word;
     uint64_t w = word.load(std::memory_order_acquire);
@@ -209,7 +210,8 @@ class ForkJoinTree {
       if (!payload(v, w, state) || state != kNone || !open(v)) {
         return false;
       }
-    } while (!word.compare_exchange_weak(w, tag(v.gen, kClaimed), std::memory_order_acq_rel));
+    } while (!word.compare_exchange_weak(
+        w, tag(v.gen, kClaimed), std::memory_order_acq_rel, std::memory_order_acquire));
     return true;
   }
 
@@ -233,7 +235,8 @@ class ForkJoinTree {
     if (!payload(v, w, state) || state == kDone) {
       return;
     }
-    word.compare_exchange_strong(w, tag(v.gen, kDone), std::memory_order_release);
+    word.compare_exchange_strong(
+        w, tag(v.gen, kDone), std::memory_order_release, std::memory_order_relaxed);
   }
 
   // Whether a node (a slot at level 0, a group above) is done.

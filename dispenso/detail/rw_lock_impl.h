@@ -141,7 +141,8 @@ class RWLockImpl {
     // which the writer's wait takes before it returns.
     int val = lockWord().load(std::memory_order_relaxed);
     while (!(val & kWriteBit)) {
-      if (lockWord().compare_exchange_weak(val, val - 1, std::memory_order_acq_rel)) {
+      if (lockWord().compare_exchange_weak(
+              val, val - 1, std::memory_order_acq_rel, std::memory_order_relaxed)) {
         return;
       }
     }

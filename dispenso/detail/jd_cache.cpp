@@ -93,7 +93,7 @@ void jdRelease(JdKind kind, const JdBlock& block) {
   for (std::atomic<uintptr_t>& w : cache().kinds[k].words) {
     uintptr_t none = 0;
     if (w.load(std::memory_order_relaxed) == 0 &&
-        w.compare_exchange_strong(none, v, std::memory_order_release)) {
+        w.compare_exchange_strong(none, v, std::memory_order_release, std::memory_order_relaxed)) {
       return;
     }
   }
@@ -103,7 +103,7 @@ void jdRelease(JdKind kind, const JdBlock& block) {
   for (std::atomic<uintptr_t>& w : cache().kinds[k].words) {
     uintptr_t old = w.load(std::memory_order_relaxed);
     if (old != 0 && (old & kClassMask) != cls &&
-        w.compare_exchange_strong(old, v, std::memory_order_acq_rel)) {
+        w.compare_exchange_strong(old, v, std::memory_order_acq_rel, std::memory_order_relaxed)) {
       bump(cache().stats[k].frees);
       freeIsolated(IsolatedSpan{
           reinterpret_cast<char*>(old & ~kClassMask),

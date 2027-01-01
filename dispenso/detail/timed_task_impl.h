@@ -101,7 +101,10 @@ struct TimedTaskImpl {
   void tryRelease() {
     uint32_t expected = kCanceled;
     if (state.compare_exchange_strong(
-            expected, kCanceled | kReleasing, std::memory_order_acq_rel)) {
+            expected,
+            kCanceled | kReleasing,
+            std::memory_order_acq_rel,
+            std::memory_order_relaxed)) {
       func = {};
       state.fetch_or(kReleased, std::memory_order_release);
     }
