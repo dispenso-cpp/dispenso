@@ -198,9 +198,12 @@ class ForkJoinTree {
   }
 
   // Claims a slot for v's job. False if it is already claimed or done, or the job has closed.
+  // Acquire: a word a newer job wrote must also show that job's generation, so that payload()
+  // finds v's job closed and does not take the newer tag for an ancient one (which reads as
+  // unclaimed, and would let a stale reader claim, and run, a slot of the newer job).
   bool claim(const View& v, size_t s) const {
     auto& word = v.claims[s].word;
-    uint64_t w = word.load(std::memory_order_relaxed);
+    uint64_t w = word.load(std::memory_order_acquire);
     uint64_t state;
     do {
       if (!payload(v, w, state) || state != kNone || !open(v)) {
@@ -221,10 +224,11 @@ class ForkJoinTree {
   // could overwrite that newer state (a stale done tag reads as unclaimed, so the slot could run
   // twice). The compare-and-swap only replaces the word it read, so it either fails because a
   // newer job wrote the word, or replaces one older tag with another, which every newer job reads
-  // the same way (unclaimed or unstamped).
+  // the same way (unclaimed or unstamped). The load acquires for the reason claim's does: a
+  // newer job's word read as an ancient one would be replaced.
   void stamp(const View& v, size_t level, size_t idx) const {
     auto& word = box(v, level, idx);
-    uint64_t w = word.load(std::memory_order_relaxed);
+    uint64_t w = word.load(std::memory_order_acquire);
     uint64_t state;
     if (!payload(v, w, state) || state == kDone) {
       return;

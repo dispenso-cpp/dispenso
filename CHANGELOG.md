@@ -1,3 +1,8 @@
+2.0.1 (unreleased)
+
+### Bug fixes
+* Fork-join jobs (behind `parallel_for`, `for_each` and `parallel_invoke`) could run a slot of a finished job a second time on Arm and other weakly ordered CPUs (never on x86). A pool thread that read a job's description just before the job closed could, much later, read a claim word written by the next job on the same entry without seeing that job's generation, take the newer tag for an ancient one, and claim the slot: the old job's body then ran again after its call had returned, and the new job's slot lost its claim. A late group stamp could likewise overwrite a newer job's done stamp, leaving that job's caller waiting forever. The claim and the stamp now load that word with acquire, so they see the newer generation and back off. Found by the new GenMC harness for the fork-join tree, under both RC11 and IMM.
+
 2.0.0 (unreleased)
 
 dispenso 2.0 requires C++17 and removes what 1.8 deprecated. It is a cleanup release: upgrading from 1.8 takes at most the source changes listed under Migrating from 1.8, most of them for APIs that 1.8 already deprecated. It adds C++20 coroutines, options for a pool's threads, and a version macro. There is no scheduler or performance work in 2.0; that resumes in 2.1, which may also make `kAdaptive` the default chunking of `parallel_for` (pass `ParForChunking::kStatic` explicitly if your code depends on the static split). Code compiled against 1.x must be rebuilt.
