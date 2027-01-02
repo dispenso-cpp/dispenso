@@ -1357,6 +1357,59 @@ void insertRange(int num, CVec& vec) {
   EXPECT_CONTAINER_EQ(baseline, vec);
 }
 
+// Inserting no elements changes nothing, and returns pos.
+TYPED_TEST(ConcurrentVectorTest, InsertNothing) {
+  using Vec = dispenso::ConcurrentVector<std::string, TypeParam>;
+  std::vector<std::string> baseline;
+  for (int i = 0; i < 100; ++i) {
+    baseline.push_back("element number " + std::to_string(i));
+  }
+  const std::vector<std::string> none;
+  Vec vec(baseline.begin(), baseline.end());
+
+  for (dispenso::ssize_t pos : {0, 1, 50, 99, 100}) {
+    EXPECT_TRUE(vec.insert(vec.cbegin() + pos, none.begin(), none.end()) == vec.begin() + pos);
+    EXPECT_TRUE(vec.insert(vec.cbegin() + pos, 0, "unused") == vec.begin() + pos);
+    EXPECT_TRUE(
+        vec.insert(vec.cbegin() + pos, std::initializer_list<std::string>{}) == vec.begin() + pos);
+    ASSERT_EQ(vec.size(), baseline.size());
+    ASSERT_TRUE(std::equal(baseline.begin(), baseline.end(), vec.begin())) << "pos " << pos;
+  }
+
+  Vec empty;
+  EXPECT_TRUE(empty.insert(empty.cbegin(), none.begin(), none.end()) == empty.end());
+  EXPECT_TRUE(empty.empty());
+}
+
+// The inserted value may be one of the vector's own elements, as for std::vector.
+TYPED_TEST(ConcurrentVectorTest, InsertOwnElement) {
+  using Vec = dispenso::ConcurrentVector<std::string, TypeParam>;
+  std::vector<std::string> original;
+  for (int i = 0; i < 100; ++i) {
+    original.push_back("element number " + std::to_string(i));
+  }
+
+  for (size_t own : {0, 1, 49, 50, 51, 98, 99}) {
+    for (dispenso::ssize_t pos : {0, 1, 50, 99, 100}) {
+      SCOPED_TRACE("element " + std::to_string(own) + " at " + std::to_string(pos));
+      std::vector<std::string> baseline = original;
+      Vec vec(original.begin(), original.end());
+      baseline.insert(baseline.begin() + pos, baseline[own]);
+      vec.insert(vec.cbegin() + pos, vec[own]);
+      ASSERT_EQ(vec.size(), baseline.size());
+      EXPECT_TRUE(std::equal(baseline.begin(), baseline.end(), vec.begin()));
+
+      // Enough to grow into new buckets.
+      for (size_t count : {1, 3, 300}) {
+        baseline.insert(baseline.begin() + pos, count, baseline[own]);
+        vec.insert(vec.cbegin() + pos, count, vec[own]);
+        ASSERT_EQ(vec.size(), baseline.size());
+        EXPECT_TRUE(std::equal(baseline.begin(), baseline.end(), vec.begin())) << count;
+      }
+    }
+  }
+}
+
 TYPED_TEST(ConcurrentVectorTest, InsertRangeTiny) {
   RUN_VARIED_TEST(13, insertRange, std::shared_ptr<int>);
 }
