@@ -244,9 +244,12 @@ void for_each_n_schedule(
 template <typename TaskSetT, typename Iter, typename F>
 DISPENSO_DETAIL_REQUIRES(ForEachFunc<F, Iter>)
 void for_each_n(TaskSetT& tasks, Iter start, size_t n, F&& f, ForEachOptions options = {}) {
+  const ssize_t numPoolThreads = tasks.numPoolThreads();
+  // Without pool threads the calling thread runs everything, whether or not options.wait is set.
   // TODO(bbudge): With options.maxThreads, we might want to allow a small fanout factor in
   // recursive case?
-  if (!n || !options.maxThreads || detail::PerPoolPerThreadInfo::isParForRecursive(&tasks.pool())) {
+  if (!n || !options.maxThreads || numPoolThreads == 0 ||
+      detail::PerPoolPerThreadInfo::isParForRecursive(&tasks.pool())) {
     for (size_t i = 0; i < n; ++i) {
       f(*start);
       ++start;
@@ -260,7 +263,7 @@ void for_each_n(TaskSetT& tasks, Iter start, size_t n, F&& f, ForEachOptions opt
   // 0 indicates serial execution per API spec
   int32_t maxThreads = std::max<int32_t>(options.maxThreads, 1);
 
-  ssize_t numThreads = std::min<ssize_t>(tasks.numPoolThreads() + options.wait, maxThreads);
+  ssize_t numThreads = std::min<ssize_t>(numPoolThreads + options.wait, maxThreads);
   // Reduce threads used if they exceed work to be done.
   numThreads = std::min<ssize_t>(numThreads, n);
 

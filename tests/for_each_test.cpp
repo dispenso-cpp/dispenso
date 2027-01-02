@@ -224,6 +224,42 @@ TEST(ForEachN, NoWaitFewerThreads) {
   EXPECT_EQ(count.load(std::memory_order_acquire), 33550336);
 }
 
+template <typename TaskSetT, typename Container>
+void forEachZeroThreads(bool wait) {
+  // A pool without threads runs everything on the calling thread, whether or not it waits.
+  dispenso::ThreadPool pool(0);
+  TaskSetT tasks(pool);
+  Container c(100, 0);
+
+  dispenso::ForEachOptions options;
+  options.wait = wait;
+  const auto caller = std::this_thread::get_id();
+  auto increment = [caller](int& val) {
+    EXPECT_EQ(caller, std::this_thread::get_id());
+    ++val;
+  };
+
+  dispenso::for_each(tasks, std::begin(c), std::end(c), increment, options);
+  tasks.wait();
+  EXPECT_EQ(100, std::accumulate(std::begin(c), std::end(c), 0));
+
+  dispenso::for_each_n(tasks, std::begin(c), 50, increment, options);
+  tasks.wait();
+  EXPECT_EQ(150, std::accumulate(std::begin(c), std::end(c), 0));
+}
+
+TEST(ForEach, ZeroThreads) {
+  forEachZeroThreads<dispenso::TaskSet, std::vector<int>>(true);
+  forEachZeroThreads<dispenso::TaskSet, std::list<int>>(true);
+  forEachZeroThreads<dispenso::ConcurrentTaskSet, std::vector<int>>(true);
+}
+
+TEST(ForEach, ZeroThreadsNoWait) {
+  forEachZeroThreads<dispenso::TaskSet, std::vector<int>>(false);
+  forEachZeroThreads<dispenso::TaskSet, std::list<int>>(false);
+  forEachZeroThreads<dispenso::ConcurrentTaskSet, std::vector<int>>(false);
+}
+
 TEST(ForEach, SmallSet) {
   constexpr size_t kNumVals = 3;
   std::set<size_t> c;
