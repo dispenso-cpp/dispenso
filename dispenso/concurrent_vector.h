@@ -66,8 +66,10 @@
 #include <cassert>
 #include <climits>
 #include <cstring>
+#include <functional>
 #include <initializer_list>
 #include <iterator>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -515,14 +517,15 @@ class ConcurrentVector {
   /**
    * Insert a value. Not concurrency safe.
    * @param pos The point of insertion.
-   * @param value The value to copy into the element at pos.
+   * @param value The value to copy into the element at pos.  May be an element of this vector.
    * @return The iterator at the inserted position.
    **/
   iterator insert(const_iterator pos, const T& value) {
+    const size_t ownIndex = indexOfElement(value);
     auto it = insertPartial(pos);
     // insertPartial leaves a live (moved-from or default-constructed) element at pos; assign over
     // it rather than constructing on top of it, so that element's resources are released.
-    *it = value;
+    *it = afterInsert(value, ownIndex, it, 1);
     return it;
   }
 
@@ -542,12 +545,14 @@ class ConcurrentVector {
    * Insert a value. Not concurrency safe.
    * @param pos The point of insertion.
    * @param count The number of elements to insert.
-   * @param value The value to copy into each inserted element starting at pos.
+   * @param value The value to copy into each inserted element starting at pos.  May be an element
+   * of this vector.
    * @return The iterator at the inserted position.
    **/
   iterator insert(const_iterator pos, size_type count, const T& value) {
+    const size_t ownIndex = indexOfElement(value);
     auto it = insertPartial(pos, count);
-    std::fill_n(it, count, value);
+    std::fill_n(it, count, afterInsert(value, ownIndex, it, count));
     return it;
   }
 
@@ -1311,6 +1316,35 @@ class ConcurrentVector {
     return {this, index, binfo};
   }
 
+  static constexpr size_t kNotAnElement = std::numeric_limits<size_t>::max();
+
+  // The index of value if it is one of this vector's elements, else kNotAnElement.
+  size_t indexOfElement(const T& value) const {
+    const std::less<const T*> before{};
+    const T* p = &value;
+    const size_t len = size_.load(std::memory_order_relaxed);
+    size_t start = 0;
+    size_t bucketLen = firstBucketLen_;
+    for (size_t b = 0; start < len; ++b) {
+      const T* buf = buffers_[b].load(std::memory_order_relaxed);
+      if (!before(p, buf) && before(p, buf + bucketLen)) {
+        return start + static_cast<size_t>(p - buf);
+      }
+      start += bucketLen;
+      bucketLen <<= int{b > 0};
+    }
+    return kNotAnElement;
+  }
+
+  // The object that value referred to before insertPartial() made room for len elements at it.
+  // ownIndex is indexOfElement(value) from before that: elements from it on have moved up by len.
+  const T& afterInsert(const T& value, size_t ownIndex, const iterator& it, size_t len) const {
+    if (ownIndex == kNotAnElement || ownIndex < static_cast<size_t>(it - begin())) {
+      return value;
+    }
+    return (*this)[ownIndex + len];
+  }
+
   iterator insertPartial(const_iterator pos) {
     auto e = end();
     auto index = size_.fetch_add(1, std::memory_order_relaxed);
@@ -1321,6 +1355,11 @@ class ConcurrentVector {
   }
 
   iterator insertPartial(const_iterator pos, size_t len) {
+    if (len == 0) {
+      // Nothing to make room for. Shifting by zero would move-assign each element after pos to
+      // itself, which may leave it empty (std::string, std::vector).
+      return begin() + (pos - cbegin());
+    }
     auto e = end();
     auto index = size_.fetch_add(len, std::memory_order_relaxed);
     auto binfo = bucketAndSubIndex(index);
